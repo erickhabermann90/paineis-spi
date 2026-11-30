@@ -102,6 +102,16 @@ ranking = [{'item': k, 'n': len(v)} for k, v in sorted(_cli_por_item.items(), ke
 resumo = []
 # RCs pausados (ex.: desligados) não são regerados; a página fica com a última versão
 alvo = [c for c in alvo if not rcs[c].get('pausado')]
+# RCs só do gestor (ex.: Star Max/Fabiana, fora do Plano Performance): sem link próprio; a página fica só dentro do link do gestor.
+# Objetivo do mês = OBJETIVO da página Gerentes e Gestores; objetivo do 4º tri = tools/acomp4t.json.
+SO_GESTOR = {}
+_a4 = {x['cod']: x for x in json.load(open(os.path.join(T, 'acomp4t.json'))).get('rcs', [])} if os.path.exists(os.path.join(T, 'acomp4t.json')) else {}
+for _c, _v in rcs.items():
+    if _v.get('so_gestor') and _v['nome'] in flash and not _v.get('pausado'):
+        _o = flash[_v['nome']][1]
+        plano[_v['nome']] = [_v['nome'], _o, round(_o * 1.05), round(_o * 0.75)]
+        if _c not in metas4t and _c in _a4: metas4t[_c] = {'objetivo': _a4[_c]['objetivo'], 'clientes': []}
+        alvo.append(_c)
 # ---- Campanha Bicicleta / Baldes (4º tri; Dispenser encerrado em 13/11) ----
 # tools/campanha_base.json (fixo): {"jan_set": {cli: [kg26, kg_fn, kg_origens]}, "hist": {"produtos": [...], "cli": {cli: [idx...]}}}
 #   jan_set = kg jan–set/2026; hist = itens comprados de jan/2025 a set/2026 (para saber o que é item novo)
@@ -182,6 +192,7 @@ gest = []
 # ranking da Regional por % vendido (faturado + carteira) ÷ objetivo do Plano Performance — sem nomes
 _vend = {}
 for _c in alvo:
+    if rcs[_c].get('so_gestor'): continue
     _n = rcs[_c]['nome']; _f = flash.get(_n, [_n, 0, 0, 0]); _o = plano[_n][1]
     if _o: _vend[_c] = (_f[2] + _f[3]) / _o
 _lista = sorted(_vend.values(), reverse=True)
@@ -238,8 +249,11 @@ for cod in alvo:
         pcomp = os.path.join(T, 'piloto', 'compras.json')
         d['piloto'] = [pcfg]; d['piloto_compras'] = [json.load(open(pcomp)) if os.path.exists(pcomp) else {}]
     html = (HEAD % nome.title()) + styles + '\n</head><body>\n<div id="dash-root">' + markup + '</div>\n<script>window.__DATA = ' + json.dumps(d, ensure_ascii=False) + ';</script>\n' + SHIM + script + '\n<script>dash._runAll(); let __t, __w = innerWidth; addEventListener("resize", () => { if (innerWidth === __w) return; __w = innerWidth; clearTimeout(__t); __t = setTimeout(() => dash._runAll(), 200); });</script>\n</body></html>\n'
-    os.makedirs(os.path.join(SITE, rcs[cod]['slug']), exist_ok=True)
-    open(os.path.join(SITE, rcs[cod]['slug'], 'index.html'), 'w').write(html)
+    if rcs[cod].get('so_gestor'):
+        SO_GESTOR[rcs[cod]['slug']] = html
+    else:
+        os.makedirs(os.path.join(SITE, rcs[cod]['slug']), exist_ok=True)
+        open(os.path.join(SITE, rcs[cod]['slug'], 'index.html'), 'w').write(html)
     if TPL_TESTE and str(TESTE['cod']) == str(cod):
         st_, mk_, sc_ = TPL_TESTE
         ht = (HEAD % (nome.title() + ' · teste')) + st_ + '\n</head><body>\n<div id="dash-root">' + mk_ + '</div>\n<script>window.__DATA = ' + json.dumps(d, ensure_ascii=False) + ';</script>\n' + SHIM + sc_ + '\n<script>dash._runAll(); let __t, __w = innerWidth; addEventListener("resize", () => { if (innerWidth === __w) return; __w = innerWidth; clearTimeout(__t); __t = setTimeout(() => dash._runAll(), 200); });</script>\n</body></html>\n'
@@ -299,4 +313,8 @@ for _s in _slugs:
         if not _f.endswith('.html'): continue
         os.makedirs(os.path.join(_dst, _s), exist_ok=True)
         open(os.path.join(_dst, _s, _f), 'w').write(open(os.path.join(_src, _f)).read().replace('../assets/', '/assets/'))
+for _s, _h in SO_GESTOR.items():
+    os.makedirs(os.path.join(_dst, _s), exist_ok=True)
+    open(os.path.join(_dst, _s, 'index.html'), 'w').write(_h.replace('../assets/', '/assets/'))
+print('gestor: só no link do gestor:', list(SO_GESTOR))
 print('gestor: cópias dos painéis em /' + gslug + '/rc/ (' + str(len(_slugs)) + ')')
