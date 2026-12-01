@@ -607,7 +607,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ac-q4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
 .ac-q4-t { background: #16181d; color: #fff; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; text-align: left; }
 .ac-q4-t small { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #ffc000; font-weight: 800; }
-.ac-q4-t b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ac-q4-t b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; } .ac-q4-t em { font-style: normal; font-size: 11px; color: #b9bbc2; }
 .ac-pri-h { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; opacity: .75; }
 .ac-pri-r { display: grid; grid-template-columns: 20px 1fr auto; column-gap: 8px; align-items: baseline; background: rgba(255,255,255,.55); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
 .ac-pri-r .i { font-weight: 900; } .ac-pri-r .nm { font-weight: 700; font-size: 12.5px; line-height: 1.25; overflow-wrap: anywhere; } .ac-pri-r .kg { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -687,7 +687,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <span class="kl" data-draw="g2l">campanhas ativas</span>
           <span class="g-ps" data-draw="g2ps"></span>
         </button>
-        <button class="px-card px-in" type="button" data-go="prop">
+        <button class="px-card px-in" type="button" data-go="prop" hidden>
           <span class="h"><span class="n">06</span><span class="go">→</span></span>
           <h3>Proposta para fechamento</h3>
           <span class="kv" data-draw="c7">—</span>
@@ -861,10 +861,11 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     </section>
 
     <section data-page="prop" id="proposta" class="px-wrap" style="gap: inherit" hidden>
-      <div class="px-page-head"><button class="px-back" type="button" data-go="home">← Início</button><h2>Proposta para fechamento</h2></div>
+      <div class="px-page-head"><button class="px-back" type="button" data-go="home">← Início</button><h2>Proposta do cliente</h2></div>
       <div class="px-panel px-stack">
         <div class="px-cli" data-draw="cli_prop"></div>
         <div class="px-stack" data-draw="prop_body"></div>
+        <div class="px-stack" data-draw="prop_pos"></div>
       </div>
     </section>
   </div>
@@ -1255,16 +1256,17 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     fill(); el.append(inp, list);
   });
   cliSel('cli_pos', 'pos'); cliSel('cli_prop', 'prop');
-  window.pxRedrawCli = () => ['cli_pos', 'camp_body', 'pos_body', 'cli_prop', 'prop_body'].forEach((n) => dash.draw(n));
+  window.pxRedrawCli = () => ['cli_pos', 'camp_body', 'pos_body', 'cli_prop', 'prop_body', 'prop_pos'].forEach((n) => dash.draw(n));
   const itList = (rows, fmtR) => { const w = pxEl('div', 'px-it'); rows.forEach((r, i) => { const row = pxEl('div', 'px-it-row'); row.append(pxEl('div', 'i', String(i + 1)), pxEl('div', 'nm', r.item)); const k = pxEl('div', 'kg'); fmtR(r, k); row.appendChild(k); w.appendChild(row); }); return w; };
   const blkHead = (title, aside) => { const h = pxEl('div', 'px-blk-h'); h.append(pxEl('h4', '', title), pxEl('span', '', aside)); return h; };
-  dash.draw('pos_body', (el) => {
+  const posFn = (el) => {
     el.replaceChildren(); if (!pxCli.cod) return; const p = pxOne('positivacao'); const r = p && p[pxCli.cod];
     const intro = r ? r.intro : (dash.data('ranking').data || []).slice(0, 20);
     const b2 = pxEl('div', 'px-blk intro'); b2.appendChild(blkHead('Possível introdução', 'mais vendidos da Regional'));
     b2.appendChild(itList(intro, (x, k) => { k.textContent = x.n; k.appendChild(pxEl('small', '', 'clientes')); }));
     el.append(b2);
-  });
+  };
+  dash.draw('pos_body', posFn); dash.draw('prop_pos', (el) => { posFn(el); const h = el.querySelector('.px-blk-h h4'); if (h) h.textContent = 'Itens a positivar'; });
   dash.draw('prop_body', (el) => {
     el.replaceChildren(); if (!pxCli.cod) return; const p = pxOne('proposta'); const r = p && p[pxCli.cod];
     if (!r) { el.appendChild(pxEl('div', 'px-msg', 'Cliente sem objetivo no 4º trimestre (sem compra em 2026).')); return; }
@@ -1389,7 +1391,9 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     box.addEventListener('click', (e) => e.stopPropagation()); });
   dash.draw('c5_gap', (el) => { el.replaceChildren(); const a = pxOne('acel'); if (!a) return;
     const t = (l, v, ok) => { const x = pxEl('span', 'ac-q4-t'); x.append(pxEl('small', '', l), pxEl('b', '', v ? pxKg(v) + ' kg' : ok)); return x; };
-    el.append(t('Gap do objetivo 4º tri', a.gap_4t, '✓ atingido'), t('Para recuperar o ano', a.rec_ano, '✓ superado')); });
+    const ab = (dash.data('clientes').data || []).filter((c) => c.med_kg_26 > 0 && c.med_kg_26 < c.med_kg_25).length;
+    const r = pxEl('span', 'ac-q4-t'); r.append(pxEl('small', '', 'Para recuperar o ano'), pxEl('b', '', ab ? ab + (ab === 1 ? ' cliente' : ' clientes') : '✓ nenhum'), pxEl('em', '', ab ? 'ativos abaixo de 2025' : 'todos acima de 2025'));
+    el.append(t('Gap do objetivo 4º tri', a.gap_4t, '✓ atingido'), r); });
   dash.draw('ac_fim', (el) => { const a = pxOne('acel'); el.textContent = a ? 'fechamento em ' + a.fim_sem : ''; });
   // ===== Campanhas com arte (uma por card) =====
   window.pxCmp = {id: null};
