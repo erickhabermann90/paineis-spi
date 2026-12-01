@@ -616,10 +616,9 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
               <div class="px-gap" data-draw="g_fat" data-source="performance" data-field="gap_faturado" data-row="0">—</div>
             </div>
             <div class="px-kpi">
-              <div class="px-kpi-l">Vendido</div>
-              <div class="px-big" data-draw="k_vend" data-source="performance" data-field="ating_vendido" data-row="0">—</div>
-              <div class="px-kpi-s"><span data-draw="k_vend_kg" data-source="performance" data-field="vendido" data-row="0">—</span> kg com carteira</div>
-              <div class="px-gap" data-draw="g_vend" data-source="performance" data-field="gap_vendido" data-row="0">—</div>
+              <div class="px-kpi-l">Não faturado</div>
+              <div class="px-big" data-draw="k_cart" data-source="plano" data-field="carteira" data-row="0">—</div>
+              <div class="px-kpi-s">kg em carteira</div>
             </div>
           </div>
         </div>
@@ -823,7 +822,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <section data-page="camp" id="campanhas" class="px-wrap" style="gap: inherit" hidden>
       <div class="px-page-head"><button class="px-back" type="button" data-go="home">← Início</button><h2>Campanhas</h2></div>
       <div class="px-cards">
-        <button class="px-card px-in cmp-card cp-card f-bb" type="button" data-go="pos" style="--c1:#3d86ea;--c2:#1846b8;--fx:#0f2a6b;--tg:#ffc000;--tt:#fff;--ts:0 2px 0 rgba(0,0,0,.3);--ac:#ffc000;--sb:#e6efff">
+        <button class="px-card px-in cmp-card cp-card f-bb" type="button" data-go="pos" hidden style="--c1:#3d86ea;--c2:#1846b8;--fx:#0f2a6b;--tg:#ffc000;--tt:#fff;--ts:0 2px 0 rgba(0,0,0,.3);--ac:#ffc000;--sb:#e6efff">
           <div class="cmp-tx"><span class="h"><span class="n">01</span><span class="cmp-tag" style="color:#16181d">SELL OUT</span></span>
             <h3>Bike · Balde</h3><span class="cmp-sub">Origens / FN</span></div>
           <div class="cmp-ps"><img src="../assets/campanhas/camp_bike_px.webp" alt="Bicicleta Origens"><img src="../assets/campanhas/camp_baldes_px.webp" alt="Balde FN"></div>
@@ -958,10 +957,11 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   val('mes', 'plano', 'mes', String);
   val('atualizado', 'plano', 'atualizado_em', (v) => v.slice(8, 10) + '/' + v.slice(5, 7));
   const bigTone = (name, field) => dash.draw(name, (el) => { const r = pxOne('performance'); el.textContent = r ? pxPct(r[field]) : '—'; el.className = 'px-big ' + (r ? 't' + pxTone(r[field]).slice(1) : ''); });
-  bigTone('k_fat', 'ating_faturado'); bigTone('k_vend', 'ating_vendido');
+  bigTone('k_fat', 'ating_faturado');
+  dash.draw('k_cart', (el) => { const p = pxOne('plano'); el.textContent = p ? (p.carteira ? pxKg(p.carteira) : '0') : '—'; el.className = 'px-big'; el.style.cssText = 'color:#16181d;-webkit-text-fill-color:#16181d;background:none'; });
   const gapDraw = (name, field) => dash.draw(name, (el) => { const r = pxOne('performance'); el.textContent = r ? pxKg(Math.abs(r[field])) : '—'; el.className = 'px-gap ' + (r ? (r[field] > 0 ? 'falta' : 'sobra') : ''); });
-  gapDraw('g_fat', 'gap_faturado'); gapDraw('g_vend', 'gap_vendido');
-  val('k_fat_kg', 'plano', 'faturado', pxKg); val('k_vend_kg', 'performance', 'vendido', pxKg);
+  gapDraw('g_fat', 'gap_faturado');
+  val('k_fat_kg', 'plano', 'faturado', pxKg);
   val('c1', 'mes_resumo', 'sem_compra_mes', String);
   val('c2', 'rebate_resumo', 'atingimento', (v) => Math.round(v * 100) + '%');
   val('m_fat', 'mes_resumo', 'faturado', pxKg); val('m_vend', 'mes_resumo', 'vendido', pxKg);
@@ -987,7 +987,6 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       sv('circle', {class: cls, cx: 100, cy: 100, r: R, fill: 'none', stroke, 'stroke-width': w, 'stroke-linecap': 'round',
         'stroke-dasharray': C, 'stroke-dashoffset': C * (1 - Math.min(val, 1)), transform: 'rotate(-90 100 100)', filter: 'url(#pxglow)', style: `--len:${C}`}, svg);
     };
-    arc(88, 12, r.ating_vendido, pxHex(r.ating_vendido), 'px-arc2');
     arc(66, 16, r.ating_faturado, pxHex(r.ating_faturado), 'px-arc');
     const t = sv('text', {x: 100, y: 108, 'text-anchor': 'middle', 'font-size': 22, fill: '#9b9ba3', 'font-family': 'var(--font-anthropic-sans)'}, svg);
     t.textContent = r.ating_faturado >= 1 ? '▲' : '▼';
@@ -1358,15 +1357,15 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   // ===== Campanhas com arte (uma por card) =====
   window.pxCmp = {id: null};
   const cmpAll = () => (dash.data('campanhas_extra').data || []);
-  const cmpVig = (c) => { const P = pxOne('plano'), d = c.data_final.split('/'); return !P || (d[2] + '-' + d[1] + '-' + d[0]) >= P.atualizado_em; };
+  const cmpVig = (c) => { if (c.ativa === false) return false; if (!c.data_final) return true; const P = pxOne('plano'), d = c.data_final.split('/'); return !P || (d[2] + '-' + d[1] + '-' + d[0]) >= P.atualizado_em; };
   dash.draw('cmp_list', (el) => { el.replaceChildren(); cmpAll().filter(cmpVig).forEach((c, i) => {
     const b = pxEl('button', 'px-card cmp-card' + (c.formato ? ' f-' + c.formato : '')); b.type = 'button';
     b.style.setProperty('--c1', c.cores.de); b.style.setProperty('--c2', c.cores.ate); b.style.setProperty('--fx', c.cores.faixa); b.style.setProperty('--tg', c.cores.tag); b.style.setProperty('--tt', c.cores.titulo || '#fff'); b.style.setProperty('--ts', /^#f{3,6}$/i.test(c.cores.titulo || '#fff') ? '0 2px 0 rgba(0,0,0,.35)' : 'none'); b.style.setProperty('--ac', c.cores.acento || c.cores.de); b.style.setProperty('--sb', c.cores.sub || '#16181d');
-    const tx = pxEl('div', 'cmp-tx'); const h = pxEl('span', 'h'); h.append(pxEl('span', 'n', String(i + 2).padStart(2, '0')), pxEl('span', 'cmp-tag', 'CAMPANHA'));
+    const tx = pxEl('div', 'cmp-tx'); const h = pxEl('span', 'h'); h.append(pxEl('span', 'n', String(i + 1).padStart(2, '0')), pxEl('span', 'cmp-tag', 'CAMPANHA'));
     tx.append(h, pxEl('h3', '', c.titulo), pxEl('span', 'cmp-sub', c.subtitulo || ''));
     const ps = pxEl('div', 'cmp-ps'); (c.packshots || []).forEach((f) => { const im = document.createElement('img'); im.src = '../assets/campanhas/' + f; im.alt = ''; im.loading = 'lazy'; ps.appendChild(im); });
-    const P0 = pxOne('plano'), dd = c.data_final.split('/'), rest = P0 ? Math.round((new Date(dd[2] + '-' + dd[1] + '-' + dd[0]) - new Date(P0.atualizado_em)) / 864e5) : 99;
-    const fx = pxEl('div', 'cmp-fx'); fx.append(pxEl('span', '', c.destaque || ''), pxEl('b', '', (rest <= 7 ? '⏰ ' + (rest <= 0 ? 'último dia' : rest === 1 ? 'falta 1 dia' : 'faltam ' + rest + ' dias') + ' · ' : '') + 'até ' + c.data_final.slice(0, 5) + ' →'));
+    const P0 = pxOne('plano'), dd = (c.data_final || '').split('/'), rest = !c.data_final ? 99 : P0 ? Math.round((new Date(dd[2] + '-' + dd[1] + '-' + dd[0]) - new Date(P0.atualizado_em)) / 864e5) : 99;
+    const fx = pxEl('div', 'cmp-fx'); fx.append(pxEl('span', '', c.destaque || ''), pxEl('b', '', (rest <= 7 ? '⏰ ' + (rest <= 0 ? 'último dia' : rest === 1 ? 'falta 1 dia' : 'faltam ' + rest + ' dias') + ' · ' : '') + (c.data_final ? 'até ' + c.data_final.slice(0, 5) + ' →' : 'ver detalhes →')));
     b.append(tx, ps, fx); b.onclick = () => { pxCmp.id = c.id; dash.draw('cmp_tit'); dash.draw('cmp_det'); window.pxShow && pxShow('cmp'); };
     el.appendChild(b); }); });
   dash.draw('cmp_tit', (el) => { const c = cmpAll().find((x) => x.id === pxCmp.id) || cmpAll()[0]; if (c) el.textContent = c.titulo; });
@@ -1385,8 +1384,8 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       const a2 = pxEl('div'); a2.appendChild(pxEl('h4', '', 'Ganhe')); ln.ganhe.forEach((x) => a2.appendChild(pxEl('div', 'cmp-it g', x))); t.append(a1, a2); el.appendChild(t); });
     if (c.como_funciona) { const t = pxEl('div', 'cmp-bx'); t.append(pxEl('h4', '', 'Como funciona'), pxEl('p', '', c.como_funciona)); el.appendChild(t); } });
 
-  const g2Ativas = () => { const P = pxOne('plano'); return (dash.data('campanhas_extra').data || []).filter((c) => { const d = c.data_final.split('/'); return !P || (d[2] + '-' + d[1] + '-' + d[0]) >= P.atualizado_em; }); };
-  dash.draw('g2', (el) => { el.textContent = String(g2Ativas().length + 1); });
+  const g2Ativas = () => (dash.data('campanhas_extra').data || []).filter(cmpVig);
+  dash.draw('g2', (el) => { el.textContent = String(g2Ativas().length); });
   dash.draw('g2l', (el) => { const c6 = document.querySelector('[data-draw="c6"]'); el.textContent = 'campanhas ativas · toque para ver'; });
   dash.draw('g2ps', (el) => { el.replaceChildren(); [].concat(g2Ativas().map((c) => c.packshots[Math.floor(c.packshots.length / 2)])).slice(0, 4).forEach((f, i) => { const im = document.createElement('img'); im.src = '../assets/campanhas/' + f; im.alt = ''; im.style.zIndex = 10 - i; el.appendChild(im); }); });
 

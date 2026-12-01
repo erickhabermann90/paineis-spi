@@ -53,13 +53,14 @@
     ]
    }
   ],
-  "como_funciona": "A cada 15 unidades compradas dos produtos participantes, o cliente recebe 1 unidade de FN LIFE AD PORT MINI/PEQ 15 KG em bonificação."
+  "como_funciona": "A cada 15 unidades compradas dos produtos participantes, o cliente recebe 1 unidade de FN LIFE AD PORT MINI/PEQ 15 KG em bonificação.",
+  "ativa": false
  },
  {
   "id": "origens_minpeq",
   "titulo": "Origens Mini/Peq",
   "subtitulo": "Carne e Frango · 10,1 e 15 kg",
-  "data_final": "30/11/2026",
+  "data_final": "",
   "publico": "Varejo, Televendas, Star Max e Distribuidor especializado",
   "abrangencia": "São Paulo",
   "condicao": "5% de desconto adicional",
@@ -122,7 +123,7 @@
   "id": "premium1",
   "titulo": "Premium 1",
   "subtitulo": "Magnus Todo Dia · Chips",
-  "data_final": "30/11/2026",
+  "data_final": "",
   "publico": "Varejo",
   "abrangencia": "São Paulo",
   "destaque": "250 kg → 50 pra 4 · 500 kg → 100 pra 10",
@@ -176,7 +177,7 @@
   "id": "fnpro",
   "titulo": "FN PRO",
   "subtitulo": "Fórmula Natural Pro · cães",
-  "data_final": "30/11/2026",
+  "data_final": "",
   "publico": "Varejo e Televendas",
   "abrangencia": "São Paulo",
   "destaque": "Combo de 1.000 kg → 20 pra 1",
@@ -237,7 +238,7 @@
   "id": "sache_origens",
   "titulo": "Sachê Origens",
   "subtitulo": "Cães e gatos",
-  "data_final": "30/11/2026",
+  "data_final": "",
   "publico": "Varejo, Televendas e Star Max",
   "abrangencia": "Todas as filiais",
   "destaque": "A cada 10 sachês → 1 grátis",
@@ -308,13 +309,14 @@
     ]
    ]
   },
-  "como_funciona": "A cada 15 unidades compradas do ORIGENS CLASS GATO CAST 10,1KG o cliente recebe 2 unidades do mesmo produto em bonificação."
+  "como_funciona": "A cada 15 unidades compradas do ORIGENS CLASS GATO CAST 10,1KG o cliente recebe 2 unidades do mesmo produto em bonificação.",
+  "ativa": false
  },
  {
   "id": "lancamentos",
   "titulo": "Lançamentos",
   "subtitulo": "Origens Natural · Energy Power · FN Pro",
-  "data_final": "30/11/2026",
+  "data_final": "",
   "publico": "Varejo, Televendas e Star Max",
   "abrangencia": "Todas as filiais (exceto MG - UBL e RBN)",
   "destaque": "Compre 10 → ganhe 1 + 5 baldes",

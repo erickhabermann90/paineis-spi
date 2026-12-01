@@ -61,23 +61,23 @@
 <script>
 const C=/*CAMP*/, IMG=/*IMG*/, BB=/*BB*/, HOJE=new Date('/*HOJE*/T12:00:00');
 const f=n=>Math.round(n).toLocaleString('pt-BR');
-const dt=s=>{const[d,m,a]=s.split('/');return new Date(+a,m-1,+d,23,59)};
+const dt=s=>{if(!s)return new Date(2099,0,1);const[d,m,a]=s.split('/');return new Date(+a,m-1,+d,23,59)};
 const dias=s=>Math.max(0,Math.ceil((dt(s)-HOJE)/864e5));
 const hex=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16)).join(',')};
 const lum=h=>{const[r,g,b]=hex(h).split(',').map(Number);return (r*299+g*587+b*114)/1000};
-const ativas=C.filter(c=>dt(c.data_final)>=HOJE).sort((a,b)=>dt(a.data_final)-dt(b.data_final));
+const ativas=C.filter(c=>c.ativa!==false&&dt(c.data_final)>=HOJE).sort((a,b)=>dt(a.data_final)-dt(b.data_final));
 document.getElementById('sub').textContent=`${ativas.length} ativas · Gabriel · dados de /*DATA_TXT*/`;
 document.getElementById('cnt').textContent=`${ativas.length} campanhas`;
 /* cartões */
 document.getElementById('grid').innerHTML=ativas.map((c,i)=>{const k=c.cores, dk=lum(k.ate)<140&&lum(k.de)<140, fg=dk?'#fff':'#16181d', d=dias(c.data_final);
- const tag=d<=3?`<span class="dl urg" style="background:#e5484d;color:#fff">${d?'faltam '+d+' dias':'último dia'}</span>`:`<span class="dl" style="background:${dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.08)'};color:${fg}">até ${c.data_final.slice(0,5)}</span>`;
+ const tag=!c.data_final?`<span class="dl" style="background:${dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.08)'};color:${fg}">sem data final</span>`:d<=3?`<span class="dl urg" style="background:#e5484d;color:#fff">${d?'faltam '+d+' dias':'último dia'}</span>`:`<span class="dl" style="background:${dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.08)'};color:${fg}">até ${c.data_final.slice(0,5)}</span>`;
  return `<div class="c" style="background:linear-gradient(160deg,${k.de},${k.ate});color:${fg};--sh:${hex(k.ate)}" onclick="abre(${C.indexOf(c)})">
  <div class="ps">${c.packshots.slice(0,3).map(p=>`<img src="${IMG[p]}" alt="">`).join('')}</div>
  <h3>${c.titulo}</h3><div class="ds">${c.destaque}</div>
  <div class="ft">${tag}<span class="nw" style="background:${k.faixa};color:#fff">VER</span></div></div>`}).join('');
 function abre(i){const c=C[i], artes=[].concat(c.arte||[]), d=dias(c.data_final);
  document.getElementById('sh').innerHTML=`<button class="x" onclick="document.getElementById('sheet').classList.remove('on')">×</button>
- <div class="sub">até ${c.data_final} · ${d} dias</div><h2>${c.titulo}</h2><div class="sub">${c.subtitulo}</div>
+ <div class="sub">${c.data_final?'até '+c.data_final+' · '+d+' dias':'sem data final'}</div><h2>${c.titulo}</h2><div class="sub">${c.subtitulo}</div>
  ${artes.map(a=>`<img class="art" src="${IMG[a]}" alt="Arte ${c.titulo}">`).join('')}
  ${c.linhas.map(l=>`<div class="box"><div class="k">Compre</div>${l.compre.map(x=>`<div class="it">${x}</div>`).join('')}<div class="k" style="margin-top:8px">Ganhe</div>${l.ganhe.map(x=>`<div class="gn">🎁 ${x}</div>`).join('')}</div>`).join('')}
  <div class="box"><div class="k">Como funciona</div><div class="cf">${c.como_funciona}</div></div>
