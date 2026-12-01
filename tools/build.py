@@ -196,6 +196,15 @@ for _c in alvo:
     _n = rcs[_c]['nome']; _f = flash.get(_n, [_n, 0, 0, 0]); _o = plano[_n][1]
     if _o: _vend[_c] = (_f[2] + _f[3]) / _o
 _lista = sorted(_vend.values(), reverse=True)
+# modo acelerado: plano performance do tri, dias úteis da semana (até sexta) e até 31/12
+_AC = json.load(open(os.path.join(T, 'acomp4t.json')))
+_PT = json.load(open(os.path.join(T, 'plano_tri.json')))['plano'] if os.path.exists(os.path.join(T, 'plano_tri.json')) else {}
+_d0 = hoje if hoje.weekday() < 5 else hoje + datetime.timedelta(days=7 - hoje.weekday())
+_sex = _d0 + datetime.timedelta(days=4 - _d0.weekday())
+_FER = {datetime.date(hoje.year, 12, 25), datetime.date(hoje.year, 1, 1)}
+_DS = sum(1 for i in range((_sex - _d0).days + 1) if (_d0 + datetime.timedelta(days=i)) not in _FER)
+_FS = _sex.strftime('%d/%m')
+_DU = sum(1 for i in range((datetime.date(hoje.year, 12, 31) - hoje).days + 1) if (hoje + datetime.timedelta(days=i)).weekday() < 5 and (hoje + datetime.timedelta(days=i)) not in _FER)
 for cod in alvo:
     nome = rcs[cod]['nome']; p = plano[nome]; f = flash.get(nome, [nome, 0, 0, 0])
     cl = [{'cod': x[1], 'razao_social': x[2], 'rede': x[3], # médias do próprio BI (MED KG 25/26, mesmo período) quando vierem no extrato
@@ -238,6 +247,15 @@ for cod in alvo:
          'carteira_kg': [{str(x[1]): x[7] for x in clients_ativos if x[0] == cod}],
          'perf_total': [{'media_25': sum((x[12] if len(x) > 12 else x[10]) for x in clients_all if x[0] == cod), 'media_26': sum(x[11] for x in clients_all if x[0] == cod), 'inativos': sum(1 for x in clients_all if x[0] == cod and str(x[1]) in INATIVOS)}],
          'ranking_rc': [{'lista': _lista, 'meu': _vend.get(cod, 0), 'pos': sorted(_vend, key=lambda c: -_vend[c]).index(cod) + 1 if cod in _vend else None, 'n': len(_lista), 'objetivo': p[1]}]}
+    # modo acelerado de fechamento (tela inicial): vendido = faturado + não faturado
+    _somar = [k for k, v in _AC['somar'].items() if v == cod]
+    _vt = sum(sum(q4hist.get(k, {}).get(c, {}).values()) for k in ('out', 'nov', 'dez') for c in [cod] + _somar)
+    _cart = f[3] + sum(flash.get(rcs[k]['nome'], [0, 0, 0, 0])[3] for k in _somar)
+    _vt += _cart
+    _rot = next((e['nome'] for e in _AC['rcs'] if e['cod'] == cod), nome + (' (+ MARCELO)' if _somar else ''))
+    _pt = _PT.get(_rot)
+    d['acel'] = [{'vend_tri': _vt, 'obj4t': obj4t, 'plano_tri': _pt, 'obj_mes': p[1], 'vend_mes': f[2] + f[3], 'cart': f[3],
+                  'gap_sem': max(_pt - _vt, 0) if _pt else None, 'dias_sem': _DS, 'fim_sem': _FS, 'du_ano': _DU}]
     # campanhas com arte e packshots (tools/campanhas/campanhas.json; imagens copiadas para site/assets/campanhas/)
     d['campanhas_extra'] = CAMPANHAS
     # piloto de positivação (só para RCs com "piloto": true em rcs.json, ou PILOTO=<cód> no ambiente para prévia)
