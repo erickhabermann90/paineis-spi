@@ -71,6 +71,9 @@ prev = sem.get('previsao', {})
 PT = json.load(open(os.path.join(T, 'plano_tri.json')))['plano'] if os.path.exists(os.path.join(T, 'plano_tri.json')) else {}
 DS = ['SEG', 'TER', 'QUA', 'QUI', 'SEX']
 th2 = ''.join(f'<th>{DS[i]}<br><small>{d.strftime("%d/%m")}</small></th>' for i, d in enumerate(dias))
+def gapc(g):
+    if g is None: return '<td>—</td>'
+    return f'<td class="b red">{n(g)}</td>' if g > 0 else '<td class="b grn">✓ 0</td>'
 def cor(v): return 'grn' if v >= 1 else ('amb' if v >= 0.8 else 'red')
 linhas = ''
 G = {'obj': 0, 'total': 0, 'prev': 0, 'dias': [0] * 5, 'sem': 0, 'min': 0}
@@ -85,10 +88,10 @@ for nm in nomes:
     base = sem['snap'].get(dias[0].isoformat(), {}).get(nm, r['total'])  # total no início da semana (foto da segunda)
     mn = max(PT[nm] - base, 0) if nm in PT else None; G['min'] += mn or 0
     linhas += (f'<tr><td class="l">{nm}</td><td class="b {cor(pc)}">{p(pc)}</td><td>{n(pv) if pv is not None else "—"}</td><td class="b {"grn" if mn == 0 else ""}">{("✓ 0" if mn == 0 else n(mn)) if mn is not None else "—"}</td>{cels}'
-               f'<td class="b">{n(tot_sem)}</td><td class="b {cor(tot_sem / mn) if mn else ""}">{(p(tot_sem / mn, 0) if mn else "✓") if mn is not None else "—"}</td></tr>')
+               f'<td class="b">{n(tot_sem)}</td>{gapc(mn - tot_sem if mn is not None else None)}</tr>')
 gc = ''.join('<td class="vz"></td>' if ent[i] is None else f'<td>{n(G["dias"][i])}</td>' for i in range(5))
 linhas += (f'<tr class="g"><td class="l">GERAL</td><td>{p(G["total"] / G["obj"], 0)}</td><td>{n(G["prev"])}</td><td>{n(G["min"])}</td>{gc}'
-           f'<td>{n(G["sem"])}</td><td>{p(G["sem"] / G["min"], 0) if G["min"] else "—"}</td></tr>')
+           f'<td>{n(G["sem"])}</td><td>{n(max(G["min"] - G["sem"], 0))}</td></tr>')
 html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
 body {{ margin: 0; background: #fff; font-family: "Liberation Sans", Arial, Helvetica, sans-serif; color: #000; }}
 .w {{ display: inline-block; padding: 6px; }}
@@ -103,9 +106,9 @@ tr.g td {{ background: #ffc000; font-weight: 700; }} tr.g td.l {{ text-align: ce
 .rod {{ font-size: 12px; color: #444; margin-top: 4px; line-height: 1.45; }}
 </style></head><body><div class="w" id="w"><table>
 <tr class="tit"><th colspan="11">PEDIDOS DA SEMANA · {dias[0].strftime("%d/%m")} A {dias[4].strftime("%d/%m")}</th></tr>
-<tr><th class="l" rowspan="2">REPRESENTANTE</th><th rowspan="2">% 4º TRI</th><th rowspan="2">PREVISÃO<br>SEMANA</th><th rowspan="2">MÍNIMO<br>ESPERADO<br>DA SEMANA</th><th colspan="5">ENTRADA DE PEDIDOS (KG)</th><th rowspan="2">TOTAL<br>SEMANA</th><th rowspan="2">% DO<br>ESPERADO</th></tr>
+<tr><th class="l" rowspan="2">REPRESENTANTE</th><th rowspan="2">% 4º TRI</th><th rowspan="2">PREVISÃO<br>SEMANA</th><th rowspan="2">MÍNIMO<br>ESPERADO<br>DA SEMANA</th><th colspan="5">ENTRADA DE PEDIDOS (KG)</th><th rowspan="2">TOTAL<br>SEMANA</th><th rowspan="2">GAP DA<br>SEMANA</th></tr>
 <tr>{th2}</tr>{linhas}</table>
-<div class="rod">Atualizado em {hoje.strftime("%d/%m/%y")} · % 4º tri = (faturado out–dez + peso não faturado) ÷ objetivo 4º tri<br>Mínimo esperado da semana = Plano Performance do trimestre (out+nov+dez) − faturado − não faturado no início da semana (fixo na semana)<br>% do esperado = total da semana ÷ mínimo esperado da semana · 
+<div class="rod">Atualizado em {hoje.strftime("%d/%m/%y")} · % 4º tri = (faturado out–dez + peso não faturado) ÷ objetivo 4º tri<br>Mínimo esperado da semana = Plano Performance do trimestre (out+nov+dez) − faturado − não faturado no início da semana (fixo na semana)<br>Gap da semana = mínimo esperado da semana − total da semana (✓ = mínimo atingido) · 
 Entrada do dia = variação de faturado + não faturado de um dia para o outro (pedidos cancelados descontam) · Wilian com objetivo do Marcelo</div></div></body></html>'''
 open(os.path.splitext(saida)[0] + '.html', 'w').write(html)
 from playwright.sync_api import sync_playwright
