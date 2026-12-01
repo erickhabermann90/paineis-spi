@@ -105,7 +105,7 @@ tr.g td {{ background: #ffc000; font-weight: 700; }} tr.g td.l {{ text-align: ce
 <tr class="tit"><th colspan="11">PEDIDOS DA SEMANA · {dias[0].strftime("%d/%m")} A {dias[4].strftime("%d/%m")}</th></tr>
 <tr><th class="l" rowspan="2">REPRESENTANTE</th><th rowspan="2">% 4º TRI</th><th rowspan="2">PREVISÃO<br>SEMANA</th><th rowspan="2">MÍNIMO<br>ESPERADO<br>DA SEMANA</th><th colspan="5">ENTRADA DE PEDIDOS (KG)</th><th rowspan="2">TOTAL<br>SEMANA</th><th rowspan="2">% DO<br>ESPERADO</th></tr>
 <tr>{th2}</tr>{linhas}</table>
-<div class="rod">Atualizado em {hoje.strftime("%d/%m/%y")} · % 4º tri = (faturado out–dez + peso não faturado) ÷ objetivo 4º tri<br>Mínimo esperado da semana = Plano Performance do trimestre (out+nov+dez) − faturado − não faturado no início da semana (fixo na semana) · % do esperado = total da semana ÷ mínimo esperado da semana · 
+<div class="rod">Atualizado em {hoje.strftime("%d/%m/%y")} · % 4º tri = (faturado out–dez + peso não faturado) ÷ objetivo 4º tri<br>Mínimo esperado da semana = Plano Performance do trimestre (out+nov+dez) − faturado − não faturado no início da semana (fixo na semana)<br>% do esperado = total da semana ÷ mínimo esperado da semana · 
 Entrada do dia = variação de faturado + não faturado de um dia para o outro (pedidos cancelados descontam) · Wilian com objetivo do Marcelo</div></div></body></html>'''
 open(os.path.splitext(saida)[0] + '.html', 'w').write(html)
 from playwright.sync_api import sync_playwright
