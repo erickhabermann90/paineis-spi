@@ -82,7 +82,8 @@ for nm in nomes:
         if e is None: cels += '<td class="vz"></td>'
         else: v = e.get(nm, 0); G['dias'][i] += v; cels += f'<td>{n(v)}</td>'
     pc = r['total'] / r['obj']
-    mn = max(PT[nm] - r['total'], 0) if nm in PT else None; G['min'] += mn or 0
+    base = sem['snap'].get(dias[0].isoformat(), {}).get(nm, r['total'])  # total no início da semana (foto da segunda)
+    mn = max(PT[nm] - base, 0) if nm in PT else None; G['min'] += mn or 0
     linhas += (f'<tr><td class="l">{nm}</td><td class="b {cor(pc)}">{p(pc)}</td><td>{n(pv) if pv is not None else "—"}</td><td class="b {"grn" if mn == 0 else ""}">{("✓ 0" if mn == 0 else n(mn)) if mn is not None else "—"}</td>{cels}'
                f'<td class="b">{n(tot_sem)}</td><td class="b">{p(tot_sem / pv, 0) if pv else "—"}</td></tr>')
 gc = ''.join('<td class="vz"></td>' if ent[i] is None else f'<td>{n(G["dias"][i])}</td>' for i in range(5))
@@ -102,9 +103,9 @@ tr.g td {{ background: #ffc000; font-weight: 700; }} tr.g td.l {{ text-align: ce
 .rod {{ font-size: 12px; color: #444; margin-top: 4px; line-height: 1.45; }}
 </style></head><body><div class="w" id="w"><table>
 <tr class="tit"><th colspan="11">PEDIDOS DA SEMANA · {dias[0].strftime("%d/%m")} A {dias[4].strftime("%d/%m")}</th></tr>
-<tr><th class="l" rowspan="2">REPRESENTANTE</th><th rowspan="2">% 4º TRI</th><th rowspan="2">PREVISÃO<br>SEMANA</th><th rowspan="2">MÍNIMO<br>ESPERADO</th><th colspan="5">ENTRADA DE PEDIDOS (KG)</th><th rowspan="2">TOTAL<br>SEMANA</th><th rowspan="2">% DA<br>PREVISÃO</th></tr>
+<tr><th class="l" rowspan="2">REPRESENTANTE</th><th rowspan="2">% 4º TRI</th><th rowspan="2">PREVISÃO<br>SEMANA</th><th rowspan="2">MÍNIMO<br>ESPERADO<br>DA SEMANA</th><th colspan="5">ENTRADA DE PEDIDOS (KG)</th><th rowspan="2">TOTAL<br>SEMANA</th><th rowspan="2">% DA<br>PREVISÃO</th></tr>
 <tr>{th2}</tr>{linhas}</table>
-<div class="rod">Atualizado em {hoje.strftime("%d/%m/%y")} · % 4º tri = (faturado out–dez + peso não faturado) ÷ objetivo 4º tri<br>Mínimo esperado = Plano Performance do trimestre (out+nov+dez) − faturado − não faturado · 
+<div class="rod">Atualizado em {hoje.strftime("%d/%m/%y")} · % 4º tri = (faturado out–dez + peso não faturado) ÷ objetivo 4º tri<br>Mínimo esperado da semana = Plano Performance do trimestre (out+nov+dez) − faturado − não faturado no início da semana (fixo na semana) · 
 Entrada do dia = variação de faturado + não faturado de um dia para o outro (pedidos cancelados descontam) · Wilian com objetivo do Marcelo</div></div></body></html>'''
 open(os.path.splitext(saida)[0] + '.html', 'w').write(html)
 from playwright.sync_api import sync_playwright
