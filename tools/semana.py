@@ -109,7 +109,7 @@ tr.g td {{ background: #ffc000; font-weight: 700; }} tr.g td.l {{ text-align: ce
 <tr><th class="l" rowspan="2">REPRESENTANTE</th><th rowspan="2">% PLANO<br>PERF. 4º TRI</th><th rowspan="2">PREVISÃO<br>SEMANA</th><th rowspan="2">MÍNIMO<br>ESPERADO<br>DA SEMANA</th><th colspan="5">ENTRADA DE PEDIDOS (KG)</th><th rowspan="2">TOTAL<br>SEMANA</th><th rowspan="2">GAP DA<br>SEMANA</th></tr>
 <tr>{th2}</tr>{linhas}</table>
 <div class="rod">Atualizado em {hoje.strftime("%d/%m/%y")} · % plano perf. 4º tri = (faturado out–dez + peso não faturado) ÷ Plano Performance do trimestre (out+nov+dez)<br>Mínimo esperado da semana = Plano Performance do trimestre (out+nov+dez) − faturado − não faturado no início da semana (fixo na semana)<br>Gap da semana = mínimo esperado da semana − total da semana (✓ = mínimo atingido) · 
-Entrada do dia = variação de faturado + não faturado de um dia para o outro (pedidos cancelados descontam) · Wilian com objetivo do Marcelo</div></div></body></html>'''
+Entrada do dia = variação de faturado + não faturado de um dia para o outro (pedidos cancelados descontam) · Wilian com o plano do Marcelo</div></div></body></html>'''
 open(os.path.splitext(saida)[0] + '.html', 'w').write(html)
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
