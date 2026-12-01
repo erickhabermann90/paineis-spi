@@ -248,7 +248,7 @@ for cod in alvo:
                    'alvo25': alvo25.get(c['cod'], 0),
                    'realizado': sum(kg_m[k].get(c['cod'], 0) for k in ('out', 'nov', 'dez'))} for c in ativos]
     d = {'plano': [{'representante': nome, 'regional': 'Regional SPI Campinas', 'mes': mes, 'atualizado_em': atualizado,
-                    'objetivo': p[1], 'acelerador': p[2], 'minimo': p[3], 'faturado': f[2], 'carteira': f[3], 'meses_fechados': meses_fechados}],
+                    'objetivo': p[1], 'acelerador': p[2], 'minimo': round(p[1] * 0.8), 'faturado': f[2], 'carteira': f[3], 'meses_fechados': meses_fechados}],
          'clientes': cl, 'rebate': reb, 'familias': fam, 'meta4t': meta4t, 'clientes4t': clientes4t,
          'itens': [itens_cli(cod)], 'ranking': ranking,
          'campanha': [campanha_cli([str(x[1]) for x in clients_ativos if x[0] == cod])], 'campanha_regras': [CAMP_REGRAS],
