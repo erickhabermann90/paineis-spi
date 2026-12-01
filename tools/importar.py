@@ -44,12 +44,22 @@ else:
     d['out']['plano'] = pm['plano']; print('plano performance: reaproveitado do início do mês')
 json.dump(cl, open(os.path.join(D, 'clients.json'), 'w'), ensure_ascii=False)
 json.dump(d['out'], open(os.path.join(D, 'out.json'), 'w'), ensure_ascii=False)
+if d.get('mes_anterior'):  # fechamento do mês anterior: {"nov": [[cód RC, cód cliente, kg]]}
+    json.dump(d['mes_anterior'], open(os.path.join(D, 'mes_anterior.json'), 'w'), ensure_ascii=False)
 json.dump(d['kpi_mes'], open(os.path.join(D, 'kpi_mes.json'), 'w'), ensure_ascii=False)
 P = d.get('P')
 dec = lambda s: [[c, P[int(p)], int(float(k))] for c, p, k in (x.split(',') for x in s.split(';'))] if s else []
 if 'q4' in d:
     camp = {'q4': d['q4'], 'q4_itens': dec(d.get('I', '')) if d.get('I') else json.load(open(os.path.join(T, 'campanha_ult.json')))['q4_itens']}
-    fo_out = json.load(open(os.path.join(T, 'campanha_fo_mes.json'))).get('10', {})
+    # FN + Origens do mês vigente = total out–dez menos os meses anteriores do tri já gravados (out; em dezembro, out + nov)
+    _fo = json.load(open(os.path.join(T, 'campanha_fo_mes.json')))
+    if d.get('fo_mes_anterior'):  # fechamento do mês anterior (1º dia útil): grava o mês fechado antes de descontar
+        _fo[d['fo_mes_anterior']['mes']] = {str(c): kg for c, kg in d['fo_mes_anterior']['cli'] if kg}
+        json.dump(_fo, open(os.path.join(T, 'campanha_fo_mes.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    _ant = [m for m in ('10', '11', '12') if int(m) < int(mes) and m in _fo]
+    fo_out = {}
+    for m in _ant:
+        for c, kg in _fo[m].items(): fo_out[c] = fo_out.get(c, 0) + kg
     camp['fo_mes_atual'] = [[str(r[0]), r[2] + r[3] - fo_out.get(str(r[0]), 0)] for r in d['q4'] if r[2] + r[3] - fo_out.get(str(r[0]), 0) > 0]
     json.dump(camp, open(os.path.join(D, 'campanha.json'), 'w'), ensure_ascii=False)
 if d.get('I12'):
