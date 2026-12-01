@@ -201,8 +201,10 @@ _AC = json.load(open(os.path.join(T, 'acomp4t.json')))
 _PT = json.load(open(os.path.join(T, 'plano_tri.json')))['plano'] if os.path.exists(os.path.join(T, 'plano_tri.json')) else {}
 _d0 = hoje if hoje.weekday() < 5 else hoje + datetime.timedelta(days=7 - hoje.weekday())
 _sex = _d0 + datetime.timedelta(days=4 - _d0.weekday())
+_ACJ = json.load(open(os.path.join(T, 'acelerado.json'))) if os.path.exists(os.path.join(T, 'acelerado.json')) else {}
+if _ACJ.get('fim') and datetime.date.fromisoformat(_ACJ['fim']) >= hoje: _sex = datetime.date.fromisoformat(_ACJ['fim'])  # data final definida pelo Erick
 _FER = {datetime.date(hoje.year, 12, 25), datetime.date(hoje.year, 1, 1)}
-_DS = sum(1 for i in range((_sex - _d0).days + 1) if (_d0 + datetime.timedelta(days=i)) not in _FER)
+_DS = sum(1 for i in range((_sex - _d0).days + 1) if (_d0 + datetime.timedelta(days=i)).weekday() < 5 and (_d0 + datetime.timedelta(days=i)) not in _FER)
 _FS = _sex.strftime('%d/%m')
 _DU = sum(1 for i in range((datetime.date(hoje.year, 12, 31) - hoje).days + 1) if (hoje + datetime.timedelta(days=i)).weekday() < 5 and (hoje + datetime.timedelta(days=i)) not in _FER)
 for cod in alvo:

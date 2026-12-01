@@ -1392,7 +1392,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     dash.draw(bar, (el) => { const a = pxOne('acel'); const v = a && a[obj] ? a[vend] / a[obj] : 0; el.style.width = Math.min(v, 1) * 100 + '%'; el.style.background = pxHex(v); }); };
   acTile('ac_o4', 'ac_o4s', 'ac_o4b', 'vend_tri', 'obj4t'); acTile('ac_pt', 'ac_pts', 'ac_ptb', 'vend_tri', 'plano_tri'); acTile('ac_pm', 'ac_pms', 'ac_pmb', 'vend_mes', 'obj_mes');
   dash.draw('ac_nf', (el) => { const a = pxOne('acel'); el.textContent = a ? pxKg(a.cart) : '—'; });
-  dash.draw('ac_du', (el) => { const a = pxOne('acel'); el.textContent = a ? (a.du_ano === 1 ? 'falta 1 dia útil' : 'faltam ' + a.du_ano + ' dias úteis') + ' no ano' : ''; });
+  dash.draw('ac_du', (el) => { const a = pxOne('acel'); el.textContent = a ? (a.dias_sem === 1 ? 'falta 1 dia útil' : 'faltam ' + a.dias_sem + ' dias úteis') + ' · até ' + a.fim_sem : ''; });
   dash.draw('ac_gl', (el) => { const a = pxOne('acel'); el.textContent = a ? 'Gap por dia (até ' + a.fim_sem + ')' : 'Gap por dia'; });
   dash.draw('ac_g', (el) => { const a = pxOne('acel'); if (!a || a.gap_sem == null) { el.textContent = '—'; return; } el.textContent = a.gap_sem > 0 ? pxKg(a.gap_sem / Math.max(a.dias_sem, 1)) : '✓ 0'; el.className = a.gap_sem > 0 ? 'c-bad' : 'c-ok'; });
   dash.draw('ac_gs', (el) => { const a = pxOne('acel'); el.textContent = a && a.gap_sem ? 'kg/dia · gap ' + pxKg(a.gap_sem) + ' kg em ' + a.dias_sem + (a.dias_sem === 1 ? ' dia útil' : ' dias úteis') : 'plano performance do tri atingido'; });
