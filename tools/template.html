@@ -595,7 +595,6 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (min-width: 901px) { .px-home > .px-hero { padding: 14px 20px !important; } .px-home .px-big { font-size: 38px !important; } }
 
 @media (max-width: 380px) { .px-home > .px-cards > .px-card h3, .px-home > .px-cards > .px-card .kl { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; } .px-home > .px-cards > .px-card h3 { font-size: 13.5px !important; } .px-home > .px-cards > .px-card .kl { font-size: 10px !important; } }
-
 /* ===== modo acelerado ===== */
 .ac-hero { padding-top: 0 !important; overflow: hidden; }
 .ac-strip { margin: 0 -24px 14px; padding: 9px 24px; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #16181d; font-size: 12.5px;
@@ -603,17 +602,6 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ac-strip .ac-go { font-weight: 900; letter-spacing: .16em; } .ac-strip b { font-weight: 800; }
 @keyframes acRun { to { background-position: -88px 0; } }
 @media (prefers-reduced-motion: reduce) { .ac-strip { animation: none; } }
-.ac-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.ac-t { background: #f6f4ee; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; position: relative; }
-.ac-t small { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: #6b6d74; font-weight: 700; }
-.ac-t b { font-size: clamp(22px, 5.6vw, 30px); font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.ac-t > span { font-size: 11.5px; color: #6b6d74; font-variant-numeric: tabular-nums; }
-.ac-bar { display: block; height: 6px; border-radius: 4px; background: #e4e1d8; overflow: hidden; margin-top: 4px; }
-.ac-bar > i { display: block; height: 100%; border-radius: 4px; transition: width .9s cubic-bezier(.2,.8,.2,1); background-image: linear-gradient(90deg, transparent 0 60%, rgba(255,255,255,.55) 60% 64%, transparent 64%) !important; background-blend-mode: overlay; }
-.ac-t.ac-gap { background: #16181d; color: #fff; grid-column: span 2; } .ac-t[hidden] { display: none; } .ac-grid.dup .ac-t.ac-gap { grid-column: auto !important; } .ac-t.ac-gap small, .ac-t.ac-gap > span { color: #b9bbc2; }
-.ac-t b.c-ok { color: var(--ok); } .ac-t b.c-bad { color: var(--bad); } .ac-t b.c-warn { color: #d99a00; }
-.ac-t.ac-gap b.c-bad { color: #ff8a65; } .ac-t.ac-gap b.c-ok { color: #34d399; }
-@media (max-width: 520px) { .ac-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ac-t.ac-gap { grid-column: 1 / -1; } .ac-strip { margin: 0 -18px 12px; padding: 8px 18px; } }
 .ac-pri { display: grid; gap: 4px; margin-top: 8px; text-align: left; }
 .ac-pri-box { display: grid; gap: 4px; max-height: 285px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent); mask-image: linear-gradient(180deg, #000 88%, transparent); }
 .ac-q4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
@@ -624,9 +612,9 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ac-pri-r { display: grid; grid-template-columns: 20px 1fr auto; column-gap: 8px; align-items: baseline; background: rgba(255,255,255,.55); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
 .ac-pri-r .i { font-weight: 900; } .ac-pri-r .nm { font-weight: 700; font-size: 12.5px; line-height: 1.25; overflow-wrap: anywhere; } .ac-pri-r .kg { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
 .ac-pri-r small { grid-column: 2 / -1; font-size: 11px; opacity: .7; }
-.px-home > .px-cards > .px-card.ac-ficha { order: 2; }
 .px-home > .px-cards > .px-card[data-go="q4"] > .kv, .px-home > .px-cards > .px-card[data-go="q4"] .hl-bar, .px-home > .px-cards > .px-card[data-go="q4"] .hl-txt, .px-home > .px-cards > .px-card[data-go="q4"] .h .tag { display: none !important; }
 .px-home > .px-cards > .px-card[data-go="q4"] > .kl { visibility: hidden; }
+@media (max-width: 520px) { .ac-strip { margin: 0 -18px 12px; padding: 8px 18px; } }
 </style>
 
 <div class="px">
@@ -638,29 +626,43 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
     <section data-page="home" id="inicio" class="px-home">
       <div class="px-hero px-in ac-hero">
-        <div class="ac-strip"><span class="ac-go">⚡ RETA FINAL</span><b data-draw="ac_du">—</b></div>
-        <div class="ac-grid" data-draw="ac_dup">
-          <div class="ac-t"><small>Objetivo 4º tri</small><b data-draw="ac_o4">—</b><span data-draw="ac_o4s">—</span><i class="ac-bar"><i data-draw="ac_o4b"></i></i></div>
-          <div class="ac-t"><small>Plano performance tri</small><b data-draw="ac_pt">—</b><span data-draw="ac_pts">—</span><i class="ac-bar"><i data-draw="ac_ptb"></i></i></div>
-          <div class="ac-t"><small>Plano performance mês</small><b data-draw="ac_pm">—</b><span data-draw="ac_pms">—</span><i class="ac-bar"><i data-draw="ac_pmb"></i></i></div>
-          <div class="ac-t"><small>Não faturado</small><b data-draw="ac_nf">—</b><span>kg em carteira</span></div>
-          <div class="ac-t ac-gap"><small data-draw="ac_gl">Gap por dia</small><b data-draw="ac_g">—</b><span data-draw="ac_gs">—</span></div>
+        <div class="ac-strip"><span class="ac-go">⚡ RETA FINAL</span><b data-draw="ac_fim">—</b></div>
+        <div class="px-hero-top">
+          <div class="px-ring" data-draw="ring" data-source="performance"></div>
+          <div class="px-kpis">
+            <div class="px-kpi">
+              <div class="px-kpi-l">Faturado</div>
+              <div class="px-big" data-draw="k_fat" data-source="performance" data-field="ating_faturado" data-row="0">—</div>
+              <div class="px-kpi-s"><span data-draw="k_fat_kg" data-source="plano" data-field="faturado" data-row="0">—</span> kg</div>
+              <div class="px-gap" data-draw="g_fat" data-source="performance" data-field="gap_faturado" data-row="0">—</div>
+            </div>
+            <div class="px-kpi">
+              <div class="px-kpi-l">Não faturado</div>
+              <div class="px-big" data-draw="k_cart" data-source="plano" data-field="carteira" data-row="0">—</div>
+              <div class="px-kpi-s">kg em carteira</div>
+            </div>
+          </div>
+        </div>
+        <div class="px-track">
+          <div class="px-track-bar" data-draw="track" data-source="plano"></div>
+          <div class="px-tick-lbls" data-draw="track_lbls" data-source="plano"></div>
         </div>
       </div>
+
       <div class="px-cards">
-        <button class="px-card px-in" type="button" data-go="mes" hidden>
+        <button class="px-card px-in" type="button" data-go="mes">
           <span class="h"><span class="n">02</span><span class="go">→</span></span>
           <h3>Mês atual</h3>
           <span class="kv" data-draw="c1" data-source="mes_resumo" data-field="sem_compra_mes" data-row="0">—</span>
           <span class="kl">sem compra no mês</span>
         </button>
-        <button class="px-card px-in" type="button" data-go="prime" hidden>
+        <button class="px-card px-in" type="button" data-go="prime">
           <span class="h"><span class="n">03</span><span class="go">→</span></span>
           <h3>Prime</h3>
           <span class="kv" data-draw="c2" data-source="rebate_resumo" data-field="atingimento" data-row="0">—</span>
           <span class="kl">do objetivo de rebate</span>
         </button>
-        <button class="px-card px-in" type="button" data-go="ano" hidden>
+        <button class="px-card px-in" type="button" data-go="ano">
           <span class="h"><span class="n">04</span><span class="go">→</span></span>
           <h3>Ano 2026</h3>
           <span class="kv" data-draw="c3" data-source="familias_total" data-field="variacao" data-row="0">—</span>
@@ -679,27 +681,21 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           </span>
         </button>
         <button class="px-card px-in g-camp" type="button" data-go="camp">
-          <span class="h"><span class="n">02</span><span class="go">→</span></span>
-          <h3>Campanhas</h3>
+          <span class="h"><span class="n">05</span><span class="go">→</span></span>
+          <h3>Campanhas <span class="g-new">NOVO</span></h3>
           <span class="kv" data-draw="g2">—</span>
           <span class="kl" data-draw="g2l">campanhas ativas</span>
           <span class="g-ps" data-draw="g2ps"></span>
         </button>
-        <button class="px-card px-in" type="button" data-go="prop" hidden>
+        <button class="px-card px-in" type="button" data-go="prop">
           <span class="h"><span class="n">06</span><span class="go">→</span></span>
           <h3>Proposta para fechamento</h3>
           <span class="kv" data-draw="c7">—</span>
           <span class="kl">clientes abaixo do objetivo do 4º tri</span>
         </button>
-        <button class="px-card px-in ac-ficha" type="button" data-go="ficha">
-          <span class="h"><span class="n">03</span><span class="go">→</span></span>
-          <h3>Ficha do cliente</h3>
-          <span class="kv">🔎</span>
-          <span class="kl">proposta e itens a introduzir</span>
-        </button>
         <button class="px-card px-in px-pil-card" type="button" data-go="pil" data-draw="c8_card" hidden>
           <span class="pil-txt">
-            <span class="h"><span class="n">04</span><span class="pil-tag">PILOTO</span></span>
+            <span class="h"><span class="n">07</span><span class="pil-tag">PILOTO</span></span>
             <h3 data-draw="c8_nome">Campeões de Giro</h3>
             <span class="kv" data-draw="c8">—</span>
             <span class="kl">clientes com prêmio garantido</span>
@@ -864,14 +860,6 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="cmp-det" data-draw="cmp_det"></div>
     </section>
 
-    <section data-page="ficha" id="ficha" class="px-wrap" style="gap: inherit" hidden>
-      <div class="px-page-head"><button class="px-back" type="button" data-go="home">← Início</button><h2>Ficha do cliente</h2></div>
-      <div class="px-panel px-stack">
-        <div class="px-cli" data-draw="cli_ficha"></div>
-        <div class="px-stack" data-draw="f_prop"></div>
-        <div class="px-stack" data-draw="f_pos"></div>
-      </div>
-    </section>
     <section data-page="prop" id="proposta" class="px-wrap" style="gap: inherit" hidden>
       <div class="px-page-head"><button class="px-back" type="button" data-go="home">← Início</button><h2>Proposta para fechamento</h2></div>
       <div class="px-panel px-stack">
@@ -916,7 +904,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       sem_compra_mes: mes_atual.filter((c) => c.faturado === 0 && c.carteira === 0).length}]
   });
   dash.calc('rebate_calc', {
-    title: 'Rebate por grupo', description: 'Objetivo = objetivo do BI + 5%; atingimento = (faturado + peso não faturado) ÷ objetivo, por grupo de produto da rede (referência; o rebate é apurado sobre o faturado).',
+    title: 'Rebate por grupo', description: 'Objetivo = objetivo do BI + 5%; atingimento = realizado ÷ objetivo, por grupo de produto da rede.',
     inputs: ['rebate'],
     fn: (rebate) => rebate.map((r) => { const objetivo = r.objetivo * 1.05, cart = Number(r.carteira || 0), vend = r.realizado + cart; return {chave: r.cod + '|' + r.grupo, cod: r.cod, rede: r.rede, grupo: r.grupo, objetivo_bi: r.objetivo, objetivo, faturado: r.realizado, carteira: cart, realizado: vend, atingimento: vend / objetivo, falta: Math.max(objetivo - vend, 0), rs_faturado: r.rs_faturado, rebate: r.rebate}; })
   });
@@ -1266,19 +1254,18 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     inp.addEventListener('input', () => { pxCli.busca[page] = inp.value; fill(); });
     fill(); el.append(inp, list);
   });
-  cliSel('cli_pos', 'pos'); cliSel('cli_prop', 'prop'); cliSel('cli_ficha', 'ficha');
-  window.pxRedrawCli = () => ['cli_pos', 'camp_body', 'pos_body', 'cli_prop', 'prop_body', 'cli_ficha', 'f_prop', 'f_pos'].forEach((n) => dash.draw(n));
+  cliSel('cli_pos', 'pos'); cliSel('cli_prop', 'prop');
+  window.pxRedrawCli = () => ['cli_pos', 'camp_body', 'pos_body', 'cli_prop', 'prop_body'].forEach((n) => dash.draw(n));
   const itList = (rows, fmtR) => { const w = pxEl('div', 'px-it'); rows.forEach((r, i) => { const row = pxEl('div', 'px-it-row'); row.append(pxEl('div', 'i', String(i + 1)), pxEl('div', 'nm', r.item)); const k = pxEl('div', 'kg'); fmtR(r, k); row.appendChild(k); w.appendChild(row); }); return w; };
   const blkHead = (title, aside) => { const h = pxEl('div', 'px-blk-h'); h.append(pxEl('h4', '', title), pxEl('span', '', aside)); return h; };
-  const posFn = (el) => {
+  dash.draw('pos_body', (el) => {
     el.replaceChildren(); if (!pxCli.cod) return; const p = pxOne('positivacao'); const r = p && p[pxCli.cod];
     const intro = r ? r.intro : (dash.data('ranking').data || []).slice(0, 20);
     const b2 = pxEl('div', 'px-blk intro'); b2.appendChild(blkHead('Possível introdução', 'mais vendidos da Regional'));
     b2.appendChild(itList(intro, (x, k) => { k.textContent = x.n; k.appendChild(pxEl('small', '', 'clientes')); }));
     el.append(b2);
-  };
-  dash.draw('pos_body', posFn); dash.draw('f_pos', posFn);
-  const propFn = (el) => {
+  });
+  dash.draw('prop_body', (el) => {
     el.replaceChildren(); if (!pxCli.cod) return; const p = pxOne('proposta'); const r = p && p[pxCli.cod];
     if (!r) { el.appendChild(pxEl('div', 'px-msg', 'Cliente sem objetivo no 4º trimestre (sem compra em 2026).')); return; }
     if (r.falta <= 0) { el.appendChild(pxEl('div', 'px-msg ok', '✓ Objetivo do trimestre atingido')); return; }
@@ -1289,8 +1276,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     b.appendChild(itList(r.itens, (x, k) => { k.textContent = pxKg(x.kg) + ' kg'; }));
     const tot = pxEl('div', 'px-it-tot'); tot.append(pxEl('span', '', 'Total'), pxEl('b', '', pxKg(r.itens.reduce((a, x) => a + x.kg, 0)) + ' kg')); b.appendChild(tot);
     el.appendChild(b);
-  };
-  dash.draw('prop_body', propFn); dash.draw('f_prop', propFn);
+  });
   const campCor = (p) => p >= 1 ? 'var(--ok)' : p >= 0.8 ? '#e0a800' : 'var(--bad)';
   const campStatus = (c, R) => { const vol = c.real_vol >= c.obj_vol && c.obj_vol > 0, nov = c.novos.length >= R.itens_novos;
     return {bike: vol && nov, disp: c.real_vol >= c.obj_disp && nov, balde: c.obj_balde > 0 && c.balde_mes.some((m) => m[1] >= c.obj_balde)}; };
@@ -1391,21 +1377,6 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       if (!ok) r.onclick = () => { on ? d.sel.delete(it) : d.sel.add(it); pilRedraw(); };
       g.appendChild(r); });
     el.appendChild(g); });
-  // ===== Modo acelerado de fechamento =====
-  const acPct = (v) => (v * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1, minimumFractionDigits: 1}) + '%';
-  const acTile = (b, sub, bar, vend, obj) => { dash.draw(b, (el) => { const a = pxOne('acel'); if (!a || !a[obj]) { el.textContent = '—'; return; } const v = a[vend] / a[obj]; el.textContent = acPct(v); el.className = pxTone(v); });
-    dash.draw(sub, (el) => { const a = pxOne('acel'); el.textContent = a && a[obj] ? pxKg(a[vend]) + ' de ' + pxKg(a[obj]) + ' kg' : ''; });
-    dash.draw(bar, (el) => { const a = pxOne('acel'); const v = a && a[obj] ? a[vend] / a[obj] : 0; el.style.width = Math.min(v, 1) * 100 + '%'; el.style.background = pxHex(v); }); };
-  acTile('ac_o4', 'ac_o4s', 'ac_o4b', 'vend_tri', 'obj4t'); acTile('ac_pt', 'ac_pts', 'ac_ptb', 'vend_tri', 'plano_tri'); acTile('ac_pm', 'ac_pms', 'ac_pmb', 'vend_mes', 'obj_mes');
-  // objetivo do 4º tri igual ao plano performance do tri: mostra só um quadro
-  dash.draw('ac_dup', (el) => { const a = pxOne('acel'), t = document.querySelector('[data-draw="ac_pt"]')?.closest('.ac-t'), o = document.querySelector('[data-draw="ac_o4"]')?.closest('.ac-t small');
-    const igual = a && a.plano_tri && Math.round(a.plano_tri) === Math.round(a.obj4t); if (t) t.hidden = !!igual; el.classList.toggle('dup', !!igual);
-    const lb = document.querySelector('[data-draw="ac_o4"]')?.parentElement.querySelector('small'); if (lb) lb.textContent = igual ? 'Objetivo 4º tri e plano tri' : 'Objetivo 4º tri'; });
-  dash.draw('ac_nf', (el) => { const a = pxOne('acel'); el.textContent = a ? pxKg(a.cart) : '—'; });
-  dash.draw('ac_du', (el) => { const a = pxOne('acel'); el.textContent = a ? (a.dias_sem === 1 ? 'falta 1 dia útil' : 'faltam ' + a.dias_sem + ' dias úteis') + ' · até ' + a.fim_sem : ''; });
-  dash.draw('ac_gl', (el) => { const a = pxOne('acel'); el.textContent = a ? 'Gap por dia (até ' + a.fim_sem + ')' : 'Gap por dia'; });
-  dash.draw('ac_g', (el) => { const a = pxOne('acel'); if (!a || a.gap_sem == null) { el.textContent = '—'; return; } el.textContent = a.gap_sem > 0 ? pxKg(a.gap_sem / Math.max(a.dias_sem, 1)) : '✓ 0'; el.className = a.gap_sem > 0 ? 'c-bad' : 'c-ok'; });
-  dash.draw('ac_gs', (el) => { const a = pxOne('acel'); el.textContent = a && a.gap_sem ? 'kg/dia · gap ' + pxKg(a.gap_sem) + ' kg em ' + a.dias_sem + (a.dias_sem === 1 ? ' dia útil' : ' dias úteis') : 'plano performance do tri atingido'; });
   // 5 prioridades: clientes de alto volume na iminência de compra (sem pedido no mês e perto/além da frequência de compra)
   dash.draw('c5_pri', (el) => { el.replaceChildren(); const cl = (dash.data('clientes').data || []);
     const pri = cl.filter((c) => c.med_kg_26 > 0 && !Number(c.kg_mes) && !Number(c.kg_carteira) && c.freq_media_dias > 0 && c.dias_ult_compra >= 0.7 * c.freq_media_dias)
@@ -1414,11 +1385,12 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     const box = pxEl('span', 'ac-pri-box'); el.appendChild(box);
     pri.forEach((c, i) => { const r = pxEl('span', 'ac-pri-r'); r.append(pxEl('span', 'i', String(i + 1)), pxEl('span', 'nm', c.razao_social), pxEl('span', 'kg', pxKg(c.med_kg_26) + ' kg/mês'));
       r.appendChild(pxEl('small', '', 'há ' + c.dias_ult_compra + ' dias · compra a cada ' + c.freq_media_dias));
-      r.onclick = (e) => { e.stopPropagation(); pxCli.cod = c.cod; pxRedrawCli(); window.pxShow && pxShow('ficha'); }; box.appendChild(r); });
+      r.onclick = (e) => { e.stopPropagation(); pxCli.cod = c.cod; pxRedrawCli(); window.pxShow && pxShow('prop'); }; box.appendChild(r); });
     box.addEventListener('click', (e) => e.stopPropagation()); });
   dash.draw('c5_gap', (el) => { el.replaceChildren(); const a = pxOne('acel'); if (!a) return;
     const t = (l, v, ok) => { const x = pxEl('span', 'ac-q4-t'); x.append(pxEl('small', '', l), pxEl('b', '', v ? pxKg(v) + ' kg' : ok)); return x; };
     el.append(t('Gap do objetivo 4º tri', a.gap_4t, '✓ atingido'), t('Para recuperar o ano', a.rec_ano, '✓ superado')); });
+  dash.draw('ac_fim', (el) => { const a = pxOne('acel'); el.textContent = a ? 'fechamento em ' + a.fim_sem : ''; });
   // ===== Campanhas com arte (uma por card) =====
   window.pxCmp = {id: null};
   const cmpAll = () => (dash.data('campanhas_extra').data || []);
@@ -1459,7 +1431,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   addEventListener('resize', pxFill); setTimeout(pxFill, 50); setTimeout(pxFill, 600);
   dash.draw('c7', (el) => { const p = pxOne('proposta'); el.textContent = p ? String(Object.values(p).filter((r) => r.falta > 0).length) : '—'; });
 
-  const ids = {home: 'inicio', camp: 'campanhas', cmp: 'campanha', mes: 'mes-atual', prime: 'prime', ano: 'ano-2026', q4: 'objetivo-4tri', pos: 'positivacao', prop: 'proposta', pil: 'piloto', ficha: 'ficha'};
+  const ids = {home: 'inicio', camp: 'campanhas', cmp: 'campanha', mes: 'mes-atual', prime: 'prime', ano: 'ano-2026', q4: 'objetivo-4tri', pos: 'positivacao', prop: 'proposta', pil: 'piloto'};
   const show = (page) => {
     document.querySelectorAll('[data-page]').forEach((s) => { s.hidden = s.dataset.page !== page; });
     if (page === 'q4') { try { dash.draw('q4_meses'); } catch (e) {} }
