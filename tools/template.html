@@ -615,6 +615,11 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ac-t.ac-gap b.c-bad { color: #ff8a65; } .ac-t.ac-gap b.c-ok { color: #34d399; }
 @media (max-width: 520px) { .ac-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ac-t.ac-gap { grid-column: 1 / -1; } .ac-strip { margin: 0 -18px 12px; padding: 8px 18px; } }
 .ac-pri { display: grid; gap: 4px; margin-top: 8px; text-align: left; }
+.ac-pri-box { display: grid; gap: 4px; max-height: 285px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent); mask-image: linear-gradient(180deg, #000 88%, transparent); }
+.ac-q4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.ac-q4-t { background: #16181d; color: #fff; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; text-align: left; }
+.ac-q4-t small { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #ffc000; font-weight: 800; }
+.ac-q4-t b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .ac-pri-h { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; opacity: .75; }
 .ac-pri-r { display: grid; grid-template-columns: 20px 1fr auto; column-gap: 8px; align-items: baseline; background: rgba(255,255,255,.55); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
 .ac-pri-r .i { font-weight: 900; } .ac-pri-r .nm { font-weight: 700; font-size: 12.5px; line-height: 1.25; overflow-wrap: anywhere; } .ac-pri-r .kg { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -669,6 +674,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <span class="hl-extra">
             <span class="hl-bar"><b data-draw="c5_bar" data-source="q4"></b><i data-draw="c5_esp" data-source="q4"></i></span>
             <span class="hl-txt">Faltam <b data-draw="c5_falta" data-source="q4" data-field="falta" data-row="0">—</b> kg para o objetivo do trimestre</span>
+            <span class="ac-q4" data-draw="c5_gap"></span>
             <span class="ac-pri" data-draw="c5_pri"></span>
           </span>
         </button>
@@ -1403,11 +1409,16 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   // 5 prioridades: clientes de alto volume na iminência de compra (sem pedido no mês e perto/além da frequência de compra)
   dash.draw('c5_pri', (el) => { el.replaceChildren(); const cl = (dash.data('clientes').data || []);
     const pri = cl.filter((c) => c.med_kg_26 > 0 && !Number(c.kg_mes) && !Number(c.kg_carteira) && c.freq_media_dias > 0 && c.dias_ult_compra >= 0.7 * c.freq_media_dias)
-      .sort((a, b) => b.med_kg_26 - a.med_kg_26).slice(0, 5);
-    if (!pri.length) return; el.appendChild(pxEl('span', 'ac-pri-h', '5 prioridades · alto volume com compra próxima'));
+      .sort((a, b) => b.med_kg_26 - a.med_kg_26).slice(0, 30);
+    if (!pri.length) return; el.appendChild(pxEl('span', 'ac-pri-h', 'Prioridades · alto volume com compra próxima' + (pri.length > 5 ? ' · role para ver ' + pri.length : '')));
+    const box = pxEl('span', 'ac-pri-box'); el.appendChild(box);
     pri.forEach((c, i) => { const r = pxEl('span', 'ac-pri-r'); r.append(pxEl('span', 'i', String(i + 1)), pxEl('span', 'nm', c.razao_social), pxEl('span', 'kg', pxKg(c.med_kg_26) + ' kg/mês'));
       r.appendChild(pxEl('small', '', 'há ' + c.dias_ult_compra + ' dias · compra a cada ' + c.freq_media_dias));
-      r.onclick = (e) => { e.stopPropagation(); pxCli.cod = c.cod; pxRedrawCli(); window.pxShow && pxShow('ficha'); }; el.appendChild(r); }); });
+      r.onclick = (e) => { e.stopPropagation(); pxCli.cod = c.cod; pxRedrawCli(); window.pxShow && pxShow('ficha'); }; box.appendChild(r); });
+    box.addEventListener('click', (e) => e.stopPropagation()); });
+  dash.draw('c5_gap', (el) => { el.replaceChildren(); const a = pxOne('acel'); if (!a) return;
+    const t = (l, v, ok) => { const x = pxEl('span', 'ac-q4-t'); x.append(pxEl('small', '', l), pxEl('b', '', v ? pxKg(v) + ' kg' : ok)); return x; };
+    el.append(t('Gap do objetivo 4º tri', a.gap_4t, '✓ atingido'), t('Para recuperar o ano', a.rec_ano, '✓ superado')); });
   // ===== Campanhas com arte (uma por card) =====
   window.pxCmp = {id: null};
   const cmpAll = () => (dash.data('campanhas_extra').data || []);

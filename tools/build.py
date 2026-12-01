@@ -257,7 +257,7 @@ for cod in alvo:
     _rot = next((e['nome'] for e in _AC['rcs'] if e['cod'] == cod), nome + (' (+ MARCELO)' if _somar else ''))
     _pt = _PT.get(_rot)
     d['acel'] = [{'vend_tri': _vt, 'obj4t': obj4t, 'plano_tri': _pt, 'obj_mes': p[1], 'vend_mes': f[2] + f[3], 'cart': f[3],
-                  'gap_sem': max(_pt - _vt, 0) if _pt else None, 'dias_sem': _DS, 'fim_sem': _FS, 'du_ano': _DU}]
+                  'gap_sem': max(_pt - _vt, 0) if _pt else None, 'gap_4t': max(obj4t - _vt, 0), 'rec_ano': max(sum(x[4] for x in clients_all if x[0] == cod) - sum(x[5] for x in clients_all if x[0] == cod) - f[3], 0), 'dias_sem': _DS, 'fim_sem': _FS, 'du_ano': _DU}]
     # campanhas com arte e packshots (tools/campanhas/campanhas.json; imagens copiadas para site/assets/campanhas/)
     d['campanhas_extra'] = CAMPANHAS
     # piloto de positivação (só para RCs com "piloto": true em rcs.json, ou PILOTO=<cód> no ambiente para prévia)

@@ -14,10 +14,10 @@ const { chromium } = require('playwright');
         const bad = []; const sec = document.querySelector('section:not([hidden])');
         const boxes = sec.querySelectorAll('.px-card, .px-mini, .px-panel, .px-hero, .px-g, .px-rank-row, .px-kpi, .px-rec, .px-rede-status, .px-tw');
         boxes.forEach(bx => { const br = bx.getBoundingClientRect();
-          bx.querySelectorAll('*').forEach(e => { if (bx.className !== 'px-tw' && e.closest('.px-tw')) return; const er = e.getBoundingClientRect(); if (!er.width || !er.height) return;
+          bx.querySelectorAll('*').forEach(e => { if (bx.className !== 'px-tw' && e.closest('.px-tw')) return; if (e.closest('.ac-pri-box')) return; const er = e.getBoundingClientRect(); if (!er.width || !er.height) return;
             if (er.right > br.right + 1 || er.left < br.left - 1 || er.bottom > br.bottom + 1) bad.push('fora: ' + (bx.className.split(' ')[0]) + ' > "' + (e.textContent || e.className).trim().slice(0, 30) + '"'); }); });
         // textos sobrepostos
-        const leaves = [...sec.querySelectorAll('*')].filter(e => e.childElementCount === 0 && (e.textContent || '').trim() && e.getBoundingClientRect().width);
+        const leaves = [...sec.querySelectorAll('*')].filter(e => e.childElementCount === 0 && (e.textContent || '').trim() && e.getBoundingClientRect().width && !(e.closest('.ac-pri-box') && e.getBoundingClientRect().top > e.closest('.ac-pri-box').getBoundingClientRect().bottom - 4));
         const rects = leaves.map(e => [e, e.getBoundingClientRect()]);
         for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) { const [a, ra] = rects[i], [c, rc] = rects[j];
           if (a.contains(c) || c.contains(a)) continue;
