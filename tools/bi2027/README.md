@@ -40,3 +40,8 @@ Protótipos com dados reais do Gabriel (e do Lucas no roteiro), dados de 19/11/2
 - Usado no Início (itens por cliente) e na Performance (mix médio e itens abandonados). Nos outros dias o arquivo é reaproveitado.
 - Performance · Clientes em queda (Volume): "recuperar" = (média 2025 × 12 − realizado 2026 até hoje, com carteira) ÷ meses restantes do ano (inclui o vigente).
 - Clientes sem compra: só "Sem compra há mais de 70 dias" e "Inativos no BI", cada um abre a lista com 1 toque.
+
+## Prime com carteira (desde 01/12/2026)
+- Atingimento do Prime = (faturado + peso não faturado) ÷ (objetivo do BI + 5%). O rebate continua apurado sobre o faturado.
+- Objetivo total da rede: carteira de todas as famílias dos clientes da rede (inclusive as que não estão em nenhum grupo).
+- Grupos G1/G2/G3: extração diária na Curva ABC, sem filtro MES/ANO: dims [CÓD CLIENTE, GRUPO REBATE], medida [PESO NÃO FATURADO] ordenada decrescente, `__itensBg()` → `carteira_grupo` = {cli: {G1, G2, G3, SEM}} no `__exportar` (o importador grava extrato/carteira_grupo.json). Total = PESO NÃO FATURADO do BI.

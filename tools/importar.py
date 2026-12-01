@@ -64,6 +64,8 @@ if 'q4' in d:
     json.dump(camp, open(os.path.join(D, 'campanha.json'), 'w'), ensure_ascii=False)
 if d.get('I12'):
     json.dump(dec(d['I12']), open(os.path.join(D, 'itens.json'), 'w'), ensure_ascii=False)
+if d.get('carteira_grupo'):  # peso não faturado por cliente e GRUPO REBATE (Curva ABC): {cli: {G1, G2, G3, SEM}}
+    json.dump(d['carteira_grupo'], open(os.path.join(D, 'carteira_grupo.json'), 'w'), ensure_ascii=False)
 if d.get('kpi_rc'):  # KPIs do mês por RC e família geral (link de teste BI 2027)
     json.dump(d['kpi_rc'], open(os.path.join(D, 'kpi_rc.json'), 'w'), ensure_ascii=False)
 if d.get('INAT'):
