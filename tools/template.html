@@ -1382,11 +1382,11 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     el.appendChild(g); });
   // 5 prioridades: clientes de alto volume na iminência de compra (sem pedido no mês e perto/além da frequência de compra)
   dash.draw('c5_pri', (el) => { el.replaceChildren(); const cl = (dash.data('clientes').data || []);
+    const PR = pxOne('proposta') || {}, gap = (c) => Number((PR[c.cod] || {}).falta || 0);
     const pri = cl.filter((c) => c.med_kg_26 > 0 && !Number(c.kg_mes) && !Number(c.kg_carteira) && c.freq_media_dias > 0 && c.dias_ult_compra >= 0.7 * c.freq_media_dias)
-      .sort((a, b) => b.med_kg_26 - a.med_kg_26).slice(0, 30);
-    if (!pri.length) return; el.appendChild(pxEl('span', 'ac-pri-h', 'Prioridades · alto volume com compra próxima' + (pri.length > 5 ? ' · role para ver ' + pri.length : '')));
+      .sort((a, b) => gap(b) - gap(a) || b.med_kg_26 - a.med_kg_26).slice(0, 30);
+    if (!pri.length) return; el.appendChild(pxEl('span', 'ac-pri-h', 'Prioridades · maior gap com compra próxima' + (pri.length > 5 ? ' · role para ver ' + pri.length : '')));
     const box = pxEl('span', 'ac-pri-box'); el.appendChild(box);
-    const PR = pxOne('proposta') || {};
     pri.forEach((c, i) => { const r = pxEl('span', 'ac-pri-r'), pr = PR[c.cod]; const kg = pxEl('span', 'kg');
       if (pr) { kg.append(pxEl('b', pr.falta ? 'c-bad' : 'c-ok', pr.falta ? 'falta ' + pxKg(pr.falta) + ' kg' : '✓ atingido'), pxEl('i', '', 'objetivo ' + pxKg(pr.meta) + ' kg')); } else kg.textContent = '—';
       r.append(pxEl('span', 'i', String(i + 1)), pxEl('span', 'nm', c.razao_social), kg);
