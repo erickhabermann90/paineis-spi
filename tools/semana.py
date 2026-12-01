@@ -68,11 +68,12 @@ n = lambda v: f'{round(v):,}'.replace(',', '.')
 p = lambda v, d=2: f'{v * 100:.{d}f}%'.replace('.', ',')
 nomes = sorted(R)
 prev = sem.get('previsao', {})
+PT = json.load(open(os.path.join(T, 'plano_tri.json')))['plano'] if os.path.exists(os.path.join(T, 'plano_tri.json')) else {}
 DS = ['SEG', 'TER', 'QUA', 'QUI', 'SEX']
 th2 = ''.join(f'<th>{DS[i]}<br><small>{d.strftime("%d/%m")}</small></th>' for i, d in enumerate(dias))
 def cor(v): return 'grn' if v >= 1 else ('amb' if v >= 0.8 else 'red')
 linhas = ''
-G = {'obj': 0, 'total': 0, 'prev': 0, 'dias': [0] * 5, 'sem': 0}
+G = {'obj': 0, 'total': 0, 'prev': 0, 'dias': [0] * 5, 'sem': 0, 'min': 0}
 for nm in nomes:
     r = R[nm]; pv = prev.get(nm); tot_sem = sum(e.get(nm, 0) for e in ent if e)
     G['obj'] += r['obj']; G['total'] += r['total']; G['prev'] += pv or 0; G['sem'] += tot_sem
@@ -81,10 +82,11 @@ for nm in nomes:
         if e is None: cels += '<td class="vz"></td>'
         else: v = e.get(nm, 0); G['dias'][i] += v; cels += f'<td>{n(v)}</td>'
     pc = r['total'] / r['obj']
-    linhas += (f'<tr><td class="l">{nm}</td><td class="b {cor(pc)}">{p(pc)}</td><td>{n(pv) if pv is not None else "—"}</td>{cels}'
+    mn = max(PT[nm] - r['total'], 0) if nm in PT else None; G['min'] += mn or 0
+    linhas += (f'<tr><td class="l">{nm}</td><td class="b {cor(pc)}">{p(pc)}</td><td>{n(pv) if pv is not None else "—"}</td><td class="b {"grn" if mn == 0 else ""}">{("✓ 0" if mn == 0 else n(mn)) if mn is not None else "—"}</td>{cels}'
                f'<td class="b">{n(tot_sem)}</td><td class="b">{p(tot_sem / pv, 0) if pv else "—"}</td></tr>')
 gc = ''.join('<td class="vz"></td>' if ent[i] is None else f'<td>{n(G["dias"][i])}</td>' for i in range(5))
-linhas += (f'<tr class="g"><td class="l">GERAL</td><td>{p(G["total"] / G["obj"], 0)}</td><td>{n(G["prev"])}</td>{gc}'
+linhas += (f'<tr class="g"><td class="l">GERAL</td><td>{p(G["total"] / G["obj"], 0)}</td><td>{n(G["prev"])}</td><td>{n(G["min"])}</td>{gc}'
            f'<td>{n(G["sem"])}</td><td>{p(G["sem"] / G["prev"], 0) if G["prev"] else "—"}</td></tr>')
 html = f'''<!doctype html><html><head><meta charset="utf-8"><style>
 body {{ margin: 0; background: #fff; font-family: "Liberation Sans", Arial, Helvetica, sans-serif; color: #000; }}
@@ -99,10 +101,10 @@ td.vz {{ background: #fafafa; }}
 tr.g td {{ background: #ffc000; font-weight: 700; }} tr.g td.l {{ text-align: center; }}
 .rod {{ font-size: 12px; color: #444; margin-top: 4px; line-height: 1.45; }}
 </style></head><body><div class="w" id="w"><table>
-<tr class="tit"><th colspan="10">PEDIDOS DA SEMANA · {dias[0].strftime("%d/%m")} A {dias[4].strftime("%d/%m")}</th></tr>
-<tr><th class="l" rowspan="2">REPRESENTANTE</th><th rowspan="2">% 4º TRI</th><th rowspan="2">PREVISÃO<br>SEMANA</th><th colspan="5">ENTRADA DE PEDIDOS (KG)</th><th rowspan="2">TOTAL<br>SEMANA</th><th rowspan="2">% DA<br>PREVISÃO</th></tr>
+<tr class="tit"><th colspan="11">PEDIDOS DA SEMANA · {dias[0].strftime("%d/%m")} A {dias[4].strftime("%d/%m")}</th></tr>
+<tr><th class="l" rowspan="2">REPRESENTANTE</th><th rowspan="2">% 4º TRI</th><th rowspan="2">PREVISÃO<br>SEMANA</th><th rowspan="2">MÍNIMO<br>ESPERADO</th><th colspan="5">ENTRADA DE PEDIDOS (KG)</th><th rowspan="2">TOTAL<br>SEMANA</th><th rowspan="2">% DA<br>PREVISÃO</th></tr>
 <tr>{th2}</tr>{linhas}</table>
-<div class="rod">Atualizado em {hoje.strftime("%d/%m/%y")} · % 4º tri = (faturado out–dez + peso não faturado) ÷ objetivo 4º tri<br>
+<div class="rod">Atualizado em {hoje.strftime("%d/%m/%y")} · % 4º tri = (faturado out–dez + peso não faturado) ÷ objetivo 4º tri<br>Mínimo esperado = Plano Performance do trimestre (out+nov+dez) − faturado − não faturado · 
 Entrada do dia = variação de faturado + não faturado de um dia para o outro (pedidos cancelados descontam) · Wilian com objetivo do Marcelo</div></div></body></html>'''
 open(os.path.splitext(saida)[0] + '.html', 'w').write(html)
 from playwright.sync_api import sync_playwright
