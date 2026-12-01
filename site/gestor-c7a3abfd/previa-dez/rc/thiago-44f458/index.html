@@ -623,6 +623,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ac-pri-r { display: grid; grid-template-columns: 20px 1fr auto; column-gap: 8px; align-items: baseline; background: rgba(255,255,255,.55); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
 .ac-pri-r .i { font-weight: 900; } .ac-pri-r .nm { font-weight: 700; font-size: 12.5px; line-height: 1.25; overflow-wrap: anywhere; } .ac-pri-r .kg { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
 .ac-pri-r small { grid-column: 2 / -1; font-size: 11px; opacity: .7; }
+.ac-pri-r .kg { text-align: right; display: flex; flex-direction: column; } .ac-pri-r .kg b { font-weight: 900; } .ac-pri-r .kg b.c-bad { color: #b42318; } .ac-pri-r .kg b.c-ok { color: #0b7a53; } .ac-pri-r .kg i { font-style: normal; font-size: 11px; font-weight: 600; opacity: .7; }
 .px-home > .px-cards > .px-card[data-go="q4"] > .kv, .px-home > .px-cards > .px-card[data-go="q4"] .hl-bar, .px-home > .px-cards > .px-card[data-go="q4"] .hl-txt, .px-home > .px-cards > .px-card[data-go="q4"] .h .tag { display: none !important; }
 .px-home > .px-cards > .px-card[data-go="q4"] > .kl { visibility: hidden; }
 @media (max-width: 520px) { .ac-strip { margin: 0 -18px 12px; padding: 8px 18px; } }
@@ -1420,7 +1421,10 @@ window.dash = (() => {
       .sort((a, b) => b.med_kg_26 - a.med_kg_26).slice(0, 30);
     if (!pri.length) return; el.appendChild(pxEl('span', 'ac-pri-h', 'Prioridades · alto volume com compra próxima' + (pri.length > 5 ? ' · role para ver ' + pri.length : '')));
     const box = pxEl('span', 'ac-pri-box'); el.appendChild(box);
-    pri.forEach((c, i) => { const r = pxEl('span', 'ac-pri-r'); r.append(pxEl('span', 'i', String(i + 1)), pxEl('span', 'nm', c.razao_social), pxEl('span', 'kg', pxKg(c.med_kg_26) + ' kg/mês'));
+    const PR = pxOne('proposta') || {};
+    pri.forEach((c, i) => { const r = pxEl('span', 'ac-pri-r'), pr = PR[c.cod]; const kg = pxEl('span', 'kg');
+      if (pr) { kg.append(pxEl('b', pr.falta ? 'c-bad' : 'c-ok', pr.falta ? 'falta ' + pxKg(pr.falta) + ' kg' : '✓ atingido'), pxEl('i', '', 'objetivo ' + pxKg(pr.meta) + ' kg')); } else kg.textContent = '—';
+      r.append(pxEl('span', 'i', String(i + 1)), pxEl('span', 'nm', c.razao_social), kg);
       r.appendChild(pxEl('small', '', 'há ' + c.dias_ult_compra + ' dias · compra a cada ' + c.freq_media_dias));
       r.onclick = (e) => { e.stopPropagation(); pxCli.cod = c.cod; pxRedrawCli(); window.pxShow && pxShow('prop'); }; box.appendChild(r); });
     box.addEventListener('click', (e) => e.stopPropagation()); });
