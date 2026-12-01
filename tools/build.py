@@ -207,6 +207,8 @@ _FER = {datetime.date(hoje.year, 12, 25), datetime.date(hoje.year, 1, 1)}
 _DS = sum(1 for i in range((_sex - _d0).days + 1) if (_d0 + datetime.timedelta(days=i)).weekday() < 5 and (_d0 + datetime.timedelta(days=i)) not in _FER)
 _FS = _sex.strftime('%d/%m')
 _DU = sum(1 for i in range((datetime.date(hoje.year, 12, 31) - hoje).days + 1) if (hoje + datetime.timedelta(days=i)).weekday() < 5 and (hoje + datetime.timedelta(days=i)) not in _FER)
+_cg = os.path.join(ext, 'carteira_grupo.json')
+CART_G = json.load(open(_cg)) if os.path.exists(_cg) else {}
 for cod in alvo:
     nome = rcs[cod]['nome']; p = plano[nome]; f = flash.get(nome, [nome, 0, 0, 0])
     cl = [{'cod': x[1], 'razao_social': x[2], 'rede': x[3], # médias do próprio BI (MED KG 25/26, mesmo período) quando vierem no extrato
@@ -218,7 +220,11 @@ for cod in alvo:
         if r[0].split(' - ')[0] != cod: continue
         rc_cod, rede = r[1].split(' - ', 1)
         for g, vals in zip(['Total', 'G1', 'G2', 'G3'], r[2:6]):
-            reb.append({'cod': rc_cod, 'rede': rede, 'grupo': g, 'objetivo': vals[0], 'realizado': vals[1], 'rs_faturado': vals[2], 'rebate': vals[3]})
+            # peso não faturado (carteira) da rede como referência de atingimento: Total = carteira dos clientes da rede;
+            # grupos = carteira por grupo de família (extrato/carteira_grupo.json = {cli: {G1, G2, G3}}), quando vier
+            _cli_rede = [c for c in cl if c['rede'] == rede or str(c['cod']) == rc_cod]
+            _cart_r = sum(c['kg_carteira'] for c in _cli_rede) if g == 'Total' else sum(CART_G.get(str(c['cod']), {}).get(g, 0) for c in _cli_rede)
+            reb.append({'cod': rc_cod, 'rede': rede, 'grupo': g, 'objetivo': vals[0], 'realizado': vals[1], 'carteira': _cart_r, 'rs_faturado': vals[2], 'rebate': vals[3]})
     # kg 2026 só dos meses fechados: tira a parte do mês vigente na proporção do RC (faturado do mês ÷ kg 2026 do RC)
     _k26 = sum(x[5] for x in clients if x[0] == cod); _mes = sum(x[6] for x in clients if x[0] == cod) if mes_painel == hoje.month else 0
     _fech = (_k26 - _mes) / _k26 if _k26 else 1

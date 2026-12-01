@@ -48,7 +48,7 @@ const ok=L.filter(r=>r.p>=1).length, falta=L.reduce((a,r)=>a+Math.max(r.obj-r.re
 document.getElementById('app').innerHTML=`<div class="bk"><span>←</span><div><h1>Prime</h1><p>Rebate · objetivo negociado com o cliente · dados de ${D.data}</p></div></div>
 <div class="hero"><div class="cap">Clientes Prime</div><div class="hs num"><div>clientes<b>${L.length}</b></div><div>objetivo atingido<b style="color:#5fe0a8">${ok}</b></div><div>faltam no total<b>${(falta/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} t</b></div></div></div>
 ${L.map(r=>`<div class="card${r.p>=1?' ok':''}"><div class="nm">${r.rede}</div><div class="sub">Cód. ${r.cod}</div>
- <div class="tot num"><b style="color:${tone(r.p)}">${Math.round(r.p*100)}%</b><span>comprou ${f(r.real)} de ${f(r.obj)} kg</span></div>
+ <div class="tot num"><b style="color:${tone(r.p)}">${Math.round(r.p*100)}%</b><span>faturado + carteira ${f(r.real)} de ${f(r.obj)} kg${r.cart?` · carteira ${f(r.cart)}`:""}</span></div>
  <div class="trk"><i style="width:${Math.min(r.p,1)*100}%;background:${tone(r.p)}"></i></div>
  ${r.p>=1?`<div class="fx ok">✓ Volume total atingido · rebate liberado ${r.g.filter(g=>g.real>=g.obj).length?'em '+r.g.filter(g=>g.real>=g.obj).map(g=>PCT[g.k]+'%').join(' + '):'nas famílias que baterem'}</div>`:`<div class="fx"><span>Falta vender no total</span><b>${f(r.obj-r.real)} kg</b></div><div class="fx-n">Sem o volume total, nenhuma família recebe rebate.</div>`}
  <div class="gr num">${r.g.map(g=>{const p=g.obj?g.real/g.obj:0;const gb=g.real>=g.obj, lib=gb&&r.p>=1;

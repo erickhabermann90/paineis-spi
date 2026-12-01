@@ -142,8 +142,9 @@ page('campanhas.tpl.html', {}, 'campanhas.html', {'/*CAMP*/': json.dumps(C, ensu
 _reb = collections.OrderedDict()
 for r in (d.get('rebate') or []):
     x = _reb.setdefault(str(r['cod']), {'cod': str(r['cod']), 'rede': r['rede'], 'obj': 0, 'real': 0, 'g': []})
-    if r['grupo'] == 'Total': x['obj'] = round(r['objetivo'] * 1.05); x['real'] = round(r['realizado'])
-    else: x['g'].append({'k': r['grupo'], 'obj': round(r['objetivo'] * 1.05), 'real': round(r['realizado'])})
+    _v = round(r['realizado'] + r.get('carteira', 0))  # faturado + peso não faturado (referência de atingimento)
+    if r['grupo'] == 'Total': x['obj'] = round(r['objetivo'] * 1.05); x['real'] = _v; x['cart'] = round(r.get('carteira', 0))
+    else: x['g'].append({'k': r['grupo'], 'obj': round(r['objetivo'] * 1.05), 'real': _v})
 page('prime.tpl.html', {'data': data_txt, 'redes': [x for x in _reb.values() if x['obj']]}, 'prime.html')
 _rot = os.path.join(OUTD, 'roteiro.html')
 if os.path.exists(_rot): os.remove(_rot)

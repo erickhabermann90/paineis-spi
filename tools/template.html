@@ -916,14 +916,14 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       sem_compra_mes: mes_atual.filter((c) => c.faturado === 0 && c.carteira === 0).length}]
   });
   dash.calc('rebate_calc', {
-    title: 'Rebate por grupo', description: 'Objetivo = objetivo do BI + 5%; atingimento = realizado ÷ objetivo, por grupo de produto da rede.',
+    title: 'Rebate por grupo', description: 'Objetivo = objetivo do BI + 5%; atingimento = (faturado + peso não faturado) ÷ objetivo, por grupo de produto da rede (referência; o rebate é apurado sobre o faturado).',
     inputs: ['rebate'],
-    fn: (rebate) => rebate.map((r) => { const objetivo = r.objetivo * 1.05; return {chave: r.cod + '|' + r.grupo, cod: r.cod, rede: r.rede, grupo: r.grupo, objetivo_bi: r.objetivo, objetivo, realizado: r.realizado, atingimento: r.realizado / objetivo, falta: Math.max(objetivo - r.realizado, 0), rs_faturado: r.rs_faturado, rebate: r.rebate}; })
+    fn: (rebate) => rebate.map((r) => { const objetivo = r.objetivo * 1.05, cart = Number(r.carteira || 0), vend = r.realizado + cart; return {chave: r.cod + '|' + r.grupo, cod: r.cod, rede: r.rede, grupo: r.grupo, objetivo_bi: r.objetivo, objetivo, faturado: r.realizado, carteira: cart, realizado: vend, atingimento: vend / objetivo, falta: Math.max(objetivo - vend, 0), rs_faturado: r.rs_faturado, rebate: r.rebate}; })
   });
   dash.calc('rebate_resumo', {
     title: 'Resumo do rebate Prime', description: 'Soma das linhas Total de cada rede: realizado ÷ (objetivo do BI + 5%).',
     inputs: ['rebate'],
-    fn: (rebate) => { const t = rebate.filter((r) => r.grupo === 'Total'); const s = (k) => t.reduce((a, r) => a + Number(r[k] || 0), 0) * (k === 'objetivo' ? 1.05 : 1);
+    fn: (rebate) => { const t = rebate.filter((r) => r.grupo === 'Total'); const s = (k) => t.reduce((a, r) => a + Number(r[k] || 0) + (k === 'realizado' ? Number(r.carteira || 0) : 0), 0) * (k === 'objetivo' ? 1.05 : 1);
       return [{redes: t.length, objetivo: s('objetivo'), realizado: s('realizado'), atingimento: s('objetivo') ? s('realizado') / s('objetivo') : 0, rs_faturado: s('rs_faturado'), rebate: s('rebate')}]; }
   });
   dash.calc('prime_clientes', {
@@ -1088,7 +1088,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       const s2 = document.createElement('span'); s2.className = r.atingimento >= 1 ? 'c-ok' : 'c-mut'; s2.style.fontSize = '12px'; s2.textContent = r.atingimento >= 1 ? '✓ batido' : 'faltam ' + pxKg(r.falta) + ' kg'; t.append(a, s2);
       const p = document.createElement('div'); p.className = 'p ' + pxTone(r.atingimento); p.textContent = pxPct(r.atingimento);
       const bar = document.createElement('div'); bar.className = 'bar'; const b = document.createElement('b'); b.style.width = Math.min(r.atingimento, 1) * 100 + '%'; b.style.background = pxHex(r.atingimento); bar.appendChild(b);
-      const sx = document.createElement('div'); sx.className = 's'; sx.textContent = `Comprou ${pxKg(r.realizado)} de ${pxKg(r.objetivo)} kg`;
+      const sx = document.createElement('div'); sx.className = 's'; sx.textContent = `Faturado ${pxKg(r.faturado)}` + (r.carteira ? ` + carteira ${pxKg(r.carteira)}` : '') + ` de ${pxKg(r.objetivo)} kg`;
       box.append(t, p, bar, sx); grid.appendChild(box);
     });
     wrap.appendChild(grid); el.appendChild(wrap);
