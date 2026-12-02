@@ -632,10 +632,10 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <div class="px-ring" data-draw="ring" data-source="performance"></div>
           <div class="px-kpis">
             <div class="px-kpi">
-              <div class="px-kpi-l">Faturado</div>
-              <div class="px-big" data-draw="k_fat" data-source="performance" data-field="ating_faturado" data-row="0">—</div>
-              <div class="px-kpi-s"><span data-draw="k_fat_kg" data-source="plano" data-field="faturado" data-row="0">—</span> kg</div>
-              <div class="px-gap" data-draw="g_fat" data-source="performance" data-field="gap_faturado" data-row="0">—</div>
+              <div class="px-kpi-l">Faturado + não faturado</div>
+              <div class="px-big" data-draw="k_fat" data-source="performance" data-field="ating_vendido" data-row="0">—</div>
+              <div class="px-kpi-s"><span data-draw="k_fat_kg" data-source="performance" data-field="vendido" data-row="0">—</span> kg</div>
+              <div class="px-gap" data-draw="g_fat" data-source="performance" data-field="gap_vendido" data-row="0">—</div>
             </div>
             <div class="px-kpi">
               <div class="px-kpi-l">Não faturado</div>
@@ -946,9 +946,9 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       .sort((a, b) => b.diff - a.diff)
   });
   dash.calc('q4', {
-    title: 'Objetivo 4º trimestre', description: 'Atingimento = vendido out–dez ÷ objetivo do 4º tri; ritmo = atingimento ÷ parte do trimestre já passada (1/3 por mês fechado); por mês = falta ÷ meses que faltam.',
+    title: 'Objetivo 4º trimestre', description: 'Atingimento = vendido out–dez (faturado + peso não faturado) ÷ objetivo do 4º tri; ritmo = atingimento ÷ parte do trimestre já passada (1/3 por mês fechado); por mês = falta ÷ meses que faltam.',
     inputs: ['meta4t'],
-    fn: (meta4t) => { const m = meta4t[0]; const realizado = m.out + m.nov + m.dez; const falta = Math.max(m.objetivo - realizado, 0);
+    fn: (meta4t) => { const m = meta4t[0]; const realizado = m.out + m.nov + m.dez + Number(m.carteira || 0); const falta = Math.max(m.objetivo - realizado, 0);
       const esperado = Math.max(3 - m.meses_rest, 1) / 3;
       return [{objetivo: m.objetivo, realizado, atingimento: realizado / m.objetivo, ritmo: realizado / m.objetivo / esperado, esperado_kg: m.objetivo * esperado, falta, por_mes: m.meses_rest ? falta / m.meses_rest : falta}]; }
   });
@@ -983,11 +983,11 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   val('mes', 'plano', 'mes', String);
   val('atualizado', 'plano', 'atualizado_em', (v) => v.slice(8, 10) + '/' + v.slice(5, 7));
   const bigTone = (name, field) => dash.draw(name, (el) => { const r = pxOne('performance'); el.textContent = r ? pxPct(r[field]) : '—'; el.className = 'px-big ' + (r ? 't' + pxTone(r[field]).slice(1) : ''); });
-  bigTone('k_fat', 'ating_faturado');
+  bigTone('k_fat', 'ating_vendido');
   dash.draw('k_cart', (el) => { const p = pxOne('plano'); el.textContent = p ? (p.carteira ? pxKg(p.carteira) : '0') : '—'; el.className = 'px-big'; el.style.cssText = 'color:#16181d;-webkit-text-fill-color:#16181d;background:none'; });
   const gapDraw = (name, field) => dash.draw(name, (el) => { const r = pxOne('performance'); el.textContent = r ? pxKg(Math.abs(r[field])) : '—'; el.className = 'px-gap ' + (r ? (r[field] > 0 ? 'falta' : 'sobra') : ''); });
-  gapDraw('g_fat', 'gap_faturado');
-  val('k_fat_kg', 'plano', 'faturado', pxKg);
+  gapDraw('g_fat', 'gap_vendido');
+  val('k_fat_kg', 'performance', 'vendido', pxKg);
   val('c1', 'mes_resumo', 'sem_compra_mes', String);
   val('c2', 'rebate_resumo', 'atingimento', (v) => Math.round(v * 100) + '%');
   val('m_fat', 'mes_resumo', 'faturado', pxKg); val('m_vend', 'mes_resumo', 'vendido', pxKg);
@@ -1013,10 +1013,10 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       sv('circle', {class: cls, cx: 100, cy: 100, r: R, fill: 'none', stroke, 'stroke-width': w, 'stroke-linecap': 'round',
         'stroke-dasharray': C, 'stroke-dashoffset': C * (1 - Math.min(val, 1)), transform: 'rotate(-90 100 100)', filter: 'url(#pxglow)', style: `--len:${C}`}, svg);
     };
-    arc(66, 16, r.ating_faturado, pxHex(r.ating_faturado), 'px-arc');
+    arc(66, 16, r.ating_vendido, pxHex(r.ating_vendido), 'px-arc');
     const t = sv('text', {x: 100, y: 108, 'text-anchor': 'middle', 'font-size': 22, fill: '#9b9ba3', 'font-family': 'var(--font-anthropic-sans)'}, svg);
-    t.textContent = r.ating_faturado >= 1 ? '▲' : '▼';
-    t.setAttribute('fill', pxHex(r.ating_faturado));
+    t.textContent = r.ating_vendido >= 1 ? '▲' : '▼';
+    t.setAttribute('fill', pxHex(r.ating_vendido));
   });
 
   const SCALE = 1.35;
@@ -1024,7 +1024,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     el.replaceChildren(); const p = pxOne('plano'); if (!p) return;
     const pos = (kg) => Math.min(kg / p.objetivo / SCALE, 1) * 100;
     const cart = document.createElement('div'); cart.className = 'px-track-fill cart'; cart.style.width = pos(p.faturado + p.carteira) + '%';
-    const fat = document.createElement('div'); fat.className = 'px-track-fill fat'; fat.style.width = pos(p.faturado) + '%'; fat.style.background = pxHex(p.faturado / p.objetivo); fat.style.boxShadow = '0 0 14px ' + pxHex(p.faturado / p.objetivo);
+    const fat = document.createElement('div'); fat.className = 'px-track-fill fat'; fat.style.width = pos(p.faturado) + '%'; fat.style.background = pxHex((p.faturado + p.carteira) / p.objetivo); fat.style.boxShadow = '0 0 14px ' + pxHex((p.faturado + p.carteira) / p.objetivo);
     el.append(cart, fat);
     [p.minimo, p.objetivo, p.acelerador].forEach((k) => { const t = document.createElement('div'); t.className = 'px-tick'; t.style.left = pos(k) + '%'; el.appendChild(t); });
   });
@@ -1396,7 +1396,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     box.addEventListener('click', (e) => e.stopPropagation()); });
   dash.draw('c5_gap', (el) => { el.replaceChildren(); const a = pxOne('acel'); if (!a) return;
     const t = (l, v, ok) => { const x = pxEl('span', 'ac-q4-t'); x.append(pxEl('small', '', l), pxEl('b', '', v ? pxKg(v) + ' kg' : ok)); return x; };
-    const ab = (dash.data('clientes').data || []).filter((c) => c.med_kg_26 > 0 && c.med_kg_26 < c.med_kg_25).length;
+    const ab = (dash.data('q4_clientes').data || []).filter((c) => c.recuperar > 0).length;
     const r = pxEl('span', 'ac-q4-t'); r.append(pxEl('small', '', 'Para recuperar o ano'), pxEl('b', '', ab ? ab + (ab === 1 ? ' cliente' : ' clientes') : '✓ nenhum'), pxEl('em', '', ab ? 'ativos abaixo de 2025' : 'todos acima de 2025'));
     el.append(t('Gap do objetivo 4º tri', a.gap_4t, '✓ atingido'), r); });
   dash.draw('ac_fim', (el) => { const a = pxOne('acel'); el.textContent = a ? 'fechamento em ' + a.fim_sem : ''; });

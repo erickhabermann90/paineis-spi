@@ -234,8 +234,10 @@ for cod in alvo:
     m4 = metas4t.get(cod)
     kg_m = {k: q4hist.get(k, {}).get(cod, {}) for k in ('out', 'nov', 'dez')}
     nomes_cli = {x[1]: x[2] for x in clients_ativos if x[0] == cod}
+    _somar = [k for k, v in _AC['somar'].items() if v == cod]  # Wilian com o volume do Marcelo
+    _cart = f[3] + sum(flash.get(rcs[k]['nome'], [0, 0, 0, 0])[3] for k in _somar)
     meta4t = [{'objetivo': m4['objetivo'] if m4 else 0, 'meses_rest': meses_rest, 'fechados': sum(1 for k in ('out', 'nov', 'dez') if kg_m[k]),
-               **{k: sum(kg_m[k].values()) for k in ('out', 'nov', 'dez')}}]
+               **{k: sum(sum(q4hist.get(k, {}).get(c, {}).values()) for c in [cod] + _somar) for k in ('out', 'nov', 'dez')}, 'carteira': _cart}]
     # Objetivo 4º tri por cliente: objetivo do RC dividido só entre os clientes ativos (compra em 2026),
     # na proporção da média mensal 2026 de cada um. alvo25 (recuperar 2025) continua vindo da reunião.
     # alvo25 de qualquer RC da reunião (clientes transferidos de RC levam o alvo)
@@ -256,9 +258,7 @@ for cod in alvo:
          'perf_total': [{'media_25': sum((x[12] if len(x) > 12 else x[10]) for x in clients_all if x[0] == cod), 'media_26': sum(x[11] for x in clients_all if x[0] == cod), 'inativos': sum(1 for x in clients_all if x[0] == cod and str(x[1]) in INATIVOS)}],
          'ranking_rc': [{'lista': _lista, 'meu': _vend.get(cod, 0), 'pos': sorted(_vend, key=lambda c: -_vend[c]).index(cod) + 1 if cod in _vend else None, 'n': len(_lista), 'objetivo': p[1]}]}
     # modo acelerado de fechamento (tela inicial): vendido = faturado + não faturado
-    _somar = [k for k, v in _AC['somar'].items() if v == cod]
     _vt = sum(sum(q4hist.get(k, {}).get(c, {}).values()) for k in ('out', 'nov', 'dez') for c in [cod] + _somar)
-    _cart = f[3] + sum(flash.get(rcs[k]['nome'], [0, 0, 0, 0])[3] for k in _somar)
     _vt += _cart
     _rot = next((e['nome'] for e in _AC['rcs'] if e['cod'] == cod), nome + (' (+ MARCELO)' if _somar else ''))
     _pt = _PT.get(_rot)
@@ -288,7 +288,7 @@ for cod in alvo:
         print('teste (formato novo):', '/' + TESTE['slug'] + '/')
     q = meta4t[0]; rq = q['out'] + q['nov'] + q['dez']
     resumo.append((nome, f[2], p[1], f[2] / p[1], len(cl), sum(c['kg_mes'] for c in cl), q['objetivo'], rq))
-    gest.append({'nome': nome.title(), 'slug': rcs[cod]['slug'], 'fat': f[2], 'carteira': f[3], 'obj': p[1], 'obj4t': q['objetivo'], 'real4t': rq})
+    gest.append({'nome': nome.title(), 'slug': rcs[cod]['slug'], 'fat': f[2], 'carteira': f[3], 'obj': p[1], 'obj4t': q['objetivo'], 'real4t': rq + q.get('carteira', f[3])})
 
 open(os.path.join(SITE, 'index.html'), 'w').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Acesso restrito</title><body style="background:#050505;color:#999;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">Use o link enviado pelo seu gestor.</body>')
 # página do gestor: lista dos RCs + espelho do painel de cada um (slug fixo em tools/gestor.json)
