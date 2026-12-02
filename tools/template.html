@@ -813,7 +813,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
             <thead><tr>
               <th data-field="razao_social">Cliente</th>
               <th data-field="meta">Objetivo</th>
-              <th data-field="realizado" class="h-sm">Comprou</th>
+              <th data-field="realizado" class="h-sm">Vendido</th>
               <th data-field="atingimento" class="h-sm">%</th>
               <th data-field="falta">Falta</th>
               <th data-field="recuperar">Recup.</th>
@@ -958,10 +958,11 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     fn: (meta4t) => { const m = meta4t[0]; const cur = 3 - m.meses_rest; return [['Out', m.out, m.fechados >= 1], ['Nov', m.nov, m.fechados >= 2 || m.nov > 0], ['Dez', m.dez, m.fechados >= 3 || m.dez > 0]].map(([mes, kg, tem], i) => ({mes, kg, tem, atual: i === cur, meta_mes: m.objetivo / 3})); }
   });
   dash.calc('q4_clientes', {
-    title: 'Objetivo 4º tri por cliente', description: 'Objetivo do RC dividido pelos clientes ativos na proporção da média mensal 2026 x kg comprados de outubro a dezembro; recuperar 2025 = quanto falta para o cliente voltar ao volume de 2025.',
-    inputs: ['clientes4t'],
-    fn: (clientes4t) => clientes4t.map((c) => ({cod: c.cod, razao_social: c.razao_social, meta: c.meta, realizado: c.realizado, atingimento: c.meta ? c.realizado / c.meta : 0, falta: Math.max(c.meta - c.realizado, 0), recuperar: c.alvo25 ? Math.max(c.alvo25 - c.realizado, 0) : 0}))
-      .sort((a, b) => b.falta - a.falta)
+    title: 'Objetivo 4º tri por cliente', description: 'Objetivo do RC dividido pelos clientes ativos na proporção da média mensal 2026 x kg vendidos de outubro a dezembro (faturado + peso não faturado); recuperar 2025 = quanto falta para o cliente voltar ao volume de 2025.',
+    inputs: ['clientes4t', 'clientes'],
+    fn: (clientes4t, clientes) => { const cart = new Map(clientes.map((c) => [String(c.cod), Number(c.kg_carteira || 0)]));
+      return clientes4t.map((c) => { const v = c.realizado + (cart.get(String(c.cod)) || 0); return {cod: c.cod, razao_social: c.razao_social, meta: c.meta, faturado: c.realizado, realizado: v, atingimento: c.meta ? v / c.meta : 0, falta: Math.max(Math.round(c.meta - v), 0), recuperar: c.alvo25 ? Math.max(Math.round(c.alvo25 - v), 0) : 0}; })
+      .sort((a, b) => b.falta - a.falta); }
   });
   dash.calc('q4_rec', {
     title: 'Recuperar 2025', description: 'Soma do que os clientes abaixo de 2025 ainda precisam comprar até dezembro para voltar ao volume de 2025.',
