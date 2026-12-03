@@ -631,14 +631,14 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
           <div class="px-ring" data-draw="ring" data-source="performance"></div>
           <div class="px-kpis">
             <div class="px-kpi">
-              <div class="px-kpi-l">Faturado + não faturado</div>
-              <div class="px-big" data-draw="k_fat" data-source="performance" data-field="ating_vendido" data-row="0">—</div>
-              <div class="px-kpi-s"><span data-draw="k_fat_kg" data-source="performance" data-field="vendido" data-row="0">—</span> kg</div>
+              <div class="px-kpi-l">Faturado</div>
+              <div class="px-big" data-draw="k_fat" data-source="performance" data-field="ating_faturado" data-row="0">—</div>
+              <div class="px-kpi-s">do objetivo do mês</div>
             </div>
             <div class="px-kpi">
-              <div class="px-kpi-l">Não faturado</div>
+              <div class="px-kpi-l">Peso em carteira</div>
               <div class="px-big" data-draw="k_cart" data-source="plano" data-field="carteira" data-row="0">—</div>
-              <div class="px-kpi-s">kg em carteira</div>
+              <div class="px-kpi-s">kg</div>
             </div>
           </div>
         </div>
@@ -969,7 +969,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   val('mes', 'plano', 'mes', String);
   val('atualizado', 'plano', 'atualizado_em', (v) => v.slice(8, 10) + '/' + v.slice(5, 7));
   const bigTone = (name, field) => dash.draw(name, (el) => { const r = pxOne('performance'); el.textContent = r ? pxPct(r[field]) : '—'; el.className = 'px-big ' + (r ? 't' + pxTone(r[field]).slice(1) : ''); });
-  bigTone('k_fat', 'ating_vendido');
+  bigTone('k_fat', 'ating_faturado');
   dash.draw('k_cart', (el) => { const p = pxOne('plano'); el.textContent = p ? (p.carteira ? pxKg(p.carteira) : '0') : '—'; el.className = 'px-big'; el.style.cssText = 'color:#16181d;-webkit-text-fill-color:#16181d;background:none'; });
   const gapDraw = (name, field) => dash.draw(name, (el) => { const r = pxOne('performance'); el.textContent = r ? pxKg(Math.abs(r[field])) : '—'; el.className = 'px-gap ' + (r ? (r[field] > 0 ? 'falta' : 'sobra') : ''); });
   gapDraw('g_fat', 'gap_vendido');
@@ -999,10 +999,10 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       sv('circle', {class: cls, cx: 100, cy: 100, r: R, fill: 'none', stroke, 'stroke-width': w, 'stroke-linecap': 'round',
         'stroke-dasharray': C, 'stroke-dashoffset': C * (1 - Math.min(val, 1)), transform: 'rotate(-90 100 100)', filter: 'url(#pxglow)', style: `--len:${C}`}, svg);
     };
-    arc(66, 16, r.ating_vendido, pxHex(r.ating_vendido), 'px-arc');
+    arc(66, 16, r.ating_faturado, pxHex(r.ating_faturado), 'px-arc');
     const t = sv('text', {x: 100, y: 108, 'text-anchor': 'middle', 'font-size': 22, fill: '#9b9ba3', 'font-family': 'var(--font-anthropic-sans)'}, svg);
-    t.textContent = r.ating_vendido >= 1 ? '▲' : '▼';
-    t.setAttribute('fill', pxHex(r.ating_vendido));
+    t.textContent = r.ating_faturado >= 1 ? '▲' : '▼';
+    t.setAttribute('fill', pxHex(r.ating_faturado));
   });
 
   const SCALE = 1.35;
@@ -1010,7 +1010,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     el.replaceChildren(); const p = pxOne('plano'); if (!p) return;
     const pos = (kg) => Math.min(kg / p.objetivo / SCALE, 1) * 100;
     const cart = document.createElement('div'); cart.className = 'px-track-fill cart'; cart.style.width = pos(p.faturado + p.carteira) + '%';
-    const fat = document.createElement('div'); fat.className = 'px-track-fill fat'; fat.style.width = pos(p.faturado) + '%'; fat.style.background = pxHex((p.faturado + p.carteira) / p.objetivo); fat.style.boxShadow = '0 0 14px ' + pxHex((p.faturado + p.carteira) / p.objetivo);
+    const fat = document.createElement('div'); fat.className = 'px-track-fill fat'; fat.style.width = pos(p.faturado) + '%'; fat.style.background = pxHex(p.faturado / p.objetivo); fat.style.boxShadow = '0 0 14px ' + pxHex(p.faturado / p.objetivo);
     el.append(cart, fat);
     [p.objetivo].forEach((k) => { const t = document.createElement('div'); t.className = 'px-tick'; t.style.left = pos(k) + '%'; el.appendChild(t); });
   });
