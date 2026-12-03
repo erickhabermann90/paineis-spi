@@ -70,7 +70,7 @@
   "packshots": [
    "bisc_origens.webp",
    "bisc_magnus_mix.webp",
-   "bisc_fn_cookies.webp"
+   "bisc_fn_dogbiscuits.webp"
   ],
   "arte": "bisc_arte.webp",
   "tabela": {
@@ -146,6 +146,45 @@
   "como_funciona": "Na compra de caixas dos itens participantes, o cliente ganha desconto extra: quanto mais caixas, maior o desconto, de 2% com 2 caixas até 9% com 9 caixas.",
   "obs": "⚠️ Atenção às regras: o desconto conta caixas dos itens participantes listados. Fórmula Natural Fresh Meat Cookies vale apenas em SP.",
   "ativa": false
+ },
+ {
+  "id": "origens_orelha",
+  "titulo": "Origens PN Orelha",
+  "subtitulo": "Compre sacaria Origens · ganhe petisco",
+  "data_final": "",
+  "publico": "Varejo, Televendas e Star Max",
+  "abrangencia": "Nacional",
+  "condicao": "Enquanto durarem os estoques (Barueri até 07/12; Matriz até 18/01/2027)",
+  "destaque": "1 sacaria → 1 orelha suína",
+  "cores": {
+   "de": "#33476e",
+   "ate": "#16213a",
+   "faixa": "#e5484d",
+   "tag": "#e5484d",
+   "titulo": "#ffffff",
+   "acento": "#ffe3e0",
+   "sub": "#e9ecf5"
+  },
+  "packshots": [
+   "origens_pn_orelha.webp"
+  ],
+  "arte": "dez_orelha_arte.webp",
+  "tabela": {
+   "cab": [
+    "Compre",
+    "Ganhe",
+    "Mecânica"
+   ],
+   "linhas": [
+    [
+     "ORIGENS SACARIA (produtos selecionados, conforme anexo)",
+     "ORIGENS PN ORELHA SUINA TIRAS 6X50G",
+     "1 pra 1"
+    ]
+   ]
+  },
+  "como_funciona": "A cada unidade comprada de sacaria Origens (produtos selecionados), o cliente recebe 1 ORIGENS PN ORELHA SUINA TIRAS 6X50G em bonificação, enquanto durarem os estoques da filial.",
+  "obs": "⚠️ Atenção às regras: Válida enquanto durarem os estoques da filial e só para a sacaria Origens selecionada (conforme anexo)."
  },
  {
   "id": "sache_origens",
@@ -468,45 +507,6 @@
   ],
   "como_funciona": "A cada 15 unidades compradas dos itens participantes, com composição entre eles, o cliente recebe 1 ORIGENS GATO CAST SALMAO 10,1KG em bonificação.",
   "obs": "⚠️ Atenção às regras: Vale só para Origens Gatos Castrados 10,1 kg (frango, carne e salmão); a bonificação é em salmão."
- },
- {
-  "id": "origens_orelha",
-  "titulo": "Origens PN Orelha",
-  "subtitulo": "Compre sacaria Origens · ganhe petisco",
-  "data_final": "",
-  "publico": "Varejo, Televendas e Star Max",
-  "abrangencia": "Nacional",
-  "condicao": "Enquanto durarem os estoques (Barueri até 07/12; Matriz até 18/01/2027)",
-  "destaque": "1 sacaria → 1 orelha suína",
-  "cores": {
-   "de": "#33476e",
-   "ate": "#16213a",
-   "faixa": "#e5484d",
-   "tag": "#e5484d",
-   "titulo": "#ffffff",
-   "acento": "#ffe3e0",
-   "sub": "#e9ecf5"
-  },
-  "packshots": [
-   "origens_pn_orelha.webp"
-  ],
-  "arte": "dez_orelha_arte.webp",
-  "tabela": {
-   "cab": [
-    "Compre",
-    "Ganhe",
-    "Mecânica"
-   ],
-   "linhas": [
-    [
-     "ORIGENS SACARIA (produtos selecionados, conforme anexo)",
-     "ORIGENS PN ORELHA SUINA TIRAS 6X50G",
-     "1 pra 1"
-    ]
-   ]
-  },
-  "como_funciona": "A cada unidade comprada de sacaria Origens (produtos selecionados), o cliente recebe 1 ORIGENS PN ORELHA SUINA TIRAS 6X50G em bonificação, enquanto durarem os estoques da filial.",
-  "obs": "⚠️ Atenção às regras: Válida enquanto durarem os estoques da filial e só para a sacaria Origens selecionada (conforme anexo)."
  },
  {
   "id": "origens_minpeq",
