@@ -412,6 +412,104 @@
   "obs": "⚠️ Atenção às regras: Válida enquanto durarem os estoques da filial e só para a sacaria Origens selecionada (conforme anexo)."
  },
  {
+  "id": "biscoitos",
+  "titulo": "Biscoitos",
+  "subtitulo": "Compre mais, pague menos",
+  "data_final": "11/12/2026",
+  "publico": "Varejo",
+  "abrangencia": "São Paulo",
+  "destaque": "2 a 9 caixas → 2% a 9% de desconto",
+  "cores": {
+   "de": "#1f7a3a",
+   "ate": "#0d4a22",
+   "faixa": "#a8770a",
+   "tag": "#d7262e",
+   "titulo": "#ffffff",
+   "acento": "#fff1b8",
+   "sub": "#e6f4ea"
+  },
+  "packshots": [
+   "bisc_magnus_mix.webp",
+   "bisc_magnus_filh.webp",
+   "bisc_origens.webp",
+   "bisc_fn_cookies.webp"
+  ],
+  "arte": "bisc_arte.webp",
+  "tabela": {
+   "cab": [
+    "Caixas",
+    "Desconto extra"
+   ],
+   "linhas": [
+    [
+     "2 caixas",
+     "2%"
+    ],
+    [
+     "3 caixas",
+     "3%"
+    ],
+    [
+     "4 caixas",
+     "4%"
+    ],
+    [
+     "5 caixas",
+     "5%"
+    ],
+    [
+     "6 caixas",
+     "6%"
+    ],
+    [
+     "7 caixas",
+     "7%"
+    ],
+    [
+     "8 caixas",
+     "8%"
+    ],
+    [
+     "9 caixas",
+     "9%"
+    ]
+   ]
+  },
+  "linhas": [
+   {
+    "compre": [
+     "MAGNUS BISCOITO MIX 10X500G (4224)",
+     "MAGNUS BISCOITO MIX 5X1KG (84821)",
+     "MAGNUS BISCOITO PEQ PORT 10X400G (89225)",
+     "MAGNUS BISCOITO PEQ PORT 5X1KG (89226)",
+     "MAGNUS BISCOITO FILHOTES 10X250G (92507)",
+     "FN DOG BISCUITS PP ABOBOR 10X250G (89882)",
+     "FN DOG BISCUITS ABOBOR 10X250G (89886)",
+     "FN DOG BISCUITS PP BATATA 10X250G (89888)",
+     "FN DOG BISCUITS BATATA 10X250G (89889)",
+     "ORIGENS BISC AD PP PERU 10X400G (90827)",
+     "ORIGENS BISC AD FRAN 7 GRA10X400G (93357)",
+     "ORIGENS BISC AD FRAN 7 GRA 6X700G (93358)",
+     "ORIGENS BISC FILHOTE BANANA 10X300G (94431)",
+     "ORIGENS BISC AD PP PERU 10X400G (94432)",
+     "ORIGENS BISC AD PP PERU 10X400G (94433)",
+     "ORIGENS BISC AD PP LINHACA 10X400G (94434)",
+     "ORIGENS BISC AD LINHACA 10X400G (94435)",
+     "FN FM COOKIES CAES CORDEIR 6X150G (94632)",
+     "FN FM COOKIES CAES FRANGO 6X150G (94633)",
+     "FN FM COOKIES GATOS SALMAO 8X40G (94755)",
+     "FN FM COOKIES GATOS FRANGO 8X40G (94754)"
+    ],
+    "ganhe": [
+     "Desconto extra de 2% (2 caixas) a 9% (9 caixas ou mais)"
+    ]
+   }
+  ],
+  "como_funciona": "Na compra de caixas dos itens participantes, o cliente ganha desconto extra: quanto mais caixas, maior o desconto, de 2% com 2 caixas até 9% com 9 caixas.",
+  "obs": "⚠️ Atenção às regras: o desconto conta caixas dos itens participantes listados. Fórmula Natural Fresh Meat Cookies vale apenas em SP.",
+  "ativa": false
+ },
+ {
   "id": "origens_minpeq",
   "titulo": "Origens Mini/Peq",
   "subtitulo": "Carne e Frango · 10,1 e 15 kg",
