@@ -633,7 +633,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
             <div class="px-kpi">
               <div class="px-kpi-l">Faturado</div>
               <div class="px-big" data-draw="k_fat" data-source="performance" data-field="ating_faturado" data-row="0">—</div>
-              <div class="px-kpi-s">do objetivo do mês</div>
+              <div class="px-kpi-s"><span data-draw="k_fat_kg" data-source="plano" data-field="faturado" data-row="0">—</span> kg faturados</div>
             </div>
             <div class="px-kpi">
               <div class="px-kpi-l">Peso em carteira</div>
@@ -973,7 +973,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   dash.draw('k_cart', (el) => { const p = pxOne('plano'); el.textContent = p ? (p.carteira ? pxKg(p.carteira) : '0') : '—'; el.className = 'px-big'; el.style.cssText = 'color:#16181d;-webkit-text-fill-color:#16181d;background:none'; });
   const gapDraw = (name, field) => dash.draw(name, (el) => { const r = pxOne('performance'); el.textContent = r ? pxKg(Math.abs(r[field])) : '—'; el.className = 'px-gap ' + (r ? (r[field] > 0 ? 'falta' : 'sobra') : ''); });
   gapDraw('g_fat', 'gap_vendido');
-  val('k_fat_kg', 'performance', 'vendido', pxKg);
+  val('k_fat_kg', 'plano', 'faturado', pxKg);
   val('c1', 'mes_resumo', 'sem_compra_mes', String);
   val('c2', 'rebate_resumo', 'atingimento', (v) => Math.round(v * 100) + '%');
   val('m_fat', 'mes_resumo', 'faturado', pxKg); val('m_vend', 'mes_resumo', 'vendido', pxKg);
