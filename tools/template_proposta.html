@@ -657,7 +657,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         </button>
         <button class="px-card px-in wide" type="button" data-go="q4" data-draw="c5_hl" data-source="plano">
           <span class="h"><span class="n">01</span><span class="tag">EM DESTAQUE</span><span class="go">→</span></span>
-          <h3>Objetivo 4º tri</h3>
+          <h3>Clientes</h3>
           <span class="kv" data-draw="c5" data-source="q4" data-field="atingimento" data-row="0">—</span>
           <span class="kl" data-draw="c5_r" data-source="q4" data-field="ritmo" data-row="0">—</span>
           <span class="hl-extra">
@@ -1369,22 +1369,20 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     el.appendChild(g); });
   // 5 prioridades: clientes de alto volume na iminência de compra (sem pedido no mês e perto/além da frequência de compra)
   dash.draw('c5_pri', (el) => { el.replaceChildren(); const cl = (dash.data('clientes').data || []);
-    const RC = new Map((dash.data('q4_clientes').data || []).map((q) => [String(q.cod), q])), rec = (c) => Number((RC.get(String(c.cod)) || {}).recuperar || 0);
-    const pri = cl.filter((c) => c.med_kg_26 > 0 && !Number(c.kg_mes) && !Number(c.kg_carteira) && c.freq_media_dias > 0 && c.dias_ult_compra >= 0.7 * c.freq_media_dias)
-      .sort((a, b) => rec(b) - rec(a) || b.med_kg_26 - a.med_kg_26).slice(0, 30);
-    if (!pri.length) return; el.appendChild(pxEl('span', 'ac-pri-h', 'Prioridades · maior gap para empatar com 2025' + (pri.length > 5 ? ' · role para ver ' + pri.length : '')));
+    const pri = cl.filter((c) => c.med_kg_26 > 0).sort((a, b) => b.med_kg_26 - a.med_kg_26);
+    if (!pri.length) return; el.appendChild(pxEl('span', 'ac-pri-h', 'Clientes por média 2026 · realizado no mês' + (pri.length > 5 ? ' · role para ver ' + pri.length : '')));
     const box = pxEl('span', 'ac-pri-box'); el.appendChild(box);
-    pri.forEach((c, i) => { const r = pxEl('span', 'ac-pri-r'), g = rec(c); const kg = pxEl('span', 'kg');
-      kg.append(pxEl('b', g ? 'c-bad' : 'c-ok', g ? 'recuperar ' + pxKg(g) + ' kg' : '✓ empatou com 2025'), pxEl('i', '', 'média 2026 ' + pxKg(c.med_kg_26) + ' kg/mês'));
+    pri.forEach((c, i) => { const r = pxEl('span', 'ac-pri-r'), fa = Number(c.kg_mes || 0), ca = Number(c.kg_carteira || 0); const kg = pxEl('span', 'kg');
+      kg.append(pxEl('b', '', 'média ' + pxKg(c.med_kg_26) + ' kg/mês'), pxEl('i', '', 'faturado ' + pxKg(fa) + ' · carteira ' + pxKg(ca)));
       r.append(pxEl('span', 'i', String(i + 1)), pxEl('span', 'nm', c.razao_social), kg);
-      r.appendChild(pxEl('small', '', c.dias_ult_compra + ' dias sem compra · compra a cada ' + c.freq_media_dias));
+      r.appendChild(pxEl('small', '', c.dias_ult_compra + ' dias sem compra'));
       r.onclick = (e) => { e.stopPropagation(); pxCli.cod = c.cod; pxRedrawCli(); window.pxShow && pxShow('prop'); }; box.appendChild(r); });
     box.addEventListener('click', (e) => e.stopPropagation()); });
   dash.draw('c5_gap', (el) => { el.replaceChildren(); const a = pxOne('acel'); if (!a) return;
     const t = (l, v, ok) => { const x = pxEl('span', 'ac-q4-t'); x.append(pxEl('small', '', l), pxEl('b', '', v ? pxKg(v) + ' kg' : ok)); return x; };
     const ab = (dash.data('q4_clientes').data || []).filter((c) => c.recuperar > 0).length;
     const r = pxEl('span', 'ac-q4-t'); r.append(pxEl('small', '', 'Para recuperar o ano'), pxEl('b', '', ab ? ab + (ab === 1 ? ' cliente' : ' clientes') : '✓ nenhum'), pxEl('em', '', ab ? 'ativos abaixo de 2025' : 'todos acima de 2025'));
-    el.append(t('Gap do objetivo 4º tri', a.gap_4t, '✓ atingido'), r); });
+    el.append(r); });
   dash.draw('ac_fim', (el) => { const a = pxOne('acel'); el.textContent = a ? 'fechamento em ' + a.fim_sem : ''; });
   // ===== Campanhas com arte (uma por card) =====
   window.pxCmp = {id: null};
