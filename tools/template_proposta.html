@@ -532,8 +532,8 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .g-ps img + img { margin-left: -22px; }
 .g-ps img:nth-child(odd) { transform: rotate(-5deg); } .g-ps img:nth-child(even) { transform: rotate(4deg) translateY(-3px); }
 @media (max-width: 380px) { .g-ps img:nth-child(n+4) { display: none; } }
-[data-page="camp"] .px-cards { gap: 10px !important; grid-auto-rows: auto !important; align-items: start; }
-[data-page="camp"] .cmp-card { margin: 0 !important; grid-column: 1 / -1 !important; }
+[data-page="camp"] .px-cards { gap: 10px !important; grid-auto-rows: 1fr !important; align-items: stretch; }
+[data-page="camp"] .cmp-card { margin: 0 !important; grid-column: 1 / -1 !important; height: 100%; }
 
 /* ===== tela inicial (padrão): cards em faixas horizontais, todos visíveis sem rolagem ===== */
 .px-home { display: flex !important; flex-direction: column; gap: 8px !important; }

@@ -282,7 +282,10 @@
    "acento": "#ffd9d3",
    "sub": "#3b1f1c"
   },
-  "packshots": [],
+  "packshots": [
+   "origens_class_gato_cast.webp",
+   "origens_sache_gato_castrado.webp"
+  ],
   "arte": "dez_origens_gato_arte.webp",
   "tabela": {
    "cab": [
@@ -380,7 +383,9 @@
    "acento": "#ffe3e0",
    "sub": "#e9ecf5"
   },
-  "packshots": [],
+  "packshots": [
+   "origens_pn_orelha.webp"
+  ],
   "arte": "dez_orelha_arte.webp",
   "tabela": {
    "cab": [
