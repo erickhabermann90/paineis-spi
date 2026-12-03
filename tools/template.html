@@ -1433,7 +1433,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   const g2Ativas = () => (dash.data('campanhas_extra').data || []).filter(cmpVig);
   dash.draw('g2', (el) => { el.textContent = String(g2Ativas().length); });
   dash.draw('g2l', (el) => { const c6 = document.querySelector('[data-draw="c6"]'); el.textContent = 'campanhas ativas · toque para ver'; });
-  dash.draw('g2ps', (el) => { el.replaceChildren(); [].concat(g2Ativas().map((c) => c.packshots[Math.floor(c.packshots.length / 2)])).slice(0, 4).forEach((f, i) => { const im = document.createElement('img'); im.src = '../assets/campanhas/' + f; im.alt = ''; im.style.zIndex = 10 - i; el.appendChild(im); }); });
+  dash.draw('g2ps', (el) => { el.replaceChildren(); [].concat(g2Ativas().map((c) => (c.packshots || [])[Math.floor((c.packshots || []).length / 2)])).filter(Boolean).slice(0, 4).forEach((f, i) => { const im = document.createElement('img'); im.src = '../assets/campanhas/' + f; im.alt = ''; im.style.zIndex = 10 - i; el.appendChild(im); }); });
 
   // a tela inicial ocupa toda a altura: os cards esticam até o fim
   const pxFill = () => { const h = document.querySelector('.px-home'); if (!h || h.hidden) return; h.style.minHeight = Math.max(0, innerHeight - h.getBoundingClientRect().top - window.scrollY - 14) + 'px'; };
