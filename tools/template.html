@@ -761,24 +761,24 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <section data-page="ano" id="ano-2026" class="px-wrap" style="gap: inherit" hidden>
       <div class="px-page-head"><button class="px-back" type="button" data-go="home">← Início</button><h2>Ano 2026</h2></div>
       <div class="px-minis px-minis3">
-        <div class="px-mini"><div class="l">Vendido no ano</div><div class="v gold"><span data-draw="y_kg" data-source="familias_total" data-field="kg_2026" data-row="0">—</span> kg</div></div>
-        <div class="px-mini"><div class="l">Média por mês</div><div class="v"><span data-draw="y_m26" data-source="familias_total" data-field="media_26" data-row="0">—</span> kg</div></div>
-        <div class="px-mini"><div class="l">Contra 2025</div><div class="v" data-draw="y_var" data-source="familias_total" data-field="variacao" data-row="0">—</div></div>
+        <div class="px-mini"><div class="l">2025 (ano inteiro)</div><div class="v"><span data-draw="y_m26" data-source="familias_total" data-field="kg_2025" data-row="0">—</span> kg</div></div>
+        <div class="px-mini"><div class="l">2026 (faturado + não faturado)</div><div class="v gold"><span data-draw="y_kg" data-source="familias_total" data-field="kg_2026" data-row="0">—</span> kg</div></div>
+        <div class="px-mini"><div class="l">2026 contra 2025</div><div class="v" data-draw="y_var" data-source="familias_total" data-field="variacao" data-row="0">—</div></div>
       </div>
       <div class="px-panel">
-        <h4>Famílias · média por mês</h4>
+        <h4>Famílias · kg no ano (2026 = faturado + não faturado)</h4>
         <div class="px-legend" style="margin: 6px 0 16px"><span><i style="background: #d9d5ca"></i>2025</span><span><i style="background: var(--gold)"></i>2026</span></div>
         <div class="px-fam" data-draw="fam_rows" data-source="familias_calc"></div>
       </div>
       <div class="px-duo">
         <div class="px-panel">
           <h4><span class="c-ok">▲</span> Clientes que mais cresceram</h4>
-          <p class="px-note" style="margin-bottom: 12px">kg por mês: 2025 → 2026</p>
+          <p class="px-note" style="margin-bottom: 12px">kg no ano: 2025 → 2026 (faturado + não faturado)</p>
           <div class="px-rank" data-draw="rank_up" data-source="clientes_ytd"></div>
         </div>
         <div class="px-panel">
           <h4><span class="c-bad">▼</span> Clientes que mais caíram</h4>
-          <p class="px-note" style="margin-bottom: 12px">Ainda compram, mas menos · kg por mês: 2025 → 2026</p>
+          <p class="px-note" style="margin-bottom: 12px">Compraram em 2026, mas menos · kg no ano: 2025 → 2026</p>
           <div class="px-rank" data-draw="rank_down" data-source="clientes_ytd"></div>
         </div>
       </div>
@@ -925,11 +925,11 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         .sort((a, b) => b.med_kg_26 - a.med_kg_26); }
   });
   dash.calc('familias_calc', {
-    title: 'Média mensal por família', description: 'Média 2025 = kg de 2025 inteiro ÷ 12; média 2026 = kg 2026 dos meses fechados ÷ meses fechados.',
-    inputs: ['familias', 'plano'],
-    fn: (familias, plano) => familias.map((f) => { const n = plano[0].meses_fechados || 10, media_25 = f.kg_2025 / 12, media_26 = (f.kg_2026_fech != null ? f.kg_2026_fech : f.kg_2026) / n;
-      return {familia: f.familia, media_25, media_26, variacao: media_25 ? media_26 / media_25 - 1 : 0, positivacao_2026: f.positivacao_2026}; })
-      .sort((a, b) => b.media_26 - a.media_26)
+    title: 'Família: 2025 x 2026 em kg', description: 'Números absolutos: kg de 2025 inteiro contra kg de 2026 até hoje (faturado + peso não faturado).',
+    inputs: ['familias'],
+    fn: (familias) => familias.map((f) => { const kg_25 = Number(f.kg_2025 || 0), kg_26 = Number(f.kg_2026 || 0) + Number(f.carteira || 0);
+      return {familia: f.familia, kg_25, kg_26, variacao: kg_25 ? kg_26 / kg_25 - 1 : 0, positivacao_2026: f.positivacao_2026}; })
+      .sort((a, b) => b.kg_26 - a.kg_26)
   });
   dash.calc('mix', {
     title: 'Mix por família', description: 'Participação de cada família no volume total: kg da família ÷ kg total, em 2025 e em 2026 até agora.',
@@ -939,10 +939,10 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         .filter((f) => f.share_25 > 0 || f.share_26 > 0).sort((a, b) => b.share_26 - a.share_26); }
   });
   dash.calc('clientes_ytd', {
-    title: 'Clientes ativos: média 2025 x 2026', description: 'Clientes com compra em 2026: diferença da média mensal em kg (2026 menos 2025).',
+    title: 'Clientes: 2025 x 2026 em kg', description: 'Clientes com compra em 2026: kg de 2025 inteiro contra kg de 2026 até hoje (faturado + peso não faturado).',
     inputs: ['clientes'],
-    fn: (clientes) => clientes.filter((c) => c.med_kg_26 > 0)
-      .map((c) => ({cod: c.cod, razao_social: c.razao_social, med_kg_25: c.med_kg_25, med_kg_26: c.med_kg_26, diff: c.med_kg_26 - c.med_kg_25, variacao: c.med_kg_25 ? c.med_kg_26 / c.med_kg_25 - 1 : null}))
+    fn: (clientes) => clientes.map((c) => ({cod: c.cod, razao_social: c.razao_social, kg_25: Number(c.kg_2025 || 0), kg_26: Number(c.kg_2026 || 0) + Number(c.kg_carteira || 0)})).filter((c) => c.kg_26 > 0)
+      .map((c) => ({...c, diff: c.kg_26 - c.kg_25, variacao: c.kg_25 ? c.kg_26 / c.kg_25 - 1 : null}))
       .sort((a, b) => b.diff - a.diff)
   });
   dash.calc('q4', {
@@ -970,11 +970,10 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     fn: (q4_clientes) => { const r = q4_clientes.filter((c) => c.recuperar > 0); return [{recuperar: r.reduce((a, c) => a + c.recuperar, 0), clientes: r.length}]; }
   });
   dash.calc('familias_total', {
-    title: 'Ano 2026 x 2025', description: 'Vendido no ano = kg 2026; média 2026 = soma das médias mensais dos clientes (BI); média 2025 = soma das médias de 2025 inteiro (jan–dez ÷ 12).',
-    inputs: ['familias', 'clientes', 'perf_total'],
-    fn: (familias, clientes, perf) => { const k26 = familias.reduce((a, f) => a + f.kg_2026, 0); const pt = perf && perf[0];
-      const m26 = pt ? pt.media_26 : clientes.reduce((a, c) => a + Number(c.med_kg_26 || 0), 0), m25 = pt ? pt.media_25 : clientes.reduce((a, c) => a + Number(c.med_kg_25 || 0), 0);
-      return [{kg_2026: k26, media_25: m25, media_26: m26, variacao: m25 ? m26 / m25 - 1 : 0}]; }
+    title: 'Ano 2026 x 2025', description: 'Números absolutos: kg de 2025 inteiro contra kg de 2026 até hoje (faturado + peso não faturado).',
+    inputs: ['familias'],
+    fn: (familias) => { const k25 = familias.reduce((a, f) => a + Number(f.kg_2025 || 0), 0), k26 = familias.reduce((a, f) => a + Number(f.kg_2026 || 0) + Number(f.carteira || 0), 0);
+      return [{kg_2025: k25, kg_2026: k26, media_25: k25, media_26: k26, diff: k26 - k25, variacao: k25 ? k26 / k25 - 1 : 0}]; }
   });
 
   const val = (name, id, field, fmt) => dash.draw(name, (el) => { const r = pxOne(id); el.textContent = r ? fmt(r[field]) : '—'; });
@@ -992,8 +991,8 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   val('c2', 'rebate_resumo', 'atingimento', (v) => Math.round(v * 100) + '%');
   val('m_fat', 'mes_resumo', 'faturado', pxKg); val('m_vend', 'mes_resumo', 'vendido', pxKg);
   val('m_sem', 'mes_resumo', 'sem_compra_mes', String);
-  val('y_kg', 'familias_total', 'kg_2026', pxKg); val('y_m26', 'familias_total', 'media_26', pxKg);
-  dash.draw('y_var', (el) => { const r = pxOne('familias_total'); el.textContent = r ? (r.variacao >= 0 ? '▲ ' : '▼ ') + pxVar(r.variacao) : '—'; el.className = 'v ' + (r ? (r.variacao >= 0 ? 'c-ok' : 'c-bad') : ''); });
+  val('y_kg', 'familias_total', 'kg_2026', pxKg); val('y_m26', 'familias_total', 'kg_2025', pxKg);
+  dash.draw('y_var', (el) => { const r = pxOne('familias_total'); el.textContent = r ? (r.variacao >= 0 ? '▲ ' : '▼ ') + pxVar(r.variacao) + ' · ' + (r.diff >= 0 ? '+' : '') + pxKg(r.diff) + ' kg' : '—'; el.className = 'v ' + (r ? (r.variacao >= 0 ? 'c-ok' : 'c-bad') : ''); });
   val('f_25', 'familias_total', 'media_25', pxKg); val('f_26', 'familias_total', 'media_26', pxKg); val('f_var', 'familias_total', 'variacao', pxVar);
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -1093,13 +1092,13 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
   dash.draw('fam_chart', (el) => {
     el.replaceChildren(); const d = dash.data('familias_calc'); if (d.status !== 'ok') return;
-    const top = d.data.slice(0, 10), max = Math.max(...top.map((r) => Math.max(r.media_25, r.media_26)));
+    const top = d.data.slice(0, 10), max = Math.max(...top.map((r) => Math.max(r.kg_25, r.kg_26)));
     top.forEach((r) => {
       const row = document.createElement('div'); row.className = 'px-fam-row';
       const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = r.familia.replace(/^\d+\s*-\s*/, '');
       const bars = document.createElement('div'); bars.className = 'bars';
-      const b25 = document.createElement('div'); b25.className = 'b25'; b25.style.width = r.media_25 / max * 100 + '%';
-      const b26 = document.createElement('div'); b26.className = 'b26'; b26.style.width = r.media_26 / max * 100 + '%';
+      const b25 = document.createElement('div'); b25.className = 'b25'; b25.style.width = r.kg_25 / max * 100 + '%';
+      const b26 = document.createElement('div'); b26.className = 'b26'; b26.style.width = r.kg_26 / max * 100 + '%';
       bars.append(b25, b26);
       const v = document.createElement('div'); v.className = 'var ' + (r.variacao >= 0 ? 'c-ok' : 'c-bad'); v.textContent = pxVar(r.variacao);
       row.append(nm, bars, v); el.appendChild(row);
@@ -1109,7 +1108,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   dash.draw('tab_fam', (tb) => {
     tb.replaceChildren(); const d = dash.data('familias_calc'); if (d.status !== 'ok') return;
     d.data.forEach((r) => { const tr = document.createElement('tr'); tr.dataset.key = r.familia;
-      td(tr, r.familia); td(tr, pxKg(r.media_25)); td(tr, pxKg(r.media_26)); td(tr, pxVar(r.variacao), r.variacao >= 0 ? 'c-ok' : 'c-bad'); td(tr, String(r.positivacao_2026), 'h-sm'); tb.appendChild(tr); });
+      td(tr, r.familia); td(tr, pxKg(r.kg_25)); td(tr, pxKg(r.kg_26)); td(tr, pxVar(r.variacao), r.variacao >= 0 ? 'c-ok' : 'c-bad'); td(tr, String(r.positivacao_2026), 'h-sm'); tb.appendChild(tr); });
   });
 
   const MIXC = ['#ffc000', '#34d399', '#60a5fa', '#f472b6', '#fb923c', '#a78bfa', '#5d5d66'];
@@ -1142,24 +1141,24 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       const row = document.createElement('div'); row.className = 'px-rank-row';
       const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = r.razao_social;
       const dv = document.createElement('div'); dv.className = 'dv ' + (r.diff >= 0 ? 'c-ok' : 'c-bad'); dv.textContent = (r.diff >= 0 ? '▲ +' : '▼ ') + pxKg(r.diff) + ' kg';
-      const sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = pxKg(r.med_kg_25) + ' → ' + pxKg(r.med_kg_26) + ' kg/mês' + (r.variacao == null ? ' · cliente novo' : ' · ' + pxVar(r.variacao));
+      const sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = pxKg(r.kg_25) + ' → ' + pxKg(r.kg_26) + ' kg' + (r.variacao == null ? ' · cliente novo' : ' · ' + pxVar(r.variacao));
       row.append(nm, dv, sub); el.appendChild(row);
     });
   });
   dash.draw('fam_rows', (el) => {
     el.replaceChildren(); const d = dash.data('familias_calc'); if (d.status !== 'ok') return;
-    const rows = d.data.filter((r) => r.media_26 >= 1 || r.media_25 >= 1), max = Math.max(1, ...rows.map((r) => Math.max(r.media_25, r.media_26)));
+    const rows = d.data.filter((r) => r.kg_26 >= 1 || r.kg_25 >= 1), max = Math.max(1, ...rows.map((r) => Math.max(r.kg_25, r.kg_26)));
     const curto = (f) => f.replace(/^\d+\s*-\s*/, ''), cont = {}; rows.forEach((r) => { cont[curto(r.familia)] = (cont[curto(r.familia)] || 0) + 1; });
     rows.forEach((r) => {
       const row = document.createElement('div'); row.className = 'px-fam-row';
       const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = cont[curto(r.familia)] > 1 ? r.familia : curto(r.familia);
-      const sm = document.createElement('small'); sm.textContent = pxKg(r.media_25) + ' → ' + pxKg(r.media_26) + ' kg/mês'; nm.appendChild(sm);
+      const sm = document.createElement('small'); sm.textContent = pxKg(r.kg_25) + ' → ' + pxKg(r.kg_26) + ' kg'; nm.appendChild(sm);
       const bars = document.createElement('div'); bars.className = 'bars';
-      const b25 = document.createElement('div'); b25.className = 'b25'; b25.style.width = r.media_25 / max * 100 + '%';
-      const b26 = document.createElement('div'); b26.className = 'b26'; b26.style.width = r.media_26 / max * 100 + '%';
+      const b25 = document.createElement('div'); b25.className = 'b25'; b25.style.width = r.kg_25 / max * 100 + '%';
+      const b26 = document.createElement('div'); b26.className = 'b26'; b26.style.width = r.kg_26 / max * 100 + '%';
       bars.append(b25, b26);
       const v = document.createElement('div');
-      if (r.media_25 > 0) { v.className = 'var ' + (r.variacao >= 0 ? 'c-ok' : 'c-bad'); v.textContent = (r.variacao >= 0 ? '▲ ' : '▼ ') + pxVar(r.variacao); }
+      if (r.kg_25 > 0) { v.className = 'var ' + (r.variacao >= 0 ? 'c-ok' : 'c-bad'); v.textContent = (r.variacao >= 0 ? '▲ ' : '▼ ') + pxVar(r.variacao); }
       else { v.className = 'var c-ok'; v.textContent = 'nova'; }
       row.append(nm, bars, v); el.appendChild(row);
     });

@@ -214,7 +214,7 @@ for cod in alvo:
     cl = [{'cod': x[1], 'razao_social': x[2], 'rede': x[3], # médias do próprio BI (MED KG 25/26, mesmo período) quando vierem no extrato
            # 2025 = média do ano inteiro (Histórico MÉD KG 25, jan–dez ÷ 12) quando vier no extrato (x[12])
            'med_kg_25': x[12] if len(x) > 12 else (x[10] if len(x) > 11 else round(x[4] / 12)), 'med_kg_26': x[11] if len(x) > 11 else round((x[5] - (x[6] if mes_painel == hoje.month else 0)) / meses_fechados),
-           'kg_mes': x[6], 'kg_carteira': x[7], 'dias_ult_compra': x[8], 'freq_media_dias': x[9]} for x in clients_ativos if x[0] == cod]
+           'kg_mes': x[6], 'kg_carteira': x[7], 'dias_ult_compra': x[8], 'freq_media_dias': x[9], 'kg_2025': x[4], 'kg_2026': x[5]} for x in clients_ativos if x[0] == cod]
     reb = []
     for r in out['reb']:
         if r[0].split(' - ')[0] != cod: continue
@@ -229,8 +229,8 @@ for cod in alvo:
     _k26 = sum(x[5] for x in clients if x[0] == cod); _mes = sum(x[6] for x in clients if x[0] == cod) if mes_painel == hoje.month else 0
     _fech = (_k26 - _mes) / _k26 if _k26 else 1
     fam = [{'familia': re.sub(r'(\d+)\s*-\s*', r'\1 - ', x[1]), 'kg_2026': x[2], 'kg_2025': x[3], 'positivacao_2026': x[4],
-            'kg_2026_fech': round(x[2] * _fech)}
-           for x in out['fam'] if x[0] == cod and (x[2] or x[3])]
+            'kg_2026_fech': round(x[2] * _fech), 'carteira': x[6] if len(x) > 6 else 0}
+           for x in out['fam'] if x[0] == cod and (x[2] or x[3] or (len(x) > 6 and x[6]))]
     m4 = metas4t.get(cod)
     kg_m = {k: q4hist.get(k, {}).get(cod, {}) for k in ('out', 'nov', 'dez')}
     nomes_cli = {x[1]: x[2] for x in clients_ativos if x[0] == cod}
