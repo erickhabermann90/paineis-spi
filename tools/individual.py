@@ -50,8 +50,11 @@ for cod, obj4t in alvo.items():
     tot_mes = fat + cart; tot_tri = fech + tot_mes
     chave_pt = rotulo + (' (+ MARCELO)' if len(origem) > 1 else '')
     pt = PT.get(chave_pt) or PT.get(rotulo)
-    pct = (metas.get(cod) or {}).get('pct')  # crescimento sobre o 4º tri de 2025 se atingir o Plano de Pouso
-    cresc = f'<br><small>+{float(str(pct).replace(",", ".")):.1f}% de crescimento se atingir</small>'.replace('.', ',') if pct else ''
+    # fechamento do ano se atingir o Plano de Pouso: kg 2026 até hoje (faturado + não faturado) + o que falta para o Pouso, contra 2025 inteiro
+    k25 = sum(x[3] for x in out['fam'] if x[0] in origem); k26 = sum(x[2] + (x[6] if len(x) > 6 else 0) for x in out['fam'] if x[0] in origem)
+    fecha = k26 + max(obj4t - tot_tri, 0)
+    cresc = (f'<br><small>Se atingir: 2026 fecha em {n(fecha)} kg · {"+" if fecha >= k25 else ""}{p(fecha / k25 - 1)} '
+             f'({"+" if fecha >= k25 else "−"}{n(abs(fecha - k25))} kg) vs 2025 ({n(k25)} kg)</small>') if k25 else ''
     linhas = [('Plano Performance · ' + MES_NOME[mes_atual].capitalize(), obj_mes, tot_mes), ('Plano Performance · 4º tri', pt, tot_tri)]
     if cod in metas and obj4t and pt and round(obj4t) != round(pt):  # Star Max (fora de metas4t) não tem Plano de Pouso
         linhas.append(('Plano de Pouso · 4º tri' + cresc, obj4t, tot_tri))
