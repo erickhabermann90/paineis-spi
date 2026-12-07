@@ -50,9 +50,13 @@ for cod, obj4t in alvo.items():
     tot_mes = fat + cart; tot_tri = fech + tot_mes
     chave_pt = rotulo + (' (+ MARCELO)' if len(origem) > 1 else '')
     pt = PT.get(chave_pt) or PT.get(rotulo)
+    pct = (metas.get(cod) or {}).get('pct')  # crescimento sobre o 4º tri de 2025 se atingir o Plano de Pouso
+    cresc = f'<br><small>+{float(str(pct).replace(",", ".")):.1f}% de crescimento se atingir</small>'.replace('.', ',') if pct else ''
     linhas = [('Plano Performance · ' + MES_NOME[mes_atual].capitalize(), obj_mes, tot_mes), ('Plano Performance · 4º tri', pt, tot_tri)]
-    if obj4t and pt and round(obj4t) != round(pt):
-        linhas.append(('Plano de Pouso · 4º tri', obj4t, tot_tri))
+    if cod in metas and obj4t and pt and round(obj4t) != round(pt):  # Star Max (fora de metas4t) não tem Plano de Pouso
+        linhas.append(('Plano de Pouso · 4º tri' + cresc, obj4t, tot_tri))
+    elif cod in metas and cresc:
+        linhas[1] = ('Plano Performance · 4º tri <small>(= Plano de Pouso)</small>' + cresc, pt, tot_tri)
     nome_exib = rotulo.title().replace(' Da ', ' da ').replace(' Dos ', ' dos ').replace(' De ', ' de ')
     if len(origem) > 1: nome_exib += ' (+ carteira Marcelo)'
     trs = ''
@@ -68,7 +72,7 @@ table {{ border-collapse: collapse; font-size: 17px; border: 2px solid #000; }}
 td, th {{ border: 1px solid #000; padding: 7px 14px; text-align: right; white-space: nowrap; }}
 th {{ background: #ffc000; font-weight: 700; text-align: center; }}
 .tit th {{ font-size: 19px; text-align: left; }} .tit small {{ font-weight: 400; font-size: 14px; }}
-.l {{ text-align: left; font-weight: 700; }} .b {{ font-weight: 700; }}
+.l {{ text-align: left; font-weight: 700; }} .l small {{ font-weight: 400; font-size: 14px; color: #00703c; }} .b {{ font-weight: 700; }}
 .cmp td {{ background: #fff8e1; font-size: 15px; text-align: left; }}
 .rod {{ font-size: 12px; color: #444; margin-top: 5px; line-height: 1.45; }}
 </style></head><body><div class="w" id="w"><table>
@@ -86,5 +90,5 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(); pg = b.new_page(viewport={'width': 1200, 'height': 600}, device_scale_factor=2)
     for slug, html, rotulo, linhas in cards:
         pg.set_content(html); pg.locator('#w').screenshot(path=os.path.join(saida, f'acomp_{slug}.png'))
-        print(f'{rotulo:36s} ' + ' | '.join(f'{lab}: {n(r)}/{n(o)} {p(r / o if o else 0)}' for lab, o, r in linhas))
+        print(f'{rotulo:36s} ' + ' | '.join(f'{re.sub("<[^>]+>", " ", lab)}: {n(r)}/{n(o)} {p(r / o if o else 0)}' for lab, o, r in linhas))
     b.close()
