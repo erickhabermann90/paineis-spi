@@ -54,11 +54,11 @@ for cod, obj4t in alvo.items():
     k25 = sum(x[3] for x in out['fam'] if x[0] in origem); k26 = sum(x[2] + (x[6] if len(x) > 6 else 0) for x in out['fam'] if x[0] in origem)
     fecha = k26 + max(obj4t - tot_tri, 0)
     cresc = f'<br><small>Crescimento de {p(fecha / k25 - 1)} contra 2025</small>' if k25 else ''
-    linhas = [('Plano Performance · ' + MES_NOME[mes_atual].capitalize(), obj_mes, tot_mes), ('Plano Performance · 4º tri', pt, tot_tri)]
+    linhas = [('Objetivo · ' + MES_NOME[mes_atual].capitalize(), obj_mes, tot_mes), ('Objetivo · 4º tri', pt, tot_tri)]
     if cod in metas and obj4t and pt and round(obj4t) != round(pt):  # Star Max (fora de metas4t) não tem Plano de Pouso
         linhas.append(('Plano de Pouso · 4º tri' + cresc, obj4t, tot_tri))
     elif cod in metas and cresc:
-        linhas[1] = ('Plano Performance · 4º tri <small>(= Plano de Pouso)</small>' + cresc, pt, tot_tri)
+        linhas[1] = ('Objetivo · 4º tri <small>(= Plano de Pouso)</small>' + cresc, pt, tot_tri)
     nome_exib = rotulo.title().replace(' Da ', ' da ').replace(' Dos ', ' dos ').replace(' De ', ' de ')
     if len(origem) > 1: nome_exib += ' (+ carteira Marcelo)'
     trs = ''
