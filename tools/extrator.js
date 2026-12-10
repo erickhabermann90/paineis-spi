@@ -48,14 +48,16 @@ window.__itensBg=()=>{window.__st={}; window.__bg={done:false,n:0}; (async()=>{ 
  __bg.done=true; })(); return 'iniciado';};
 // REBATE: tabela larga; as colunas G3/STATUS só aparecem depois de clicar no botão oculto .scrollRight.
 window.__rebate=async()=>{const v=[...document.querySelectorAll('visual-container')].find(x=>x.querySelector('[aria-colindex]')); const s=v.querySelector('.mid-viewport'); const rb={}, rh={};
+ // 10/12/2026: entraram colunas de REDE (33 colunas) → ler pelo nome no cabeçalho
  const grab=()=>{ v.querySelectorAll('[role="columnheader"][aria-colindex]').forEach(c=>rh[c.getAttribute('aria-colindex')]=c.innerText.replace(/\s+/g,' ').trim());
   v.querySelectorAll('[role="row"][aria-rowindex]').forEach(r=>{const ri=r.getAttribute('aria-rowindex'); r.querySelectorAll('[aria-colindex]').forEach(c=>{ if(c.getAttribute('role')==='columnheader') return; (rb[ri]=rb[ri]||{})[c.getAttribute('aria-colindex')]=c.innerText.replace(/\s+/g,' ').trim(); }); }); };
- for(const pass of [0,1]){ if(pass){ for(let k=0;k<10;k++){ v.querySelector('.scrollRight')?.click(); await new Promise(r=>setTimeout(r,400)); } await new Promise(r=>setTimeout(r,1000)); }
+ for(let k=0;k<12;k++){ v.querySelector('.scrollLeft')?.click(); await new Promise(r=>setTimeout(r,200)); }
+ for(const pass of [0,1,2]){ if(pass){ for(let k=0;k<5;k++){ v.querySelector('.scrollRight')?.click(); await new Promise(r=>setTimeout(r,400)); } await new Promise(r=>setTimeout(r,1000)); }
   s.scrollTop=0; s.dispatchEvent(new Event('scroll')); await new Promise(r=>setTimeout(r,1200)); grab();
   for(let k=0;k<6;k++){ s.scrollTop+=250; s.dispatchEvent(new Event('scroll')); await new Promise(r=>setTimeout(r,700)); grab(); } }
- const g=(o,a)=>a.map(i=>__num(o[i]));
- window.__reb=Object.values(rb).filter(o=>o['4']&&/ - /.test(o['4'])&&o['5']).map(o=>[o['4'].replace(/^\*/,''),o['5'],g(o,[6,7,9,10]),g(o,[11,12,14,15]),g(o,[16,17,19,20]),g(o,[21,22,24,25]),o['27']]);
- return {cols:Object.keys(rh).length, completo:Object.values(rb).every(o=>Object.keys(o).length>=27), n:__reb.length};};
+ const H=n=>Object.keys(rh).find(k=>rh[k]===n); const g=(o,a)=>a.map(n=>__num(o[H(n)]));
+ window.__reb=Object.values(rb).filter(o=>o[H('REPRESENTANTE')]&&/ - /.test(o[H('REPRESENTANTE')])&&o[H('REDE')]).map(o=>[o[H('REPRESENTANTE')].replace(/^\*/,''),o[H('REDE')],g(o,['OBJETIVO TOTAL','REAL TOTAL','R$ FAT TOTAL','REBATE GERAL']),g(o,['OBJETIVO G1','REAL G1','R$ FAT G1','REBATE G1']),g(o,['OBJETIVO G2','REAL G2','R$ FAT G2','REBATE G2']),g(o,['OBJETIVO G3','REAL G3','R$ FAT G3','REBATE G3']),o[H('STATUS DO REBATE')]]);
+ const nc=Object.keys(rh).length; return {cols:nc, completo:Object.values(rb).every(o=>Object.keys(o).length>=nc), n:__reb.length};};
 // Filtro MES/ANO sem usar a caixa de pesquisa (que às vezes não filtra): limpa o cartão e marca os meses rolando a lista.
 // Depois de mudar o filtro, a tabela pode mostrar o total antigo até alguma medida mudar: conferir a linha Total.
 window.__filtroLista=async(meses)=>{
@@ -63,8 +65,9 @@ window.__filtroLista=async(meses)=>{
  const card=b?.closest('filter-visual-card, [class*="filterCard"], .filter-card')||b?.parentElement?.parentElement; const l=card&&[...card.querySelectorAll('button')].find(x=>/Limpar filtro/i.test(x.getAttribute('aria-label')||x.title||'')); l?.click(); await new Promise(r=>setTimeout(r,3000));
  if(b?.getAttribute('aria-expanded')!=='true'){ b?.click(); await new Promise(r=>setTimeout(r,2500)); }
  const it0=[...document.querySelectorAll('.slicerItemContainer')].find(e=>/^\d\d\/20\d\d/.test(e.innerText.trim())); let sc=it0; while(sc && !(sc.scrollHeight>sc.clientHeight+5)) sc=sc.parentElement;
+ sc.scrollTop=0; sc.dispatchEvent(new Event('scroll')); await new Promise(r=>setTimeout(r,800)); // painel de filtros recolhido: clicar antes em button[aria-label="Mostrar/ocultar painel de filtros"]
  const done=new Set(); for(let k=0;k<60 && done.size<meses.length;k++){ for(const e of [...document.querySelectorAll('.slicerItemContainer')]){ const t=e.innerText.trim().split(/\s/)[0]; if(meses.includes(t)&&!done.has(t)){ if(e.getAttribute('aria-checked')!=='true'){ e.click(); await new Promise(r=>setTimeout(r,900)); } done.add(t);} }
-  sc.dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true})); sc.scrollTop+=60; sc.dispatchEvent(new Event('scroll')); await new Promise(r=>setTimeout(r,500)); }
+  sc.dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true})); sc.scrollTop+=50; sc.dispatchEvent(new Event('scroll')); await new Promise(r=>setTimeout(r,500)); }
  return {n:done.size, resumo:[...document.querySelectorAll('*')].filter(x=>x.children.length===0 && /^é .*\/20/.test((x.innerText||'').trim())).map(x=>x.innerText.trim())[0]};};
 // Campanha Bike/Dispenser/Baldes (diário): filtro out–dez/2026 (__filtroLista(['10/2026','11/2026','12/2026']))
 //  a) dims [CÓD CLIENTE], medidas [KG 26, KG FN 26, KG ORIGENS 26] → q4 = [[cli, kg26, fn, origens]] (ler colunas pelo nome)
@@ -79,11 +82,15 @@ window.__famLe=()=>{const h=__rows(0)[0], ix=(n)=>h.indexOf(n); const rows=Objec
  const t=__fam.__tot||[]; window.__rsCart=__num(t[ix('R$ NÃO FATURADO')]);
  return {n:__famOut.length, kg26:__famOut.reduce((a,x)=>a+x[2],0), cart:__famOut.reduce((a,x)=>a+x[6],0), rsCart:__rsCart, tot:t};};
 // KPI da Regional (página KPI): mês no segmentador 0, tabela no visual 1 (17 colunas, revela com .scrollRight).
-window.__kpi=async(mesNome)=>{await __mes(0,mesNome); const v=[...document.querySelectorAll('visual-container')][1]; const c={};
- const grab=()=>v.querySelectorAll('[role="row"][aria-rowindex="2"] [aria-colindex]').forEach(e=>c[e.getAttribute('aria-colindex')]=e.innerText.replace(/\s+/g,' ').trim());
+window.__kpi=async(mesNome)=>{await __mes(0,mesNome); const v=[...document.querySelectorAll('visual-container')][1]; const c={},h={};
+ // 10/12/2026: a tabela ganhou colunas de CARTEIRA (21 colunas) → ler pelo nome no cabeçalho
+ const grab=()=>v.querySelectorAll('[role="row"] [aria-colindex]').forEach(e=>{const ri=e.closest('[role="row"]').getAttribute('aria-rowindex'); if(ri==='1') h[e.getAttribute('aria-colindex')]=e.innerText.replace(/\s+/g,' ').trim(); else if(ri==='2') c[e.getAttribute('aria-colindex')]=e.innerText.replace(/\s+/g,' ').trim();});
  for(let k=0;k<12;k++){ v.querySelector('.scrollLeft')?.click(); await new Promise(r=>setTimeout(r,150)); } grab();
  for(let k=0;k<12;k++){ v.querySelector('.scrollRight')?.click(); await new Promise(r=>setTimeout(r,400)); grab(); }
- const n=(i)=>__num(c[i]); window.__kpiMes={vol:[n(3),n(4)], rs:[n(6),n(7)], fn:[n(9),n(10)], orig:[n(12),n(13)], pet:[n(15),n(16)]}; return {cols:Object.keys(c).length, kpi:__kpiMes};};
+ const n=(name)=>{const i=Object.keys(h).find(k=>h[k]===name); return __num(c[i]);};
+ window.__kpiMes={vol:[n('PLANO VOLUME'),n('REAL VOLUME')], rs:[n('PLANO FATURAMENTO'),n('REAL FATURAMENTO')], fn:[n('PLANO FN'),n('REAL FN')], orig:[n('PLANO ORIGENS'),n('REAL ORIGENS')], pet:[n('PLANO PET CARE'),n('REAL PET CARE')]};
+ window.__kpiCart={vol:n('CARTEIRA'), rs:n('CARTEIRA FATURAMENTO'), fn:n('CARTEIRA FN'), orig:n('CARTEIRA ORIGENS'), pet:n('CARTEIRA PET CARE')};
+ return {cols:Object.keys(c).length, kpi:__kpiMes, cart:__kpiCart};};
 // Exportação em partes: __exportar(mesNum, 'MM') e depois __parte(0), __parte(1)… (partes de até 180 mil caracteres, iguais entre si,
 // para cada retorno ir para um arquivo tool-results; o arquivo trunca acima de ~260 mil caracteres em base64).
 window.__exportar=(mesNum,mesStr,extra={})=>{const miss=[]; const clients=Object.entries(__all).filter(([k])=>k!=='__tot').map(([,r])=>{ const m25=__num(r[5]), m26=__num(r[6]), m=__num(r[7]); const k25=m25*12, k26=m26*mesNum;
