@@ -1,6 +1,6 @@
 {
  "fonte": "Power BI · página KPI (plano e real por mês) + Curva ABC (PESO/R$ NÃO FATURADO por FAMÍLIA GERAL)",
- "extraido_em": "2026-12-09",
+ "extraido_em": "2026-12-10",
  "meses": {
   "10": {
    "vol": [
@@ -49,31 +49,31 @@
   "12": {
    "vol": [
     715000,
-    289451
+    327124
    ],
    "rs": [
     5849702,
-    2520971
+    2776830
    ],
    "fn": [
     143000,
-    75553
+    83669
    ],
    "orig": [
     137000,
-    54749
+    59643
    ],
    "pet": [
     15400,
-    7755
+    8083
    ]
   }
  },
  "carteira": {
-  "vol": 151837,
-  "fn": 29607,
-  "orig": 33992,
-  "pet": 2676,
-  "rs": 1158244
+  "vol": 162851,
+  "fn": 34946,
+  "orig": 38589,
+  "pet": 3488,
+  "rs": 1394908
  }
 }
