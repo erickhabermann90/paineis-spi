@@ -145,7 +145,7 @@ index 895964d..ace3300 100644
   <div class="shs">${k?'Clientes ativos que não compram há mais de 70 dias':'Clientes com situação inativo no BI'} · ordem: maior volume</div>
   <div class="box">${L.map(([n,s,v],i)=>`<div class="ai num"><span class="i">${i+1}</span><div class="p">${n}<small style="display:block;color:#8a8c93;font-weight:600;font-size:10.5px">${s}</small></div><div class="r">${v}</div></div>`).join('')||'<div class="ai">Nenhum cliente.</div>'}</div>`;
 diff --git a/tools/bi2027/gerar_teste.py b/tools/bi2027/gerar_teste.py
-index ab30879..c304756 100644
+index ab30879..f466180 100644
 --- a/tools/bi2027/gerar_teste.py
 +++ b/tools/bi2027/gerar_teste.py
 @@ -93,6 +93,9 @@ page('inicio.tpl.html', {'nome': nome, 'mes': mes_nome, 'data': data_txt, 'dias_
@@ -167,8 +167,24 @@ index ab30879..c304756 100644
  page('mes_atual.tpl.html', {'plano': P['objetivo'], 'alvo': round(alvo), 'rows': rows}, 'mes.html',
       {'Novembro · clientes ativos · dados de 19/11': f'{mes_nome} · clientes ativos · dados de {data_txt}'})
  
+@@ -152,13 +155,14 @@ if os.path.exists(_rot): os.remove(_rot)
+ # ---------- Clientes (busca + ficha) ----------
+ reb = collections.defaultdict(list)
+ for r in d.get('rebate', []): reb[str(r['cod'])].append(r)
++reb_rede = {r['rede']: reb[str(r['cod'])] for r in d.get('rebate', []) if r['grupo'] == 'Total' and str(r['rede']).startswith('REDE ')}  # Prime negociado pela rede (soma das lojas)
+ prods = sorted({p for c in ids for p in m12.get(c, {})} | {p for p, _ in rank.most_common(400)}); pix = {p: i for i, p in enumerate(prods)}
+ topreg = [p for p, _ in rank.most_common(400)]
+ fc = []
+ for c in CL:
+     cod = str(c['cod']); mine = m12.get(cod, {})
+     fc.append({'cod': cod, 'nome': c['razao_social'], 'rede': c.get('rede'), 'med26': c['med_kg_26'], 'med27': None, 'mes': c['kg_mes'], 'cart': c['kg_carteira'],
+-               'dias': c['dias_ult_compra'], 'freq': c['freq_media_dias'], 'reb': reb.get(cod, []),
++               'dias': c['dias_ult_compra'], 'freq': c['freq_media_dias'], 'reb': reb.get(cod) or reb_rede.get(c.get('rede'), []), 'reb_rede': not reb.get(cod) and c.get('rede') in reb_rede,
+                'itens': sorted([[pix[p], round(k / 12)] for p, k in mine.items()], key=lambda t: -t[1]),
+                'posit': [pix[p] for p in topreg if p not in mine][:30]})
+ page('clientes.tpl.html', {'produtos': prods, 'rank': [rank.get(p, 0) for p in prods], 'clientes': fc, 'data': data_txt, 'ano0': ano1, 'ano1': ano1 + 1,
 diff --git a/tools/bi2027/teste/clientes.tpl.html b/tools/bi2027/teste/clientes.tpl.html
-index 9034bd7..e441efc 100644
+index 9034bd7..249b620 100644
 --- a/tools/bi2027/teste/clientes.tpl.html
 +++ b/tools/bi2027/teste/clientes.tpl.html
 @@ -43,6 +43,12 @@
@@ -193,7 +209,7 @@ index 9034bd7..e441efc 100644
  function lista(){ const qq=q.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
   const L=DD.clientes.filter(c=>!qq||c.nome.includes(qq)||c.cod.includes(qq)).sort((a,b)=>b.med26-a.med26);
   document.getElementById('app').innerHTML=`<div class="bk"><span onclick="location.href='index.html'" style="cursor:pointer">←</span><div><h1>Clientes</h1><p>${DD.clientes.length} clientes ativos · dados de ${DD.data}</p></div></div>
-@@ -60,10 +66,10 @@ function lista(){ const qq=q.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase
+@@ -60,29 +66,31 @@ function lista(){ const qq=q.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase
   const i=document.getElementById('q'); i.oninput=e=>{q=e.target.value; lista(); const j=document.getElementById('q'); j.focus(); j.setSelectionRange(j.value.length,j.value.length);};
   document.querySelectorAll('.lr').forEach(b=>b.onclick=()=>{location.hash=b.dataset.c;});
   document.querySelector('.scroll').scrollTop=0; }
@@ -206,8 +222,11 @@ index 9034bd7..e441efc 100644
   document.getElementById('app').innerHTML=`
  <div class="bk"><span onclick="location.hash=''" style="cursor:pointer">←</span><div><h1>${c.nome}</h1><p>Cód. ${c.cod}${c.rede&&c.rede!=='SEM REDE'?' · '+c.rede:''}</p></div></div>
  <div class="chips"><span class="chip" style="background:${ritmo[1]};color:${ritmo[2]}">${ritmo[0]} · última compra há ${c.dias} ${c.dias===1?'dia':'dias'}</span>${tot?'<span class="chip" style="background:#ffc000;color:#16181d">Prime</span>':''}</div>
-@@ -73,16 +79,18 @@ function ficha(c){
- ${tot?`<div class="card prime"><div class="ch"><b>Objetivo Prime</b><small>rebate · objetivo negociado</small></div>
+ <div class="hero"><div class="cap">Média mensal</div>
+  <div class="mm num"><div><small>${DD.ano0}</small><b>${kg(c.med26)}</b></div><div class="ar" style="color:#9fa1a9">→</div><div><small>${DD.ano1}</small><b style="color:#ffc000">${c.med27==null?'—':kg(c.med27)}</b>${c.med27==null?'<small>começa em jan</small>':''}</div></div>
+  <div class="hs num"><div>faturado mês<b>${kg(c.mes)}</b></div><div>carteira<b>${kg(c.cart)}</b></div><div>compra a cada<b>${c.freq?c.freq+' dias':'—'}</b></div></div></div>
+-${tot?`<div class="card prime"><div class="ch"><b>Objetivo Prime</b><small>rebate · objetivo negociado</small></div>
++${tot?`<div class="card prime"><div class="ch"><b>Objetivo Prime${c.reb_rede?' · rede':''}</b><small>${c.reb_rede?'soma de todas as lojas da rede':'rebate · objetivo negociado'}</small></div>
   <div class="pv num"><b style="color:${tone(tot.realizado/tot.objetivo)}">${Math.round(tot.realizado/tot.objetivo*100)}%</b><span>${kg(tot.realizado)} de ${kg(tot.objetivo)} · faltam <b style="font-size:13px;color:#d64545">${kg(Math.max(tot.objetivo-tot.realizado,0))}</b></span></div>
   <div class="trk"><i style="width:${Math.min(tot.realizado/tot.objetivo,1)*100}%;background:${tone(tot.realizado/tot.objetivo)}"></i></div>
 - <div class="gr num">${gs.map(g=>`<div><span class="gl">${({G1:'FN Fresh, FN Vet e Pet Care · 3%',G2:'FN Life e FN Pro · 2%',G3:'Origens · 1%'})[g.grupo]||g.grupo}</span><b style="color:${tone(g.realizado/g.objetivo)}">${Math.round(g.realizado/g.objetivo*100)}%</b>${kg(g.realizado)} / ${kg(g.objetivo)}</div>`).join('')}</div></div>`:''}
