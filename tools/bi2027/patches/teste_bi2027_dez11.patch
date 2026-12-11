@@ -167,6 +167,72 @@ index ab30879..c304756 100644
  page('mes_atual.tpl.html', {'plano': P['objetivo'], 'alvo': round(alvo), 'rows': rows}, 'mes.html',
       {'Novembro · clientes ativos · dados de 19/11': f'{mes_nome} · clientes ativos · dados de {data_txt}'})
  
+diff --git a/tools/bi2027/teste/clientes.tpl.html b/tools/bi2027/teste/clientes.tpl.html
+index 9034bd7..e441efc 100644
+--- a/tools/bi2027/teste/clientes.tpl.html
++++ b/tools/bi2027/teste/clientes.tpl.html
+@@ -43,6 +43,12 @@
+ @media (min-width:500px){.phone{height:844px;margin:16px auto;border-radius:30px;box-shadow:0 24px 60px -24px rgba(0,0,0,.4)}}
+ body{background:var(--bg)}@media (min-width:500px){body{background:#d9d5ca}}
+ .gr .gl{display:flex;align-items:flex-end;min-height:2.5em}
++.row,.ps{padding:5px 0}.card{padding:10px 13px;margin-top:8px}.ch{margin-bottom:3px}.more{padding:6px 0 0}
++.ch small{text-align:right}
++.bk{margin-bottom:6px}.chips{margin-bottom:8px}.hero{padding:11px 13px}.mm{margin-top:3px}.mm div b{font-size:24px}.mm .ar{padding-bottom:3px}.hs{margin-top:8px}.hs div{padding:5px 7px}.hs b{font-size:13px}
++.prime .pv b{font-size:24px}.prime .trk{height:6px;margin:4px 0 2px}.gr{margin-top:6px;gap:5px}.gr div{padding:5px 7px;font-size:10px;line-height:1.2}.gr .gl{min-height:0;display:block}.gr b{font-size:12.5px}
++.bar{height:3px;margin-top:3px}
++@media (max-height:760px){.scroll{padding-top:10px}.bk h1{font-size:15px}.bk span{width:30px;height:30px}.hs{display:none}.mm div b{font-size:21px}.gr{display:none}.prime .pv b{font-size:21px}.card{margin-top:7px;padding:9px 12px}}
+ </style></head><body>
+ <div class="phone"><div class="scroll" id="app"></div>
+ <div class="nav"><button><span>🛒</span>Mês atual</button><button><span>📈</span>Performance</button><button><span>🎯</span>Campanhas</button><button><span>🗺️</span>Roteiro</button><button class="on"><span>🔎</span>Clientes</button></div></div>
+@@ -51,7 +57,7 @@ const DD=/*DATA*/, PR=DD.produtos;
+ const f=n=>Math.round(n).toLocaleString('pt-BR'), t=n=>(n/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' t';
+ const kg=n=>n>=1000?t(n):f(n)+' kg';
+ const tone=p=>p>=1?'#0f9d6b':p>=.8?'#c98a00':'#d64545';
+-let showAll=false, q='';
++let showAll=false, showPos=false, q='';
+ function lista(){ const qq=q.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+  const L=DD.clientes.filter(c=>!qq||c.nome.includes(qq)||c.cod.includes(qq)).sort((a,b)=>b.med26-a.med26);
+  document.getElementById('app').innerHTML=`<div class="bk"><span onclick="location.href='index.html'" style="cursor:pointer">←</span><div><h1>Clientes</h1><p>${DD.clientes.length} clientes ativos · dados de ${DD.data}</p></div></div>
+@@ -60,10 +66,10 @@ function lista(){ const qq=q.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase
+  const i=document.getElementById('q'); i.oninput=e=>{q=e.target.value; lista(); const j=document.getElementById('q'); j.focus(); j.setSelectionRange(j.value.length,j.value.length);};
+  document.querySelectorAll('.lr').forEach(b=>b.onclick=()=>{location.hash=b.dataset.c;});
+  document.querySelector('.scroll').scrollTop=0; }
+-function ficha(c){
++function ficha(c,k){ k=k||6;
+  const R5=r=>Object.assign({},r,{objetivo:r.objetivo*1.05}), tot=(x=>x&&R5(x))(c.reb.find(r=>r.grupo==='Total')), gs=c.reb.filter(r=>r.grupo!=='Total').map(R5);
+  const ritmo=c.freq?(c.dias<=c.freq?['no ritmo','#e3f5ed','#0f9d6b']:c.dias<=2*c.freq?['atrasado','#fff4d6','#b07d00']:['em risco','#fde4e4','#d64545']):['sem ritmo','#eceae4','#555'];
+- const its=showAll?c.itens:c.itens.slice(0,10), mx=c.itens[0]?c.itens[0][1]:1;
++ const its=showAll?c.itens:c.itens.slice(0,k), pos=showPos?c.posit:c.posit.slice(0,k), mx=c.itens[0]?c.itens[0][1]:1;
+  document.getElementById('app').innerHTML=`
+ <div class="bk"><span onclick="location.hash=''" style="cursor:pointer">←</span><div><h1>${c.nome}</h1><p>Cód. ${c.cod}${c.rede&&c.rede!=='SEM REDE'?' · '+c.rede:''}</p></div></div>
+ <div class="chips"><span class="chip" style="background:${ritmo[1]};color:${ritmo[2]}">${ritmo[0]} · última compra há ${c.dias} ${c.dias===1?'dia':'dias'}</span>${tot?'<span class="chip" style="background:#ffc000;color:#16181d">Prime</span>':''}</div>
+@@ -73,16 +79,18 @@ function ficha(c){
+ ${tot?`<div class="card prime"><div class="ch"><b>Objetivo Prime</b><small>rebate · objetivo negociado</small></div>
+  <div class="pv num"><b style="color:${tone(tot.realizado/tot.objetivo)}">${Math.round(tot.realizado/tot.objetivo*100)}%</b><span>${kg(tot.realizado)} de ${kg(tot.objetivo)} · faltam <b style="font-size:13px;color:#d64545">${kg(Math.max(tot.objetivo-tot.realizado,0))}</b></span></div>
+  <div class="trk"><i style="width:${Math.min(tot.realizado/tot.objetivo,1)*100}%;background:${tone(tot.realizado/tot.objetivo)}"></i></div>
+- <div class="gr num">${gs.map(g=>`<div><span class="gl">${({G1:'FN Fresh, FN Vet e Pet Care · 3%',G2:'FN Life e FN Pro · 2%',G3:'Origens · 1%'})[g.grupo]||g.grupo}</span><b style="color:${tone(g.realizado/g.objetivo)}">${Math.round(g.realizado/g.objetivo*100)}%</b>${kg(g.realizado)} / ${kg(g.objetivo)}</div>`).join('')}</div></div>`:''}
++ <div class="gr num">${gs.map(g=>`<div><span class="gl">${({G1:'Fresh · Vet · Pet Care 3%',G2:'Life · Pro 2%',G3:'Origens 1%'})[g.grupo]||g.grupo}</span><b style="color:${tone(g.realizado/g.objetivo)}">${Math.round(g.realizado/g.objetivo*100)}%</b>${kg(g.realizado)} / ${kg(g.objetivo)}</div>`).join('')}</div></div>`:''}
+ <div class="card"><div class="ch"><b>Produtos que compra</b><small>${DD.itens_txt}</small></div>
+  ${its.map(([p,v])=>`<div class="row num"><div><div class="p">${PR[p]}</div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div><div class="v">${kg(v)}</div></div>`).join('')||'<div class="note">Sem compras no período.</div>'}
+- ${c.itens.length>10?`<button class="more" id="more">${showAll?'mostrar menos':'ver todos os '+c.itens.length+' produtos'}</button>`:''}</div>
+-<div class="card"><div class="ch"><b>Positivação · 30 oportunidades</b><small>${DD.posit_txt}</small></div>
+- <div class="note" style="margin:-2px 0 6px">Itens mais comprados pelos clientes da Regional que este cliente ainda não leva.</div>
+- ${c.posit.map((p,i)=>`<div class="ps num"><span class="n">${i+1}</span><div class="p">${PR[p]}</div><div class="v">${DD.rank[p]}<br><small style="color:#8a8c93;font-weight:600">clientes da Regional</small></div></div>`).join('')}</div>`;
+- const m=document.getElementById('more'); if(m) m.onclick=()=>{showAll=!showAll; ficha(c);};
+- document.querySelector('.scroll').scrollTop=0; }
+-function rota(){ const c=DD.clientes.find(x=>x.cod===location.hash.slice(1)); showAll=false; c?ficha(c):lista(); }
++ ${c.itens.length>k?`<button class="more" id="more">${showAll?'mostrar menos':'ver mais · '+c.itens.length+' produtos'}</button>`:''}</div>
++<div class="card"><div class="ch"><b>Produtos a positivar</b><small>${c.posit.length} itens · top da Regional</small></div>
++ ${pos.map((p,i)=>`<div class="ps num"><span class="n">${i+1}</span><div class="p">${PR[p]}</div><div class="v">${DD.rank[p]}<small style="display:block;color:#8a8c93;font-weight:600">clientes Regional</small></div></div>`).join('')}
++ ${c.posit.length>k?`<button class="more" id="morep">${showPos?'mostrar menos':'ver mais · '+c.posit.length+' itens'}</button>`:''}</div>`;
++ const m=document.getElementById('more'); if(m) m.onclick=()=>{showAll=!showAll; ficha(c,k);};
++ const mp=document.getElementById('morep'); if(mp) mp.onclick=()=>{showPos=!showPos; ficha(c,k);};
++ const sc=document.querySelector('.scroll'); if(!showAll&&!showPos&&k>2&&sc.scrollHeight>sc.clientHeight+1) return ficha(c,k-1);
++ sc.scrollTop=0; }
++function rota(){ const c=DD.clientes.find(x=>x.cod===location.hash.slice(1)); showAll=false; showPos=false; c?ficha(c):lista(); }
+ addEventListener('hashchange',rota); rota();
+ </script>
+ /*NAV*/
 diff --git a/tools/bi2027/teste/inicio.tpl.html b/tools/bi2027/teste/inicio.tpl.html
 index e117f0e..09dc665 100644
 --- a/tools/bi2027/teste/inicio.tpl.html
