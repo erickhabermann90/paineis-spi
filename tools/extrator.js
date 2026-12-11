@@ -120,3 +120,11 @@ window.__anualCurva=(mesNum)=>{const h=__rows(0)[0], ix=n=>h.indexOf(n);
  E.clients=E.clients.map(c=>{const y=CY[c[1]]||[0,0]; if(CY[c[1]]) hit++; c[4]=y[0]; c[5]=y[1]; c[10]=Math.round(y[0]/12); c[11]=Math.round((y[1]-c[6])/(mesNum-1)); c[12]=c[10]; return c;});
  E.fonte_anual='curva_abc'; window.__EXP=JSON.stringify(E);
  return {hit, k26:E.clients.reduce((a,c)=>a+c[5],0), k25:E.clients.reduce((a,c)=>a+c[4],0), partes:__np()};};
+
+// 11/12/2026: o relatório ganhou o filtro padrão "STATUS CLIENTE é ATIVO" (pelo menos no HISTÓRICO), que tira os ~443 inativos.
+// Rodar __limpaStatus() em cada página antes de raspar (Histórico: 1.371 linhas com ele limpo, 927 sem limpar).
+window.__limpaStatus=async()=>{ if(!document.querySelector('button[aria-label*="Expandir ou recolher o cartão de filtro"]')){document.querySelector('button[aria-label="Mostrar/ocultar painel de filtros"]')?.click(); await new Promise(r=>setTimeout(r,2500));}
+ const b=document.querySelector('button[aria-label="STATUS CLIENTE Expandir ou recolher o cartão de filtro"]'); if(!b) return 'sem filtro';
+ const card=b.closest('filter-visual-card, [class*="filterCard"], .filter-card')||b.parentElement.parentElement;
+ const l=[...card.querySelectorAll('button')].find(x=>/Limpar filtro/i.test(x.getAttribute('aria-label')||x.title||'')); if(!l) return 'sem botão';
+ l.click(); await new Promise(r=>setTimeout(r,4000)); return card.innerText.replace(/\s+/g,' ').slice(0,60);};
