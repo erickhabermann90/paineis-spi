@@ -1,0 +1,95 @@
+diff --git a/tools/bi2027/fontes/mes_atual.tpl.html b/tools/bi2027/fontes/mes_atual.tpl.html
+index 5eaf066..045b390 100644
+--- a/tools/bi2027/fontes/mes_atual.tpl.html
++++ b/tools/bi2027/fontes/mes_atual.tpl.html
+@@ -23,11 +23,11 @@
+ .chips{display:flex;gap:6px;overflow-x:auto;padding:12px 16px 8px;scrollbar-width:none}
+ .chips button{all:unset;cursor:pointer;flex:none;padding:7px 12px;border-radius:99px;background:#fff;font-size:12px;font-weight:700;color:#4a4c55;box-shadow:0 4px 10px -8px rgba(0,0,0,.3)}
+ .chips button.on{background:#16181d;color:#ffc000}.chips small{opacity:.6;margin-left:4px}
+-.th{padding:4px 24px 6px !important;display:grid;grid-template-columns:minmax(0,1fr) 44px 42px 38px 44px 30px;gap:5px;padding:4px 26px 6px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
++.th{padding:4px 24px 6px !important;display:grid;grid-template-columns:minmax(0,1fr) 50px 46px 42px 30px;gap:5px;padding:4px 26px 6px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
+ .th span{text-align:right}
+ .list{flex:1;overflow-y:auto;margin:0 12px 12px;background:#fff;border-radius:18px;box-shadow:0 8px 20px -14px rgba(0,0,0,.35);padding:2px 12px}
+ .r{padding:9px 0;border-top:1px solid #f0ede6}.r:first-child{border-top:0}
+-.g{display:grid;grid-template-columns:minmax(0,1fr) 44px 42px 38px 44px 30px;gap:5px;align-items:center}
++.g{display:grid;grid-template-columns:minmax(0,1fr) 50px 46px 42px 30px;gap:5px;align-items:center}
+ .g .nm{font-size:11.5px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .g span{text-align:right;font-size:11.5px;font-weight:600}
+ .g .o{font-weight:800}.g .cart{color:#8a6a00}
+@@ -46,7 +46,7 @@
+   <div class="hero" id="hero"></div>
+  </div>
+  <div class="chips" id="chips"></div>
+- <div class="th"><span style="text-align:left">Cliente</span><span>Média</span><span>Fat.</span><span>Cart.</span><span>Freq.</span><span>Dias</span></div>
++ <div class="th"><span style="text-align:left">Cliente</span><span>Méd. 3m</span><span>Fat.</span><span>Cart.</span><span>Dias</span></div>
+  <div class="list" id="list"></div>
+  <div class="nav"><button class="on"><span>🛒</span>Mês atual</button><button><span>📈</span>Performance</button><button><span>🎯</span>Campanhas</button><button><span>🔎</span>Clientes</button></div>
+ </div>
+@@ -59,11 +59,11 @@ document.getElementById('hero').innerHTML=`<div class="cap">Clientes no mês</di
+  <div class="hrow"><b class="num">${com}</b><span>clientes com compra faturada<br>${ped} com pedido em carteira · ${sem} sem pedido</span></div>
+  <div class="stats num"><div>faturado<b>${t(tot[0])}</b></div><div>carteira<b>${t(tot[1])}</b></div><div>sem pedido<b>${sem}</b></div></div>`;
+ const tone=p=>p>=1?'#0f9d6b':p>=.8?'#e0a800':'#e05252';
+-const dclass=r=>!r.freq?'d-b':r.dias<=r.freq?'d-ok':r.dias<=2*r.freq?'d-w':'d-b';
++const dclass=r=>r.dias<45?'d-ok':r.dias<60?'d-w':'d-b';
+ const F=[['Todos',()=>true],['Sem pedido',r=>!r.vend],['Abaixo da média',r=>r.base>0&&r.vend>0&&r.vend<r.base]];
+ let cur=0;
+ function draw(){document.getElementById('chips').innerHTML=F.map((x,i)=>`<button class="${i===cur?'on':''}" onclick="cur=${i};draw()">${x[0]}<small>${R.filter(x[1]).length}</small></button>`).join('');
+  document.getElementById('list').innerHTML=R.filter(F[cur][1]).sort((a,b)=>b.base-a.base).map(r=>{
+-  return `<div class="r"><div class="g num"><div class="nm">${r.nome}</div><span>${f(r.base)}</span><span class="o">${r.fat?f(r.fat):'—'}</span><span class="cart">${r.cart?f(r.cart):'—'}</span><span>${r.freq?r.freq+'d':'—'}</span><span class="dd ${dclass(r)}">${r.dias}</span></div></div>`}).join('');}
++  return `<div class="r"><div class="g num"><div class="nm">${r.nome}</div><span>${f(r.base)}</span><span class="o">${r.fat?f(r.fat):'—'}</span><span class="cart">${r.cart?f(r.cart):'—'}</span><span class="dd ${dclass(r)}">${r.dias}</span></div></div>`}).join('');}
+ draw();
+ </script></body></html>
+diff --git a/tools/bi2027/gerar_teste.py b/tools/bi2027/gerar_teste.py
+index ab30879..c304756 100644
+--- a/tools/bi2027/gerar_teste.py
++++ b/tools/bi2027/gerar_teste.py
+@@ -93,6 +93,9 @@ page('inicio.tpl.html', {'nome': nome, 'mes': mes_nome, 'data': data_txt, 'dias_
+ PRIME = {str(r['cod']): {'obj': round(r['objetivo'] * 1.05), 'real': round(r['realizado'])} for r in (d.get('rebate') or []) if r['grupo'] == 'Total'}
+ # ---------- Mês atual: objetivo por cliente = plano + 10%, curva 5% (maior) a 40% (menor), novo = 150 kg ----------
+ alvo = P['objetivo'] * 1.10; base = [c for c in CL if c['med_kg_26'] > 0]; novos = [c for c in CL if c['med_kg_26'] <= 0]
++# média de compra dos últimos 3 meses fechados (dados/mensal_cli.json)
++_M3 = json.load(open(os.path.join(B, 'dados', 'mensal_cli.json')))['meses']; _m3k = sorted(_M3)[-3:]
++med3 = lambda cod: round(sum(max(_M3[m].get(str(cod), 0), 0) for m in _m3k) / 3)
+ rows = []
+ if base:
+     lo = math.log(min(c['med_kg_26'] for c in base)); hi = math.log(max(c['med_kg_26'] for c in base))
+@@ -101,7 +104,7 @@ if base:
+ for c in CL:
+     o = round(raw[c['cod']] * k) if c['cod'] in (raw if base else {}) else 150
+     pr = PRIME.get(str(c['cod']))
+-    rows.append({'cod': c['cod'], 'nome': c['razao_social'], 'fat': round(c['kg_mes']), 'cart': round(c['kg_carteira']), 'dias': c['dias_ult_compra'], 'freq': c['freq_media_dias'], 'base': round(c['med_kg_26']), 'prime': pr})
++    rows.append({'cod': c['cod'], 'nome': c['razao_social'], 'fat': round(c['kg_mes']), 'cart': round(c['kg_carteira']), 'dias': c['dias_ult_compra'], 'base': med3(c['cod']), 'prime': pr})
+ page('mes_atual.tpl.html', {'plano': P['objetivo'], 'alvo': round(alvo), 'rows': rows}, 'mes.html',
+      {'Novembro · clientes ativos · dados de 19/11': f'{mes_nome} · clientes ativos · dados de {data_txt}'})
+ 
+diff --git a/tools/bi2027/teste/inicio.tpl.html b/tools/bi2027/teste/inicio.tpl.html
+index e117f0e..5137740 100644
+--- a/tools/bi2027/teste/inicio.tpl.html
++++ b/tools/bi2027/teste/inicio.tpl.html
+@@ -111,6 +111,7 @@ body{background:var(--bg)}@media (min-width:500px){body{background:#d9d5ca}}
+ .grid{flex:1 1 auto;grid-template-rows:1fr 1fr auto;align-content:stretch;margin-bottom:12px}
+ .k{display:flex;flex-direction:column;justify-content:space-between}
+ @media (min-height:760px){.k .v b{font-size:34px}.k .v small{font-size:11px}.k .trk-w{margin:6px 0}.base{padding:16px 16px}.vt{height:84px !important;width:20px !important}.vb .t b{font-size:30px !important}.vb .t{font-size:12px !important}.grid{gap:12px}}
++.base.b1{grid-template-columns:1fr}.kpos .v b{color:#5b21b6}
+ </style></head><body>
+ <div class="phone" id="app"></div>
+ <script>
+@@ -138,13 +139,14 @@ document.getElementById('app').innerHTML=`
+   <div class="cps num">${[['🥇','Objetivo',1],['💎','Objetivo Superação',1.05]].map(([e,l,t])=>{const g=t*P.objetivo-vend;return `<span class="${g<=0?'ok':t===nx?'nx':''}">${e} ${l} <b>${g<=0?'✓ batido':'−'+tn(g)}</b></span>`}).join('')}</div>
+  </div>
+  <div class="grid">
+-  ${tile('rs',{bg:'linear-gradient(145deg,#e9faf0,#cdf0dc)',c:'#0f9d6b',sh:'15,157,107',top:'<span class="ic" style="background:#0f9d6b">$</span><span class="nm">Faturamento</span>',fx:n=>'R$ '+mil(n),fs:n=>Math.round(n/1000).toLocaleString('pt-BR'),un:' mil'})}
+   ${tile('fn',{bg:'linear-gradient(145deg,#f1f8ff,#d9ecff)',c:'#3b8fd9',sh:'59,143,217',top:`<img class="lg" src="${LOGO.fn}" alt="Fórmula Natural">`,fx:tn,fs:ts,un:' t'})}
+   ${tile('orig',{bg:'linear-gradient(145deg,#3a63b8,#24448f)',c:'#ffc94d',sh:'36,68,143',dk:1,top:`<img class="lg" src="${LOGO.or}" alt="Origens">`,fx:tn,fs:ts,un:' t'})}
+   ${tile('pet',{bg:'linear-gradient(145deg,#fff1f5,#fcd9e5)',c:'#e0457b',sh:'224,69,123',top:'<span class="ic" style="background:#e0457b">🐾</span><span class="nm">Pet Care</span>',fx:tn,fs:ts,un:' t'})}
+-  <div class="base">
+-   <div class="vb" style="--c:#7c3aed"><div class="vt"><i class="f" data-h="${B.fat/B.n*100}"></i><i class="c" data-h="${B.cart/B.n*100}"></i></div><div class="t"><b class="num">${Math.round(pos/B.n*100)}%</b>positivação no mês<br><em>${pos} de ${B.n}</em> · ${B.n-pos} sem compra</div></div>
+-   <div class="sep"></div>
++  <div class="k kpos" style="background:linear-gradient(145deg,#f4efff,#e2d6ff);--c:#7c3aed;--sh:124,58,237"><div class="top"><span class="ic" style="background:#7c3aed">👥</span><span class="nm">Positivação</span></div>
++   <div class="v num" style="color:#5b21b6"><b data-n="${Math.round(pos/B.n*100)}">0%</b><small>de ${B.n} clientes</small></div>
++   <div class="trk-w"><div class="trk"><i class="f" data-w="${B.fat/B.n*100}"></i><i class="c" data-w="${B.cart/B.n*100}"></i></div></div>
++   <div class="gp num"><span>${B.fat} + ${B.cart}</span><b style="color:#d64545">−${B.n-pos} sem compra</b></div></div>
++  <div class="base b1">
+    <div class="vb" style="--c:#e0457b"><div class="vt"><i class="f" data-h="${Math.min(B.mix/(Math.max(B.mix,B.mix_reg)*1.25),1)*100}"></i><div class="mk" style="bottom:${B.mix_reg/(Math.max(B.mix,B.mix_reg)*1.25)*100}%"></div></div><div class="t"><b class="num">${String(B.mix).replace('.',',')}</b>itens por cliente<br><em>Regional ${String(B.mix_reg).replace('.',',')}</em> · ${B.mix_txt}</div></div>
+   </div>
+  </div>
