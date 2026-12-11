@@ -40,7 +40,7 @@ index 5eaf066..045b390 100644
  draw();
  </script></body></html>
 diff --git a/tools/bi2027/fontes/performance.tpl.html b/tools/bi2027/fontes/performance.tpl.html
-index 895964d..585d7ec 100644
+index 895964d..ace3300 100644
 --- a/tools/bi2027/fontes/performance.tpl.html
 +++ b/tools/bi2027/fontes/performance.tpl.html
 @@ -50,6 +50,16 @@
@@ -50,7 +50,7 @@ index 895964d..585d7ec 100644
 +.scroll{overflow:hidden;display:flex;flex-direction:column;padding-bottom:12px}
 +.tc{cursor:pointer;flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;gap:8px}.tc .ch{margin-bottom:0}.tc .st{flex:1}.st>div{display:flex;flex-direction:column;justify-content:center}.tc:active{transform:scale(.99)}
 +.go{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#16181d;color:#ffc000;font-weight:900;margin-left:4px;font-size:13px}
-+.st{display:grid;gap:8px}.st.two{grid-template-columns:1fr 1fr}.st.three{grid-template-columns:repeat(3,1fr)}
++.st{display:grid;gap:8px}.st.two{grid-template-columns:1fr 1fr}.st.three{grid-template-columns:repeat(3,1fr)}.st.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.st.four>div{padding:8px 8px}
 +.st>div{background:#f6f4ee;border-radius:14px;padding:9px 10px;font-size:11px;line-height:1.25;color:#5c5e66}.st b{display:block;font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#16181d}
 +.ln{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--mut);margin-top:8px}.ln b{color:#16181d}.ln em{font-style:normal;font-weight:800}
 +@media (max-height:760px){.scroll{padding-top:10px}.bk{margin-bottom:8px}.bk span{width:30px;height:30px}.bk h1{font-size:18px}.hero{padding:10px 12px}.vs{margin-top:6px}.vs>div{padding:7px 9px}.vs .ab b{font-size:18px}.dl{margin-top:3px;font-size:11px}
@@ -60,7 +60,7 @@ index 895964d..585d7ec 100644
  </style></head><body>
  <div class="phone"><div class="scroll" id="app"></div>
  <div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
-@@ -60,51 +70,53 @@ const f=n=>Math.round(n).toLocaleString('pt-BR'), t=n=>(n/1000).toLocaleString('
+@@ -60,51 +70,57 @@ const f=n=>Math.round(n).toLocaleString('pt-BR'), t=n=>(n/1000).toLocaleString('
  const kg=n=>Math.abs(n)>=1000?t(n):f(n)+' kg';
  const pct=(a,b)=>b?Math.round((a/b-1)*1000)/10:null;
  const chip=(p,dark)=>p==null?'':`<span class="dl ${p>=0?(dark?'up':'upl'):(dark?'dn':'dnl')}">${p>=0?'▲ +':'▼ '}${String(p).replace('.',',')}%</span>`;
@@ -76,6 +76,8 @@ index 895964d..585d7ec 100644
 +const fUp=FF.filter(x=>x.b>=x.a), fDn=FF.filter(x=>x.b<x.a), fTop=[...FF].sort((x,y)=>y.dk-x.dk)[0], fLow=[...FF].sort((x,y)=>x.dk-y.dk)[0];
 +const fn=x=>x.familia.replace(/^\d+ - /,''), fp=p=>p==null?'novo':(p>=0?'+':'')+String(p).replace('.',',')+'%';
 +const lv=c=>`${kg(c.m25)} → ${kg(c.m26)} /mês · <b style="color:#16181d">${need(c)?'recuperar: '+kg(need(c))+'/mês até dez':'2025 já recuperado no ano'}</b>`, rv=c=>`−${kg(c.m25-c.m26)}<small>${String(pct(c.m26,c.m25)).replace('.',',')}%</small>`;
++const CA=C.filter(c=>c.m25>0||c.m26>0).map(c=>Object.assign(c,{dk:c.m26-c.m25,pv:c.m25?pct(c.m26,c.m25):null})), cUp=CA.filter(c=>c.dk>=0), cDn=CA.filter(c=>c.dk<0);
++let ordC=0;
  function draw(){
 - const famMax=Math.max(...D.fam.map(x=>Math.max(x.kg_2025/12,x.kg_2026_fech/P.meses_fechados)));
 - const L=[[qv,c=>`${kg(c.m25)} → ${kg(c.m26)} /mês · <b style="color:#16181d">${need(c)?'recuperar: '+kg(need(c))+'/mês até dez':'2025 já recuperado no ano'}</b>`,c=>`−${kg(c.m25-c.m26)}<small>${String(pct(c.m26,c.m25)).replace('.',',')}%</small>`],
@@ -107,8 +109,8 @@ index 895964d..585d7ec 100644
 +<div class="card tc" onclick="abreFam()"><div class="ch"><b>Famílias</b><small>média mensal ${A0} × ${A1} <span class="go">›</span></small></div>
 + <div class="st two num"><div><b style="color:#0f9d6b">${fUp.length}</b>famílias crescendo</div><div><b style="color:#d64545">${fDn.length}</b>famílias caindo</div></div>
 + <div class="ln num"><span>Maior alta <b>${fn(fTop)}</b> <em style="color:#0f9d6b">${fp(fTop.p)}</em></span><span>Maior queda <b>${fn(fLow)}</b> <em style="color:#d64545">${fp(fLow.p)}</em></span></div></div>
-+<div class="card tc" onclick="abreCli()"><div class="ch"><b>Clientes</b><small>toque para ver quem são <span class="go">›</span></small></div>
-+ <div class="st three num"><div><b style="color:#d64545">${qv.length}</b>em queda de volume</div><div><b>${S70.length}</b>sem compra há +70 dias</div><div><b>${D.inat.length}</b>inativos no BI</div></div></div>
++<div class="card tc" onclick="abreCli()"><div class="ch"><b>Clientes</b><small>performance de todos <span class="go">›</span></small></div>
++ <div class="st four num"><div><b style="color:#0f9d6b">${cUp.length}</b>crescendo</div><div><b style="color:#d64545">${cDn.length}</b>em queda</div><div><b>${S70.length}</b>sem compra +70 dias</div><div><b>${D.inat.length}</b>inativos no BI</div></div></div>
 +<div class="card tc" onclick="abreMix()"><div class="ch"><b>Mix</b><small>itens por cliente · ${D.mix_txt||'12 meses'} <span class="go">›</span></small></div>
 + <div class="st two num"><div style="background:#ffe1ea;color:#7a1f42"><b>${String(Math.round(mixmed*10)/10).replace('.',',')}</b>mix médio · Regional ${String(D.mix_reg).replace('.',',')}</div><div style="background:#16181d;color:#c9cad0"><b style="color:#ff8f8f">${f(C.reduce((a,c)=>a+c.ab,0))}</b>itens abandonados em ${C.filter(c=>c.ab).length} clientes</div></div></div>`;}
 +function abre(html){document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button>`+html; document.getElementById('sheet').classList.add('on'); document.getElementById('sh').scrollTop=0;}
@@ -116,8 +118,10 @@ index 895964d..585d7ec 100644
 + <div class="box">${FF.map(x=>`<div class="fr num"><div class="n">${fn(x)}<small>${kg(x.a)} → ${kg(x.b)} · ${x.positivacao_2026} clientes</small></div>
 + <div class="pb"><i style="width:${x.a/famMax*100}%;background:#d9d5ca"></i><i style="width:${x.b/famMax*100}%;background:${x.p>=0?'#0f9d6b':'#d64545'}"></i></div>
 + <div class="d" style="color:${x.p>=0?'#0f9d6b':'#d64545'}">${fp(x.p)}</div></div>`).join('')}</div>`);}
-+function abreCli(){abre(`<div class="sub" style="margin:2px 0 2px">Clientes</div><h2>${qv.length} em queda de volume</h2><div class="shs">média mensal ${A0} → ${A1} e quanto recuperar por mês até dezembro</div>
-+ <div class="box">${qv.map(c=>`<div class="cr num"><div class="n">${c.nome}<small>${lv(c)}</small></div><div class="v">${rv(c)}</div></div>`).join('')||'<div class="ai">Nenhum cliente em queda.</div>'}</div>
++function abreCli(){const O=[['Maior queda',(a,b)=>a.dk-b.dk],['Maior alta',(a,b)=>b.dk-a.dk],['Maior volume',(a,b)=>b.m26-a.m26]], L=[...CA].sort(O[ordC][1]);
++ abre(`<div class="sub" style="margin:2px 0 2px">Clientes</div><h2>Performance de ${CA.length} clientes</h2><div class="shs">média mensal ${A0} → ${A1} · ${cUp.length} crescendo · ${cDn.length} em queda</div>
++ <div class="seg">${O.map((o,i)=>`<button class="${i===ordC?'on':''}" onclick="event.stopPropagation();ordC=${i};abreCli()">${o[0]}</button>`).join('')}</div>
++ <div class="box">${L.map(c=>{const up=c.dk>=0;return `<div class="cr num"><div class="n">${c.nome}<small>${kg(c.m25)} → ${kg(c.m26)} /mês${!up&&need(c)?' · <b style="color:#16181d">recuperar: '+kg(need(c))+'/mês até dez</b>':''}</small></div><div class="v" style="color:${up?'#0f9d6b':'#d64545'}">${up?'+':'−'}${kg(Math.abs(c.dk))}<small>${c.pv==null?'novo':(c.pv>=0?'+':'')+String(c.pv).replace('.',',')+'%'}</small></div></div>`}).join('')}</div>
 + <div class="sub">Sem compra</div><div class="box">
   <div class="cr num tap" onclick="lista(70)"><div class="n">Sem compra há mais de 70 dias<small>ainda ativos no BI · toque para ver quem são</small></div><div class="v">${S70.length} ›</div></div>
 - <div class="cr num tap" onclick="lista(0)"><div class="n">Inativos no BI<small>situação do cliente = inativo · toque para ver quem são</small></div><div class="v">${D.inat.length} ›</div></div></div>
