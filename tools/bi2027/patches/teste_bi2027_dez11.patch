@@ -1,5 +1,32 @@
+diff --git a/tools/bi2027/fontes/campanhas.tpl.html b/tools/bi2027/fontes/campanhas.tpl.html
+index 97344d0..c8cc092 100644
+--- a/tools/bi2027/fontes/campanhas.tpl.html
++++ b/tools/bi2027/fontes/campanhas.tpl.html
+@@ -66,18 +66,18 @@ const dias=s=>Math.max(0,Math.ceil((dt(s)-HOJE)/864e5));
+ const hex=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16)).join(',')};
+ const lum=h=>{const[r,g,b]=hex(h).split(',').map(Number);return (r*299+g*587+b*114)/1000};
+ const ativas=C.filter(c=>c.ativa!==false&&dt(c.data_final)>=HOJE).sort((a,b)=>dt(a.data_final)-dt(b.data_final));
+-document.getElementById('sub').textContent=`${ativas.length} ativas · Gabriel · dados de /*DATA_TXT*/`;
+-document.getElementById('cnt').textContent=`${ativas.length} campanhas`;
++document.getElementById('sub').textContent=`${ativas.length} ativas · dados de /*DATA_TXT*/`;
++
+ /* cartões */
+ document.getElementById('grid').innerHTML=ativas.map((c,i)=>{const k=c.cores, dk=lum(k.ate)<140&&lum(k.de)<140, fg=dk?'#fff':'#16181d', d=dias(c.data_final);
+- const tag=!c.data_final?`<span class="dl" style="background:${dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.08)'};color:${fg}">sem data final</span>`:d<=3?`<span class="dl urg" style="background:#e5484d;color:#fff">${d?'faltam '+d+' dias':'último dia'}</span>`:`<span class="dl" style="background:${dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.08)'};color:${fg}">até ${c.data_final.slice(0,5)}</span>`;
++ const tag=!c.data_final?`<span class="dl" style="background:${dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.08)'};color:${fg}">sem data final</span>`:d<=3?`<span class="dl urg" style="background:#e5484d;color:#fff">${d<=1?'último dia':'faltam '+d+' dias'}</span>`:`<span class="dl" style="background:${dk?'rgba(255,255,255,.18)':'rgba(0,0,0,.08)'};color:${fg}">até ${c.data_final.slice(0,5)}</span>`;
+  return `<div class="c" style="background:linear-gradient(160deg,${k.de},${k.ate});color:${fg};--sh:${hex(k.ate)}" onclick="abre(${C.indexOf(c)})">
+  <div class="ps">${c.packshots.slice(0,3).map(p=>`<img src="${IMG[p]}" alt="">`).join('')}</div>
+  <h3>${c.titulo}</h3><div class="ds">${c.destaque}</div>
+  <div class="ft">${tag}<span class="nw" style="background:${k.faixa};color:#fff">VER</span></div></div>`}).join('');
+ function abre(i){const c=C[i], artes=[].concat(c.arte||[]), d=dias(c.data_final);
+  document.getElementById('sh').innerHTML=`<button class="x" onclick="document.getElementById('sheet').classList.remove('on')">×</button>
+- <div class="sub">${c.data_final?'até '+c.data_final+' · '+d+' dias':'sem data final'}</div><h2>${c.titulo}</h2><div class="sub">${c.subtitulo}</div>
++ <div class="sub">${c.data_final?'até '+c.data_final.slice(0,5)+' · '+(d<=1?'último dia':'faltam '+d+' dias'):'sem data final'}</div><h2>${c.titulo}</h2><div class="sub">${c.subtitulo}</div>
+  ${artes.map(a=>`<img class="art" src="${IMG[a]}" alt="Arte ${c.titulo}">`).join('')}
+  ${c.linhas.map(l=>`<div class="box"><div class="k">Compre</div>${l.compre.map(x=>`<div class="it">${x}</div>`).join('')}<div class="k" style="margin-top:8px">Ganhe</div>${l.ganhe.map(x=>`<div class="gn">🎁 ${x}</div>`).join('')}</div>`).join('')}
+  <div class="box"><div class="k">Como funciona</div><div class="cf">${c.como_funciona}</div></div>
 diff --git a/tools/bi2027/fontes/mes_atual.tpl.html b/tools/bi2027/fontes/mes_atual.tpl.html
-index 5eaf066..045b390 100644
+index 5eaf066..e0f196c 100644
 --- a/tools/bi2027/fontes/mes_atual.tpl.html
 +++ b/tools/bi2027/fontes/mes_atual.tpl.html
 @@ -23,11 +23,11 @@
@@ -16,7 +43,16 @@ index 5eaf066..045b390 100644
  .g .nm{font-size:11.5px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .g span{text-align:right;font-size:11.5px;font-weight:600}
  .g .o{font-weight:800}.g .cart{color:#8a6a00}
-@@ -46,7 +46,7 @@
+@@ -39,14 +39,15 @@
+ .nav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#3a3c44}
+ .nav button span{width:40px;height:30px;border-radius:12px;display:grid;place-items:center;font-size:16px;background:#f3f1ea}
+ .nav button.on span{background:#16181d}.nav button.on{color:#16181d}
++.hrow{justify-content:flex-start;gap:10px;align-items:baseline}.hrow span{text-align:left;font-size:12.5px}
+ </style></head><body>
+ <div class="phone">
+  <div class="head">
+-  <div class="bk"><button>←</button><div><h1>Mês atual</h1><p>Novembro · clientes ativos · dados de 19/11</p></div></div>
++  <div class="bk"><button>←</button><div><h1>Mês atual</h1><p>Novembro · dados de 19/11</p></div></div>
    <div class="hero" id="hero"></div>
   </div>
   <div class="chips" id="chips"></div>
@@ -25,9 +61,14 @@ index 5eaf066..045b390 100644
   <div class="list" id="list"></div>
   <div class="nav"><button class="on"><span>🛒</span>Mês atual</button><button><span>📈</span>Performance</button><button><span>🎯</span>Campanhas</button><button><span>🔎</span>Clientes</button></div>
  </div>
-@@ -59,11 +59,11 @@ document.getElementById('hero').innerHTML=`<div class="cap">Clientes no mês</di
-  <div class="hrow"><b class="num">${com}</b><span>clientes com compra faturada<br>${ped} com pedido em carteira · ${sem} sem pedido</span></div>
-  <div class="stats num"><div>faturado<b>${t(tot[0])}</b></div><div>carteira<b>${t(tot[1])}</b></div><div>sem pedido<b>${sem}</b></div></div>`;
+@@ -56,14 +57,14 @@ const f=n=>Math.round(n).toLocaleString('pt-BR'), t=n=>(n/1000).toLocaleString('
+ const R=D.rows.map(r=>Object.assign(r,{vend:r.fat+r.cart}));
+ const tot=R.reduce((a,r)=>[a[0]+r.fat,a[1]+r.cart],[0,0]), com=R.filter(r=>r.fat>0).length, ped=R.filter(r=>!r.fat&&r.cart>0).length, sem=R.filter(r=>!r.vend).length, np=R.filter(r=>r.prime).length;
+ document.getElementById('hero').innerHTML=`<div class="cap">Clientes no mês</div>
+- <div class="hrow"><b class="num">${com}</b><span>clientes com compra faturada<br>${ped} com pedido em carteira · ${sem} sem pedido</span></div>
+- <div class="stats num"><div>faturado<b>${t(tot[0])}</b></div><div>carteira<b>${t(tot[1])}</b></div><div>sem pedido<b>${sem}</b></div></div>`;
++ <div class="hrow"><b class="num">${com+ped}</b><span>de ${R.length} clientes com pedido</span></div>
++ <div class="stats num"><div>faturado<b>${t(tot[0])}</b></div><div>carteira<b>${t(tot[1])}</b></div><div>sem pedido<b style="color:#ff8f8f">${sem}</b></div></div>`;
  const tone=p=>p>=1?'#0f9d6b':p>=.8?'#e0a800':'#e05252';
 -const dclass=r=>!r.freq?'d-b':r.dias<=r.freq?'d-ok':r.dias<=2*r.freq?'d-w':'d-b';
 +const dclass=r=>r.dias<45?'d-ok':r.dias<60?'d-w':'d-b';
@@ -40,7 +81,7 @@ index 5eaf066..045b390 100644
  draw();
  </script></body></html>
 diff --git a/tools/bi2027/fontes/performance.tpl.html b/tools/bi2027/fontes/performance.tpl.html
-index 895964d..ace3300 100644
+index 895964d..f3f1f59 100644
 --- a/tools/bi2027/fontes/performance.tpl.html
 +++ b/tools/bi2027/fontes/performance.tpl.html
 @@ -50,6 +50,16 @@
@@ -50,7 +91,7 @@ index 895964d..ace3300 100644
 +.scroll{overflow:hidden;display:flex;flex-direction:column;padding-bottom:12px}
 +.tc{cursor:pointer;flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;gap:8px}.tc .ch{margin-bottom:0}.tc .st{flex:1}.st>div{display:flex;flex-direction:column;justify-content:center}.tc:active{transform:scale(.99)}
 +.go{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#16181d;color:#ffc000;font-weight:900;margin-left:4px;font-size:13px}
-+.st{display:grid;gap:8px}.st.two{grid-template-columns:1fr 1fr}.st.three{grid-template-columns:repeat(3,1fr)}.st.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.st.four>div{padding:8px 8px}
++.st{display:grid;gap:8px}.st.two{grid-template-columns:1fr 1fr}.st.three{grid-template-columns:repeat(3,1fr)}.st.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.st.four>div{padding:8px 8px;font-size:10px}
 +.st>div{background:#f6f4ee;border-radius:14px;padding:9px 10px;font-size:11px;line-height:1.25;color:#5c5e66}.st b{display:block;font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#16181d}
 +.ln{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--mut);margin-top:8px}.ln b{color:#16181d}.ln em{font-style:normal;font-weight:800}
 +@media (max-height:760px){.scroll{padding-top:10px}.bk{margin-bottom:8px}.bk span{width:30px;height:30px}.bk h1{font-size:18px}.hero{padding:10px 12px}.vs{margin-top:6px}.vs>div{padding:7px 9px}.vs .ab b{font-size:18px}.dl{margin-top:3px;font-size:11px}
@@ -60,7 +101,7 @@ index 895964d..ace3300 100644
  </style></head><body>
  <div class="phone"><div class="scroll" id="app"></div>
  <div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
-@@ -60,51 +70,57 @@ const f=n=>Math.round(n).toLocaleString('pt-BR'), t=n=>(n/1000).toLocaleString('
+@@ -60,53 +70,57 @@ const f=n=>Math.round(n).toLocaleString('pt-BR'), t=n=>(n/1000).toLocaleString('
  const kg=n=>Math.abs(n)>=1000?t(n):f(n)+' kg';
  const pct=(a,b)=>b?Math.round((a/b-1)*1000)/10:null;
  const chip=(p,dark)=>p==null?'':`<span class="dl ${p>=0?(dark?'up':'upl'):(dark?'dn':'dnl')}">${p>=0?'▲ +':'▼ '}${String(p).replace('.',',')}%</span>`;
@@ -89,7 +130,7 @@ index 895964d..ace3300 100644
  <div class="hero"><div class="cap">Volume geral</div>
   <div class="vs num">
    <div><div class="t">Média × média</div><div class="ab"><span>${t(T.media_25)}</span><span>→</span><b>${t(T.media_26)}</b></div>${chip(pct(T.media_26,T.media_25),1)}</div>
-   <div><div class="t">Novembro × novembro</div><div class="ab"><span>— </span><span>→</span><b>${t(P.faturado+P.carteira)}</b></div><span class="dl" style="background:rgba(255,255,255,.1);color:#c9cad0">nov/${A0.slice(2)} a incluir</span></div>
+-  <div><div class="t">Novembro × novembro</div><div class="ab"><span>— </span><span>→</span><b>${t(P.faturado+P.carteira)}</b></div><span class="dl" style="background:rgba(255,255,255,.1);color:#c9cad0">nov/${A0.slice(2)} a incluir</span></div>
 - </div>
 - <div style="font-size:11px;color:#9fa1a9;margin-top:9px;position:relative;z-index:1">Médias de ${A1} só com meses fechados · ${T.inativos} clientes inativos entram só aqui</div></div>
 -<div class="card"><div class="ch"><b>Famílias</b><small>média mensal ${A0} × ${A1}</small></div>
@@ -105,16 +146,17 @@ index 895964d..ace3300 100644
 - <div class="mx num"><div style="background:#ffe1ea;color:#7a1f42"><span class="l">Mix médio</span><b>${String(Math.round(mixmed*10)/10).replace('.',',')}</b><small>Regional ${String(D.mix_reg).replace('.',',')}</small></div>
 - <div style="background:#16181d;color:#fff"><span class="l">Itens abandonados</span><b style="color:#ff8f8f">${f(C.reduce((a,c)=>a+c.ab,0))}</b><small>em ${C.filter(c=>c.ab).length} clientes</small></div></div>
 - <div class="sub">Clientes sem compra</div>
++  <div><div class="t">Ano × ano</div><div class="ab"><span>${t(D.ano.k25)}</span><span>→</span><b>${t(D.ano.k26)}</b></div>${chip(pct(D.ano.k26,D.ano.k25),1)}</div>
 + </div></div>
 +<div class="card tc" onclick="abreFam()"><div class="ch"><b>Famílias</b><small>média mensal ${A0} × ${A1} <span class="go">›</span></small></div>
 + <div class="st two num"><div><b style="color:#0f9d6b">${fUp.length}</b>famílias crescendo</div><div><b style="color:#d64545">${fDn.length}</b>famílias caindo</div></div>
 + <div class="ln num"><span>Maior alta <b>${fn(fTop)}</b> <em style="color:#0f9d6b">${fp(fTop.p)}</em></span><span>Maior queda <b>${fn(fLow)}</b> <em style="color:#d64545">${fp(fLow.p)}</em></span></div></div>
-+<div class="card tc" onclick="abreCli()"><div class="ch"><b>Clientes</b><small>performance de todos <span class="go">›</span></small></div>
-+ <div class="st four num"><div><b style="color:#0f9d6b">${cUp.length}</b>crescendo</div><div><b style="color:#d64545">${cDn.length}</b>em queda</div><div><b>${S70.length}</b>sem compra +70 dias</div><div><b>${D.inat.length}</b>inativos no BI</div></div></div>
++<div class="card tc" onclick="abreCli()"><div class="ch"><b>Clientes</b><small>média mensal ${A0} × ${A1} <span class="go">›</span></small></div>
++ <div class="st four num"><div><b style="color:#0f9d6b">${cUp.length}</b>crescendo</div><div><b style="color:#d64545">${cDn.length}</b>em queda</div><div><b>${S70.length}</b>+70 dias sem compra</div><div><b>${D.inat.length}</b>inativos</div></div></div>
 +<div class="card tc" onclick="abreMix()"><div class="ch"><b>Mix</b><small>itens por cliente · ${D.mix_txt||'12 meses'} <span class="go">›</span></small></div>
 + <div class="st two num"><div style="background:#ffe1ea;color:#7a1f42"><b>${String(Math.round(mixmed*10)/10).replace('.',',')}</b>mix médio · Regional ${String(D.mix_reg).replace('.',',')}</div><div style="background:#16181d;color:#c9cad0"><b style="color:#ff8f8f">${f(C.reduce((a,c)=>a+c.ab,0))}</b>itens abandonados em ${C.filter(c=>c.ab).length} clientes</div></div></div>`;}
 +function abre(html){document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button>`+html; document.getElementById('sheet').classList.add('on'); document.getElementById('sh').scrollTop=0;}
-+function abreFam(){abre(`<div class="sub" style="margin:2px 0 2px">Famílias</div><h2>Média mensal ${A0} × ${A1}</h2><div class="shs">${fUp.length} crescendo · ${fDn.length} caindo · médias de ${A1} só com meses fechados</div>
++function abreFam(){abre(`<div class="sub" style="margin:2px 0 2px">Famílias</div><h2>Média mensal ${A0} × ${A1}</h2><div class="shs">${fUp.length} crescendo · ${fDn.length} caindo</div>
 + <div class="box">${FF.map(x=>`<div class="fr num"><div class="n">${fn(x)}<small>${kg(x.a)} → ${kg(x.b)} · ${x.positivacao_2026} clientes</small></div>
 + <div class="pb"><i style="width:${x.a/famMax*100}%;background:#d9d5ca"></i><i style="width:${x.b/famMax*100}%;background:${x.p>=0?'#0f9d6b':'#d64545'}"></i></div>
 + <div class="d" style="color:${x.p>=0?'#0f9d6b':'#d64545'}">${fp(x.p)}</div></div>`).join('')}</div>`);}
@@ -127,25 +169,29 @@ index 895964d..ace3300 100644
 - <div class="cr num tap" onclick="lista(0)"><div class="n">Inativos no BI<small>situação do cliente = inativo · toque para ver quem são</small></div><div class="v">${D.inat.length} ›</div></div></div>
 -<div class="note">Prévia com ${A0} × ${A1}; em 2027 a tela compara ${+A0+1} × ${+A1+1}. Item abandonado = comprado em 2025 e sem compra nos últimos ${D.mix_txt||'12 meses'}, sem contar itens fora de linha (lista informada + itens sem venda na Regional em 12 meses) e trocas de embalagem do mesmo produto (ex.: Origens 11,1 kg promocional → 10,1 kg). Novembro de ${A0} entra com uma extração mensal extra.</div>`;}
 + <div class="cr num tap" onclick="lista(0)"><div class="n">Inativos no BI<small>situação do cliente = inativo · toque para ver quem são</small></div><div class="v">${D.inat.length} ›</div></div></div>`);}
-+function abreMix(){abre(`<div class="sub" style="margin:2px 0 2px">Mix</div><h2>${qm.length} clientes deixaram itens</h2><div class="shs">mix médio ${String(Math.round(mixmed*10)/10).replace('.',',')} · Regional ${String(D.mix_reg).replace('.',',')} · toque no cliente para ver os itens</div>
-+ <div class="box">${qm.map(c=>`<div class="cr num tap" onclick="abItens('${c.cod}')"><div class="n">${c.nome}<small>deixou de comprar: ${c.abl.slice(0,2).map(x=>x[0]).join(', ')}${c.ab>2?'…':''}</small></div><div class="v">${c.ab} itens ›</div></div>`).join('')||'<div class="ai">Nenhum cliente nesta situação.</div>'}</div>
-+ <div class="note">Item abandonado = comprado em ${A0} e sem compra nos últimos ${D.mix_txt||'12 meses'}, sem contar itens fora de linha e trocas de embalagem do mesmo produto.</div>`);}
++function abreMix(){abre(`<div class="sub" style="margin:2px 0 2px">Mix</div><h2>${qm.length} clientes deixaram itens</h2><div class="shs">mix médio ${String(Math.round(mixmed*10)/10).replace('.',',')} · Regional ${String(D.mix_reg).replace('.',',')}</div>
++ <div class="box">${qm.map(c=>`<div class="cr num tap" onclick="abItens('${c.cod}')"><div class="n">${c.nome}<small>deixou de comprar: ${c.abl.slice(0,2).map(x=>x[0]).join(', ')}${c.ab>2?'…':''}</small></div><div class="v">${c.ab} itens ›</div></div>`).join('')||'<div class="ai">Nenhum cliente nesta situação.</div>'}</div>`);}
  function abItens(cod){const c=C.find(x=>x.cod===cod);
 - document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button>
 + document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button><button class="bkk" onclick="abreMix()">← voltar</button>
   <div class="sub" style="margin:2px 0 2px">Itens deixados de comprar</div><h2>${c.nome}</h2>
-  <div class="shs">${c.ab} itens comprados em ${A0} e sem compra nos últimos ${D.mix_txt||'12 meses'} · mix atual ${c.mix} itens</div>
-  <div class="box">${c.abl.map(([p,n],i)=>`<div class="ai num"><span class="i">${i+1}</span><div class="p">${p}</div><div class="r">${n}<small>clientes da<br>Regional</small></div></div>`).join('')}</div>
-  <div class="note">Ordem: itens que mais clientes da Regional compram hoje. Fora da lista: itens fora de linha e trocas de embalagem do mesmo produto.</div>`;
+- <div class="shs">${c.ab} itens comprados em ${A0} e sem compra nos últimos ${D.mix_txt||'12 meses'} · mix atual ${c.mix} itens</div>
+- <div class="box">${c.abl.map(([p,n],i)=>`<div class="ai num"><span class="i">${i+1}</span><div class="p">${p}</div><div class="r">${n}<small>clientes da<br>Regional</small></div></div>`).join('')}</div>
+- <div class="note">Ordem: itens que mais clientes da Regional compram hoje. Fora da lista: itens fora de linha e trocas de embalagem do mesmo produto.</div>`;
++ <div class="shs">${c.ab} itens deixados · mix atual ${c.mix}</div>
++ <div class="box">${c.abl.map(([p,n],i)=>`<div class="ai num"><span class="i">${i+1}</span><div class="p">${p}</div><div class="r">${n}<small>clientes da<br>Regional</small></div></div>`).join('')}</div>`;
   document.getElementById('sheet').classList.add('on'); document.getElementById('sh').scrollTop=0;}
  function lista(k){const L=k?S70.map(c=>[c.nome,'última compra há '+c.dias+' dias',kg(c.m26)+'/mês em '+A1]):D.inat.map(c=>[c.nome,c.dias?'última compra há '+c.dias+' dias':'sem compra recente',kg(c.m25)+'/mês em '+A0]);
 - document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button>
 + document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button><button class="bkk" onclick="abreCli()">← voltar</button>
   <div class="sub" style="margin:2px 0 2px">${k?'Sem compra há mais de 70 dias':'Inativos no BI'}</div><h2>${L.length} clientes</h2>
-  <div class="shs">${k?'Clientes ativos que não compram há mais de 70 dias':'Clientes com situação inativo no BI'} · ordem: maior volume</div>
+- <div class="shs">${k?'Clientes ativos que não compram há mais de 70 dias':'Clientes com situação inativo no BI'} · ordem: maior volume</div>
++ 
   <div class="box">${L.map(([n,s,v],i)=>`<div class="ai num"><span class="i">${i+1}</span><div class="p">${n}<small style="display:block;color:#8a8c93;font-weight:600;font-size:10.5px">${s}</small></div><div class="r">${v}</div></div>`).join('')||'<div class="ai">Nenhum cliente.</div>'}</div>`;
+  document.getElementById('sheet').classList.add('on'); document.getElementById('sh').scrollTop=0;}
+ function fecha(){document.getElementById('sheet').classList.remove('on')}
 diff --git a/tools/bi2027/gerar_teste.py b/tools/bi2027/gerar_teste.py
-index ab30879..f466180 100644
+index ab30879..90086af 100644
 --- a/tools/bi2027/gerar_teste.py
 +++ b/tools/bi2027/gerar_teste.py
 @@ -93,6 +93,9 @@ page('inicio.tpl.html', {'nome': nome, 'mes': mes_nome, 'data': data_txt, 'dias_
@@ -158,15 +204,27 @@ index ab30879..f466180 100644
  rows = []
  if base:
      lo = math.log(min(c['med_kg_26'] for c in base)); hi = math.log(max(c['med_kg_26'] for c in base))
-@@ -101,7 +104,7 @@ if base:
+@@ -101,9 +104,9 @@ if base:
  for c in CL:
      o = round(raw[c['cod']] * k) if c['cod'] in (raw if base else {}) else 150
      pr = PRIME.get(str(c['cod']))
 -    rows.append({'cod': c['cod'], 'nome': c['razao_social'], 'fat': round(c['kg_mes']), 'cart': round(c['kg_carteira']), 'dias': c['dias_ult_compra'], 'freq': c['freq_media_dias'], 'base': round(c['med_kg_26']), 'prime': pr})
 +    rows.append({'cod': c['cod'], 'nome': c['razao_social'], 'fat': round(c['kg_mes']), 'cart': round(c['kg_carteira']), 'dias': c['dias_ult_compra'], 'base': med3(c['cod']), 'prime': pr})
  page('mes_atual.tpl.html', {'plano': P['objetivo'], 'alvo': round(alvo), 'rows': rows}, 'mes.html',
-      {'Novembro · clientes ativos · dados de 19/11': f'{mes_nome} · clientes ativos · dados de {data_txt}'})
+-     {'Novembro · clientes ativos · dados de 19/11': f'{mes_nome} · clientes ativos · dados de {data_txt}'})
++     {'Novembro · dados de 19/11': f'{mes_nome} · dados de {data_txt}'})
  
+ # ---------- Performance ----------
+ H = json.load(open(os.path.join(T, 'campanha_base.json')))['hist']; HP = H['produtos']
+@@ -122,7 +125,7 @@ for c in CL:
+     abr.update(ab)
+     pc.append({'cod': cod, 'nome': c['razao_social'], 'm25': c['med_kg_25'], 'm26': c['med_kg_26'], 'mes': c['kg_mes'], 'cart': c['kg_carteira'], 'dias': c['dias_ult_compra'], 'freq': c['freq_media_dias'], 'mix': len(atuais), 'ab': len(ab), 'abl': [[p, nreg[p]] for p in sorted(ab, key=lambda p: (-nreg[p], p))]})
+ inat_rc = sorted([{'nome': x[2], 'dias': x[8], 'm25': x[10]} for x in CLIENTS if str(x[0]) == COD and str(x[1]) in INAT], key=lambda x: -x['m25'])
+-perf = {'fam': d['familias'], 'tot': one('perf_total'), 'plano': P, 'cl': pc, 'mix_reg': mix6_reg, 'mix_txt': mix_txt, 'n': len(CL), 'inat': inat_rc}
++perf = {'ano': {'k25': sum(x['kg_2025'] for x in d['familias']), 'k26': sum(x['kg_2026'] + x.get('carteira', 0) for x in d['familias'])}, 'fam': d['familias'], 'tot': one('perf_total'), 'plano': P, 'cl': pc, 'mix_reg': mix6_reg, 'mix_txt': mix_txt, 'n': len(CL), 'inat': inat_rc}
+ page('performance.tpl.html', perf, 'performance.html',
+      {'Gabriel · ${A0} × ${A1} · dados de 19/11': nome + ' · ${A0} × ${A1} · dados de ' + data_txt, "A0='2025', A1='2026'": f"A0='{ano0}', A1='{ano1}'",
+       'Novembro × novembro': mes_nome + ' × ' + mes_nome.lower(), 'nov/${A0.slice(2)} a incluir': mes_nome[:3].lower() + '/${A0.slice(2)} a incluir'})
 @@ -152,13 +155,14 @@ if os.path.exists(_rot): os.remove(_rot)
  # ---------- Clientes (busca + ficha) ----------
  reb = collections.defaultdict(list)
@@ -179,12 +237,12 @@ index ab30879..f466180 100644
      cod = str(c['cod']); mine = m12.get(cod, {})
      fc.append({'cod': cod, 'nome': c['razao_social'], 'rede': c.get('rede'), 'med26': c['med_kg_26'], 'med27': None, 'mes': c['kg_mes'], 'cart': c['kg_carteira'],
 -               'dias': c['dias_ult_compra'], 'freq': c['freq_media_dias'], 'reb': reb.get(cod, []),
-+               'dias': c['dias_ult_compra'], 'freq': c['freq_media_dias'], 'reb': reb.get(cod) or reb_rede.get(c.get('rede'), []), 'reb_rede': not reb.get(cod) and c.get('rede') in reb_rede,
++               'dias': c['dias_ult_compra'], 'med3': med3(c['cod']), 'reb': reb.get(cod) or reb_rede.get(c.get('rede'), []), 'reb_rede': not reb.get(cod) and c.get('rede') in reb_rede,
                 'itens': sorted([[pix[p], round(k / 12)] for p, k in mine.items()], key=lambda t: -t[1]),
                 'posit': [pix[p] for p in topreg if p not in mine][:30]})
  page('clientes.tpl.html', {'produtos': prods, 'rank': [rank.get(p, 0) for p in prods], 'clientes': fc, 'data': data_txt, 'ano0': ano1, 'ano1': ano1 + 1,
 diff --git a/tools/bi2027/teste/clientes.tpl.html b/tools/bi2027/teste/clientes.tpl.html
-index 9034bd7..249b620 100644
+index 9034bd7..9be7344 100644
 --- a/tools/bi2027/teste/clientes.tpl.html
 +++ b/tools/bi2027/teste/clientes.tpl.html
 @@ -43,6 +43,12 @@
@@ -214,23 +272,29 @@ index 9034bd7..249b620 100644
   document.querySelectorAll('.lr').forEach(b=>b.onclick=()=>{location.hash=b.dataset.c;});
   document.querySelector('.scroll').scrollTop=0; }
 -function ficha(c){
-+function ficha(c,k){ k=k||6;
-  const R5=r=>Object.assign({},r,{objetivo:r.objetivo*1.05}), tot=(x=>x&&R5(x))(c.reb.find(r=>r.grupo==='Total')), gs=c.reb.filter(r=>r.grupo!=='Total').map(R5);
-  const ritmo=c.freq?(c.dias<=c.freq?['no ritmo','#e3f5ed','#0f9d6b']:c.dias<=2*c.freq?['atrasado','#fff4d6','#b07d00']:['em risco','#fde4e4','#d64545']):['sem ritmo','#eceae4','#555'];
+- const R5=r=>Object.assign({},r,{objetivo:r.objetivo*1.05}), tot=(x=>x&&R5(x))(c.reb.find(r=>r.grupo==='Total')), gs=c.reb.filter(r=>r.grupo!=='Total').map(R5);
+- const ritmo=c.freq?(c.dias<=c.freq?['no ritmo','#e3f5ed','#0f9d6b']:c.dias<=2*c.freq?['atrasado','#fff4d6','#b07d00']:['em risco','#fde4e4','#d64545']):['sem ritmo','#eceae4','#555'];
 - const its=showAll?c.itens:c.itens.slice(0,10), mx=c.itens[0]?c.itens[0][1]:1;
++function ficha(c,k){ k=k||6;
++ const R5=r=>Object.assign({},r,{objetivo:r.objetivo*1.05,realizado:r.realizado+(r.carteira||0)}), tot=(x=>x&&R5(x))(c.reb.find(r=>r.grupo==='Total')), gs=c.reb.filter(r=>r.grupo!=='Total').map(R5);
++ const ritmo=c.dias<45?['','#e3f5ed','#0f9d6b']:c.dias<60?['','#fff4d6','#b07d00']:['','#fde4e4','#d64545'];
 + const its=showAll?c.itens:c.itens.slice(0,k), pos=showPos?c.posit:c.posit.slice(0,k), mx=c.itens[0]?c.itens[0][1]:1;
   document.getElementById('app').innerHTML=`
  <div class="bk"><span onclick="location.hash=''" style="cursor:pointer">←</span><div><h1>${c.nome}</h1><p>Cód. ${c.cod}${c.rede&&c.rede!=='SEM REDE'?' · '+c.rede:''}</p></div></div>
- <div class="chips"><span class="chip" style="background:${ritmo[1]};color:${ritmo[2]}">${ritmo[0]} · última compra há ${c.dias} ${c.dias===1?'dia':'dias'}</span>${tot?'<span class="chip" style="background:#ffc000;color:#16181d">Prime</span>':''}</div>
+-<div class="chips"><span class="chip" style="background:${ritmo[1]};color:${ritmo[2]}">${ritmo[0]} · última compra há ${c.dias} ${c.dias===1?'dia':'dias'}</span>${tot?'<span class="chip" style="background:#ffc000;color:#16181d">Prime</span>':''}</div>
++<div class="chips"><span class="chip" style="background:${ritmo[1]};color:${ritmo[2]}">última compra há ${c.dias} ${c.dias===1?'dia':'dias'}</span>${tot?'<span class="chip" style="background:#ffc000;color:#16181d">Prime</span>':''}</div>
  <div class="hero"><div class="cap">Média mensal</div>
-  <div class="mm num"><div><small>${DD.ano0}</small><b>${kg(c.med26)}</b></div><div class="ar" style="color:#9fa1a9">→</div><div><small>${DD.ano1}</small><b style="color:#ffc000">${c.med27==null?'—':kg(c.med27)}</b>${c.med27==null?'<small>começa em jan</small>':''}</div></div>
-  <div class="hs num"><div>faturado mês<b>${kg(c.mes)}</b></div><div>carteira<b>${kg(c.cart)}</b></div><div>compra a cada<b>${c.freq?c.freq+' dias':'—'}</b></div></div></div>
+- <div class="mm num"><div><small>${DD.ano0}</small><b>${kg(c.med26)}</b></div><div class="ar" style="color:#9fa1a9">→</div><div><small>${DD.ano1}</small><b style="color:#ffc000">${c.med27==null?'—':kg(c.med27)}</b>${c.med27==null?'<small>começa em jan</small>':''}</div></div>
+- <div class="hs num"><div>faturado mês<b>${kg(c.mes)}</b></div><div>carteira<b>${kg(c.cart)}</b></div><div>compra a cada<b>${c.freq?c.freq+' dias':'—'}</b></div></div></div>
 -${tot?`<div class="card prime"><div class="ch"><b>Objetivo Prime</b><small>rebate · objetivo negociado</small></div>
-+${tot?`<div class="card prime"><div class="ch"><b>Objetivo Prime${c.reb_rede?' · rede':''}</b><small>${c.reb_rede?'soma de todas as lojas da rede':'rebate · objetivo negociado'}</small></div>
-  <div class="pv num"><b style="color:${tone(tot.realizado/tot.objetivo)}">${Math.round(tot.realizado/tot.objetivo*100)}%</b><span>${kg(tot.realizado)} de ${kg(tot.objetivo)} · faltam <b style="font-size:13px;color:#d64545">${kg(Math.max(tot.objetivo-tot.realizado,0))}</b></span></div>
+- <div class="pv num"><b style="color:${tone(tot.realizado/tot.objetivo)}">${Math.round(tot.realizado/tot.objetivo*100)}%</b><span>${kg(tot.realizado)} de ${kg(tot.objetivo)} · faltam <b style="font-size:13px;color:#d64545">${kg(Math.max(tot.objetivo-tot.realizado,0))}</b></span></div>
++ <div class="mm num"><div><small>${DD.ano0}</small><b>${kg(c.med26)}</b></div><div class="ar" style="color:#9fa1a9">→</div><div><small>${DD.ano1}</small><b style="color:#ffc000">${c.med27==null?'—':kg(c.med27)}</b></div></div>
++ <div class="hs num"><div>faturado mês<b>${kg(c.mes)}</b></div><div>carteira<b>${kg(c.cart)}</b></div><div>média 3 meses<b>${kg(c.med3)}</b></div></div></div>
++${tot?`<div class="card prime"><div class="ch"><b>Objetivo Prime${c.reb_rede?' · rede':''}</b><small>${c.reb_rede?'todas as lojas':''}</small></div>
++ <div class="pv num"><b style="color:${tone(tot.realizado/tot.objetivo)}">${Math.round(tot.realizado/tot.objetivo*100)}%</b><span>${kg(tot.realizado)} de ${kg(tot.objetivo)}${tot.realizado<tot.objetivo?` · faltam <b style="font-size:13px;color:#d64545">${kg(tot.objetivo-tot.realizado)}</b>`:''}</span></div>
   <div class="trk"><i style="width:${Math.min(tot.realizado/tot.objetivo,1)*100}%;background:${tone(tot.realizado/tot.objetivo)}"></i></div>
 - <div class="gr num">${gs.map(g=>`<div><span class="gl">${({G1:'FN Fresh, FN Vet e Pet Care · 3%',G2:'FN Life e FN Pro · 2%',G3:'Origens · 1%'})[g.grupo]||g.grupo}</span><b style="color:${tone(g.realizado/g.objetivo)}">${Math.round(g.realizado/g.objetivo*100)}%</b>${kg(g.realizado)} / ${kg(g.objetivo)}</div>`).join('')}</div></div>`:''}
-+ <div class="gr num">${gs.map(g=>`<div><span class="gl">${({G1:'Fresh · Vet · Pet Care 3%',G2:'Life · Pro 2%',G3:'Origens 1%'})[g.grupo]||g.grupo}</span><b style="color:${tone(g.realizado/g.objetivo)}">${Math.round(g.realizado/g.objetivo*100)}%</b>${kg(g.realizado)} / ${kg(g.objetivo)}</div>`).join('')}</div></div>`:''}
++ <div class="gr num">${gs.map(g=>`<div><span class="gl">${({G1:'FN Fresh · FN Vet · Pet Care 3%',G2:'FN Life · FN Pro 2%',G3:'Origens 1%'})[g.grupo]||g.grupo}</span><b style="color:${tone(g.realizado/g.objetivo)}">${Math.round(g.realizado/g.objetivo*100)}%</b>${kg(g.realizado)} / ${kg(g.objetivo)}</div>`).join('')}</div></div>`:''}
  <div class="card"><div class="ch"><b>Produtos que compra</b><small>${DD.itens_txt}</small></div>
   ${its.map(([p,v])=>`<div class="row num"><div><div class="p">${PR[p]}</div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div><div class="v">${kg(v)}</div></div>`).join('')||'<div class="note">Sem compras no período.</div>'}
 - ${c.itens.length>10?`<button class="more" id="more">${showAll?'mostrar menos':'ver todos os '+c.itens.length+' produtos'}</button>`:''}</div>
@@ -297,3 +361,31 @@ index e117f0e..09dc665 100644
     <div class="vb" style="--c:#e0457b"><div class="vt"><i class="f" data-h="${Math.min(B.mix/(Math.max(B.mix,B.mix_reg)*1.25),1)*100}"></i><div class="mk" style="bottom:${B.mix_reg/(Math.max(B.mix,B.mix_reg)*1.25)*100}%"></div></div><div class="t"><b class="num">${String(B.mix).replace('.',',')}</b>itens por cliente<br><em>Regional ${String(B.mix_reg).replace('.',',')}</em> · ${B.mix_txt}</div></div>
    </div>
   </div>
+diff --git a/tools/bi2027/teste/prime.tpl.html b/tools/bi2027/teste/prime.tpl.html
+index 535cdcf..96bd41f 100644
+--- a/tools/bi2027/teste/prime.tpl.html
++++ b/tools/bi2027/teste/prime.tpl.html
+@@ -42,16 +42,16 @@
+ const D=/*DATA*/;
+ const f=n=>Math.round(n).toLocaleString('pt-BR');
+ const tone=p=>p>=1?'#0f9d6b':p>=.8?'#c98a00':'#d64545';
+-const G={G1:'FN Fresh, FN Vet e Pet Care',G2:'FN Life e FN Pro',G3:'Origens'}, PCT={G1:3,G2:2,G3:1};
++const G={G1:'FN Fresh · FN Vet · Pet Care',G2:'FN Life · FN Pro',G3:'Origens'}, PCT={G1:3,G2:2,G3:1};
+ const L=D.redes.map(r=>Object.assign(r,{p:r.real/r.obj})).sort((a,b)=>a.p-b.p);
+ const ok=L.filter(r=>r.p>=1).length, falta=L.reduce((a,r)=>a+Math.max(r.obj-r.real,0),0);
+-document.getElementById('app').innerHTML=`<div class="bk"><span>←</span><div><h1>Prime</h1><p>Rebate · objetivo negociado com o cliente · dados de ${D.data}</p></div></div>
+-<div class="hero"><div class="cap">Clientes Prime</div><div class="hs num"><div>clientes<b>${L.length}</b></div><div>objetivo atingido<b style="color:#5fe0a8">${ok}</b></div><div>faltam no total<b>${(falta/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} t</b></div></div></div>
++document.getElementById('app').innerHTML=`<div class="bk"><span>←</span><div><h1>Prime</h1><p>dados de ${D.data}</p></div></div>
++<div class="hero"><div class="cap">Clientes Prime</div><div class="hs num"><div>clientes Prime<b>${L.length}</b></div><div>atingidos<b style="color:#5fe0a8">${ok}</b></div><div>falta vender<b>${(falta/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} t</b></div></div></div>
+ ${L.map(r=>`<div class="card${r.p>=1?' ok':''}"><div class="nm">${r.rede}</div><div class="sub">Cód. ${r.cod}</div>
+- <div class="tot num"><b style="color:${tone(r.p)}">${Math.round(r.p*100)}%</b><span>faturado + carteira ${f(r.real)} de ${f(r.obj)} kg${r.cart?` · carteira ${f(r.cart)}`:""}</span></div>
++ <div class="tot num"><b style="color:${tone(r.p)}">${Math.round(r.p*100)}%</b><span>${f(r.real)} de ${f(r.obj)} kg</span></div>
+  <div class="trk"><i style="width:${Math.min(r.p,1)*100}%;background:${tone(r.p)}"></i></div>
+- ${r.p>=1?`<div class="fx ok">✓ Volume total atingido · rebate liberado ${r.g.filter(g=>g.real>=g.obj).length?'em '+r.g.filter(g=>g.real>=g.obj).map(g=>PCT[g.k]+'%').join(' + '):'nas famílias que baterem'}</div>`:`<div class="fx"><span>Falta vender no total</span><b>${f(r.obj-r.real)} kg</b></div><div class="fx-n">Sem o volume total, nenhuma família recebe rebate.</div>`}
++ ${r.p>=1?`<div class="fx ok">✓ Volume total atingido · rebate liberado ${r.g.filter(g=>g.real>=g.obj).length?'em '+r.g.filter(g=>g.real>=g.obj).map(g=>PCT[g.k]+'%').join(' + '):'nas famílias que baterem'}</div>`:`<div class="fx"><span>Falta vender no total</span><b>${f(r.obj-r.real)} kg</b></div>`}
+  <div class="gr num">${r.g.map(g=>{const p=g.obj?g.real/g.obj:0;const gb=g.real>=g.obj, lib=gb&&r.p>=1;
+-  return `<div class="${lib?'lib':''}"><span class="rb">rebate ${PCT[g.k]||''}%</span><span class="gl">${G[g.k]||g.k}</span><b style="color:${tone(p)}">${Math.round(p*100)}%</b>${f(g.real)} / ${f(g.obj)}<em class="${gb?'ok':''}">${lib?'✓ '+PCT[g.k]+'% garantido':gb?'✓ atingido · falta o total':'faltam '+f(g.obj-g.real)+' kg'}</em></div>`}).join('')}</div></div>`).join('')}
+-<div class="note">O cliente recebe o rebate de cada família que bater o objetivo (FN Fresh, FN Vet e Pet Care 3% · FN Life e FN Pro 2% · Origens 1%), desde que o volume total também seja atingido. Sem o volume total, nenhuma família recebe.</div>`;
++  return `<div class="${lib?'lib':''}"><span class="rb">rebate ${PCT[g.k]||''}%</span><span class="gl">${G[g.k]||g.k}</span><b style="color:${tone(p)}">${Math.round(p*100)}%</b>${f(g.real)} / ${f(g.obj)}<em class="${gb?'ok':''}">${lib?'✓ '+PCT[g.k]+'% garantido':gb?'✓ atingido':'faltam '+f(g.obj-g.real)+' kg'}</em></div>`}).join('')}</div></div>`).join('')}
++`;
+ </script></body></html>

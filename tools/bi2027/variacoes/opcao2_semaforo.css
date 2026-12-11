@@ -1,0 +1,13 @@
+/* V2 · Semáforo: fundo claro neutro, cor só para status (<80% vermelho, 80–99% âmbar, ≥100% verde) */
+:root{--bg:#f4f5f7}
+body,.phone{background:#f4f5f7!important}
+.k,.k.dk{background:#fff!important;color:#16181d!important;box-shadow:0 1px 0 #e6e8ec,0 8px 20px -16px rgba(0,0,0,.35)!important}
+.k.dk .v small,.k .v small{color:#6b7280!important;opacity:1!important}.k.dk .gp span,.k .gp span{color:#6b7280!important}
+.k .trk,.k.dk .trk{background:#eef0f3!important}.k.dk .cp{border-color:rgba(0,0,0,.25)!important}
+.k .lg{filter:none}.k.dk .lg{filter:brightness(0) saturate(100%) invert(22%) sepia(60%) saturate(1500%) hue-rotate(205deg)}
+.k .st-pill{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%}
+.hero{background:#1f2430!important}
+.card,.base{box-shadow:0 1px 0 #e6e8ec,0 8px 20px -16px rgba(0,0,0,.35)!important}
+.prime{background:#fff!important;box-shadow:0 1px 0 #e6e8ec!important}
+.st>div{background:#f4f5f7!important;color:#4b5563!important}
+.mx>div,.st.two>div[style]{background:#f4f5f7!important;color:#4b5563!important}.st.two>div[style] b{color:#16181d!important}

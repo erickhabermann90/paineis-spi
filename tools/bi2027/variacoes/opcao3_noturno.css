@@ -1,0 +1,20 @@
+/* V3 · Noturno: tudo escuro, amarelo Adimax como destaque, status em tons vivos */
+:root{--bg:#0f1115;--fg:#f2f3f5;--mut:#9aa0aa}
+body,.phone,.scroll{background:#0f1115!important;color:#f2f3f5!important}
+.bk span,.bk button{background:#1b1e24!important;color:#f2f3f5!important;box-shadow:none!important}.bk h1,.hd h1{color:#f2f3f5!important}
+.card,.base,.k,.k.dk,.prime,.lr,.srch,.box,.list,.r,.sh .box{background:#1b1e24!important;color:#f2f3f5!important;box-shadow:none!important;border-color:#2a2e36!important}
+.hero{background:#16181d!important;border:1px solid #2a2e36}
+.k .v small,.k.dk .v small,.k .gp span,.k.dk .gp span{color:#9aa0aa!important;opacity:1!important}.k .trk,.k.dk .trk,.trk{background:#2a2e36!important}
+.k .nm,.ch b,.lr b,.row .p,.ps .p,.cr .n,.fr .n,.nm,.p{color:#f2f3f5!important}
+.vb .t,.vb .t em,.vb .t b{color:#f2f3f5!important}.vt{background:#2a2e36!important}
+.st>div,.mx>div,.st.two>div[style],.gr div,.hs div,.pst div,.chips .chip{background:#23272e!important;color:#c3c7cf!important}
+.st b:not([style]){color:#f2f3f5!important}.ln b{color:#f2f3f5!important}.st.two>div[style] b[style]{color:#ff8f8f!important}
+.row,.ps,.cr,.fr,.ai,.g{border-color:#2a2e36!important}.bar{background:#2a2e36!important}.bar i{background:#ffc000!important}
+.nav{background:#16181d!important;border-color:#2a2e36!important}.nav button{color:#c3c7cf!important}.nav button span{background:#23272e!important}
+.more,.bkk{color:#ffc000!important}.seg{background:#23272e!important}.seg button{color:#c3c7cf!important}
+.sh{background:#0f1115!important}.sh h2{color:#f2f3f5!important}.sh .x{background:#23272e!important;color:#f2f3f5!important}
+.go{background:#ffc000!important;color:#16181d!important}
+
+.th{color:#9aa0aa!important}
+.chips button{background:#1b1e24!important;color:#c3c7cf!important;box-shadow:none!important}.chips button.on{background:#ffc000!important;color:#16181d!important}
+.pv span,.gr div{color:#c3c7cf!important}.pv span b[style]{color:#ff8f8f!important}
