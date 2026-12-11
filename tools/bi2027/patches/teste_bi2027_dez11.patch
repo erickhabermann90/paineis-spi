@@ -63,32 +63,46 @@ index ab30879..c304756 100644
       {'Novembro · clientes ativos · dados de 19/11': f'{mes_nome} · clientes ativos · dados de {data_txt}'})
  
 diff --git a/tools/bi2027/teste/inicio.tpl.html b/tools/bi2027/teste/inicio.tpl.html
-index e117f0e..5137740 100644
+index e117f0e..c43a4d8 100644
 --- a/tools/bi2027/teste/inicio.tpl.html
 +++ b/tools/bi2027/teste/inicio.tpl.html
-@@ -111,6 +111,7 @@ body{background:var(--bg)}@media (min-width:500px){body{background:#d9d5ca}}
+@@ -111,6 +111,8 @@ body{background:var(--bg)}@media (min-width:500px){body{background:#d9d5ca}}
  .grid{flex:1 1 auto;grid-template-rows:1fr 1fr auto;align-content:stretch;margin-bottom:12px}
  .k{display:flex;flex-direction:column;justify-content:space-between}
  @media (min-height:760px){.k .v b{font-size:34px}.k .v small{font-size:11px}.k .trk-w{margin:6px 0}.base{padding:16px 16px}.vt{height:84px !important;width:20px !important}.vb .t b{font-size:30px !important}.vb .t{font-size:12px !important}.grid{gap:12px}}
-+.base.b1{grid-template-columns:1fr}.kpos .v b{color:#5b21b6}
++.base.b1{grid-template-columns:1fr}
++.cps{grid-template-columns:1fr}.grid{grid-template-rows:1fr auto}.kwide{grid-column:1/-1;padding:16px 18px !important}.kwide .top{height:28px}.kwide .nm{font-size:14px}.kwide .ic{width:28px !important;height:28px !important;font-size:15px !important}.kwide .v b{font-size:54px !important}.kwide .v small{font-size:13px !important}.kwide .trk{height:10px}.kwide .gp{font-size:13px}.pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pst div{background:rgba(255,255,255,.6);border-radius:14px;padding:9px 10px;font-size:11px;line-height:1.25;color:#5b5675}.pst b{display:block;font-size:24px;font-weight:900;color:#3b1d8f;letter-spacing:-.02em}.pst .sc b{color:#d64545}.kpos .v b{color:#5b21b6}
  </style></head><body>
  <div class="phone" id="app"></div>
  <script>
-@@ -138,13 +139,14 @@ document.getElementById('app').innerHTML=`
-   <div class="cps num">${[['🥇','Objetivo',1],['💎','Objetivo Superação',1.05]].map(([e,l,t])=>{const g=t*P.objetivo-vend;return `<span class="${g<=0?'ok':t===nx?'nx':''}">${e} ${l} <b>${g<=0?'✓ batido':'−'+tn(g)}</b></span>`}).join('')}</div>
+@@ -119,7 +121,7 @@ const LOGO={fn:'@@FN@@',or:'@@OR@@'};
+ const tn=n=>(n/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' t';
+ const mil=n=>Math.round(n/1000).toLocaleString('pt-BR')+' mil', f=n=>Math.round(n).toLocaleString('pt-BR');
+ const tone=(a,dk)=>a>=1?(dk?'#5fe0a8':'#0b7a52'):a>=.8?(dk?'#ffd24d':'#b07d00'):(dk?'#ff9a9a':'#d64545');
+-const W=v=>Math.min(v/1.1,1)*100, TK=[1,1.05], ticks=TK.map(t=>`<div class="cp" style="left:${t/1.1*100}%"></div>`).join('');
++const W=v=>Math.min(v/1.1,1)*100, TK=[1], ticks=TK.map(t=>`<div class="cp" style="left:${t/1.1*100}%"></div>`).join('');
+ const P=D.plano, vend=P.faturado+P.carteira, pv=vend/P.objetivo, pf=P.faturado/P.objetivo, nx=TK.find(t=>pv<t);
+ function tile(k,o){const x=D.kpis[k]; if(!x) return ''; const [obj,fat,cart]=x, p=(fat+cart)/obj, g=Math.max(obj-fat-cart,0), un=o.un;
+  return `<div class="k${o.dk?' dk':''}" style="background:${o.bg};--c:${o.c};--sh:${o.sh}"><div class="top">${o.top}</div>
+@@ -135,16 +137,14 @@ document.getElementById('app').innerHTML=`
+   <div class="big"><b class="num" data-n="${Math.round(pv*100)}">0%</b><span>vendido de ${tn(P.objetivo)}</span></div>
+   <div class="trk-w"><div class="trk"><i class="f" data-w="${W(pf)}"></i><i class="c" data-w="${W(pv)-W(pf)}"></i></div>${TK.map(t=>`<div class="cp ${pv>=t?'ok':''}" style="left:${t/1.1*100}%"></div>`).join('')}</div>
+   <div class="leg3 num"><span>faturado <b>${tn(P.faturado)}</b> · carteira <b>${tn(P.carteira)}</b></span></div>
+-  <div class="cps num">${[['🥇','Objetivo',1],['💎','Objetivo Superação',1.05]].map(([e,l,t])=>{const g=t*P.objetivo-vend;return `<span class="${g<=0?'ok':t===nx?'nx':''}">${e} ${l} <b>${g<=0?'✓ batido':'−'+tn(g)}</b></span>`}).join('')}</div>
++  <div class="cps num">${[['🥇','Falta para o objetivo',1]].map(([e,l,t])=>{const g=t*P.objetivo-vend;return `<span class="${g<=0?'ok':t===nx?'nx':''}">${e} ${l} <b>${g<=0?'✓ batido':'−'+tn(g)}</b></span>`}).join('')}</div>
   </div>
   <div class="grid">
 -  ${tile('rs',{bg:'linear-gradient(145deg,#e9faf0,#cdf0dc)',c:'#0f9d6b',sh:'15,157,107',top:'<span class="ic" style="background:#0f9d6b">$</span><span class="nm">Faturamento</span>',fx:n=>'R$ '+mil(n),fs:n=>Math.round(n/1000).toLocaleString('pt-BR'),un:' mil'})}
-   ${tile('fn',{bg:'linear-gradient(145deg,#f1f8ff,#d9ecff)',c:'#3b8fd9',sh:'59,143,217',top:`<img class="lg" src="${LOGO.fn}" alt="Fórmula Natural">`,fx:tn,fs:ts,un:' t'})}
-   ${tile('orig',{bg:'linear-gradient(145deg,#3a63b8,#24448f)',c:'#ffc94d',sh:'36,68,143',dk:1,top:`<img class="lg" src="${LOGO.or}" alt="Origens">`,fx:tn,fs:ts,un:' t'})}
-   ${tile('pet',{bg:'linear-gradient(145deg,#fff1f5,#fcd9e5)',c:'#e0457b',sh:'224,69,123',top:'<span class="ic" style="background:#e0457b">🐾</span><span class="nm">Pet Care</span>',fx:tn,fs:ts,un:' t'})}
+-  ${tile('fn',{bg:'linear-gradient(145deg,#f1f8ff,#d9ecff)',c:'#3b8fd9',sh:'59,143,217',top:`<img class="lg" src="${LOGO.fn}" alt="Fórmula Natural">`,fx:tn,fs:ts,un:' t'})}
+-  ${tile('orig',{bg:'linear-gradient(145deg,#3a63b8,#24448f)',c:'#ffc94d',sh:'36,68,143',dk:1,top:`<img class="lg" src="${LOGO.or}" alt="Origens">`,fx:tn,fs:ts,un:' t'})}
+-  ${tile('pet',{bg:'linear-gradient(145deg,#fff1f5,#fcd9e5)',c:'#e0457b',sh:'224,69,123',top:'<span class="ic" style="background:#e0457b">🐾</span><span class="nm">Pet Care</span>',fx:tn,fs:ts,un:' t'})}
 -  <div class="base">
 -   <div class="vb" style="--c:#7c3aed"><div class="vt"><i class="f" data-h="${B.fat/B.n*100}"></i><i class="c" data-h="${B.cart/B.n*100}"></i></div><div class="t"><b class="num">${Math.round(pos/B.n*100)}%</b>positivação no mês<br><em>${pos} de ${B.n}</em> · ${B.n-pos} sem compra</div></div>
 -   <div class="sep"></div>
-+  <div class="k kpos" style="background:linear-gradient(145deg,#f4efff,#e2d6ff);--c:#7c3aed;--sh:124,58,237"><div class="top"><span class="ic" style="background:#7c3aed">👥</span><span class="nm">Positivação</span></div>
++  <div class="k kpos kwide" style="background:linear-gradient(145deg,#f4efff,#e2d6ff);--c:#7c3aed;--sh:124,58,237"><div class="top"><span class="ic" style="background:#7c3aed">👥</span><span class="nm">Positivação</span></div>
 +   <div class="v num" style="color:#5b21b6"><b data-n="${Math.round(pos/B.n*100)}">0%</b><small>de ${B.n} clientes</small></div>
 +   <div class="trk-w"><div class="trk"><i class="f" data-w="${B.fat/B.n*100}"></i><i class="c" data-w="${B.cart/B.n*100}"></i></div></div>
-+   <div class="gp num"><span>${B.fat} + ${B.cart}</span><b style="color:#d64545">−${B.n-pos} sem compra</b></div></div>
++   <div class="pst num"><div><b>${B.fat}</b>com compra faturada</div><div><b>${B.cart}</b>com pedido em carteira</div><div class="sc"><b>${B.n-pos}</b>sem compra no mês</div></div></div>
 +  <div class="base b1">
     <div class="vb" style="--c:#e0457b"><div class="vt"><i class="f" data-h="${Math.min(B.mix/(Math.max(B.mix,B.mix_reg)*1.25),1)*100}"></i><div class="mk" style="bottom:${B.mix_reg/(Math.max(B.mix,B.mix_reg)*1.25)*100}%"></div></div><div class="t"><b class="num">${String(B.mix).replace('.',',')}</b>itens por cliente<br><em>Regional ${String(B.mix_reg).replace('.',',')}</em> · ${B.mix_txt}</div></div>
    </div>
