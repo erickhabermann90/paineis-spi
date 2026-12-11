@@ -39,6 +39,59 @@ index 5eaf066..045b390 100644
 +  return `<div class="r"><div class="g num"><div class="nm">${r.nome}</div><span>${f(r.base)}</span><span class="o">${r.fat?f(r.fat):'—'}</span><span class="cart">${r.cart?f(r.cart):'—'}</span><span class="dd ${dclass(r)}">${r.dias}</span></div></div>`}).join('');}
  draw();
  </script></body></html>
+diff --git a/tools/bi2027/fontes/performance.tpl.html b/tools/bi2027/fontes/performance.tpl.html
+index 895964d..c5bdca9 100644
+--- a/tools/bi2027/fontes/performance.tpl.html
++++ b/tools/bi2027/fontes/performance.tpl.html
+@@ -60,18 +60,15 @@ const f=n=>Math.round(n).toLocaleString('pt-BR'), t=n=>(n/1000).toLocaleString('
+ const kg=n=>Math.abs(n)>=1000?t(n):f(n)+' kg';
+ const pct=(a,b)=>b?Math.round((a/b-1)*1000)/10:null;
+ const chip=(p,dark)=>p==null?'':`<span class="dl ${p>=0?(dark?'up':'upl'):(dark?'dn':'dnl')}">${p>=0?'▲ +':'▼ '}${String(p).replace('.',',')}%</span>`;
+-let seg=0, allA=false, allF=false;
++let allA=false, allF=false, allM=false;
+ const C=D.cl, P=D.plano, T=D.tot;
+ const qv=C.filter(c=>c.m25>0&&c.m26<c.m25*.9).sort((a,b)=>(b.m25-b.m26)-(a.m25-a.m26));
+ const qm=C.filter(c=>c.ab>=3).sort((a,b)=>b.ab-a.ab);
+-const qf=C.filter(c=>c.freq&&c.dias>1.5*c.freq).sort((a,b)=>(b.dias/b.freq)-(a.dias/a.freq));
+ const S70=C.filter(c=>c.dias>70).sort((a,b)=>b.m26-a.m26), RM=Math.max(12-P.meses_fechados,1), need=c=>Math.max((c.m25*12-(c.m26*P.meses_fechados+c.mes+c.cart))/RM,0), mixmed=C.filter(c=>c.mix).reduce((a,c,_,r)=>a+c.mix/r.length,0);
+ function draw(){
+  const famMax=Math.max(...D.fam.map(x=>Math.max(x.kg_2025/12,x.kg_2026_fech/P.meses_fechados)));
+- const L=[[qv,c=>`${kg(c.m25)} → ${kg(c.m26)} /mês · <b style="color:#16181d">${need(c)?'recuperar: '+kg(need(c))+'/mês até dez':'2025 já recuperado no ano'}</b>`,c=>`−${kg(c.m25-c.m26)}<small>${String(pct(c.m26,c.m25)).replace('.',',')}%</small>`],
+-          [qm,c=>`deixou de comprar: ${c.abl.slice(0,2).map(x=>x[0]).join(', ')}${c.ab>2?'…':''}`,c=>`${c.ab} itens ›<small>toque para ver</small>`],
+-          [qf,c=>`compra a cada ${c.freq} dias · último há ${c.dias}`,c=>`+${c.dias-c.freq} dias<small>além do ritmo</small>`]][seg];
+- const rows=L[0].slice(0,allA?99:6);
++ const lv=c=>`${kg(c.m25)} → ${kg(c.m26)} /mês · <b style="color:#16181d">${need(c)?'recuperar: '+kg(need(c))+'/mês até dez':'2025 já recuperado no ano'}</b>`, rv=c=>`−${kg(c.m25-c.m26)}<small>${String(pct(c.m26,c.m25)).replace('.',',')}%</small>`;
++ const rows=qv.slice(0,allA?99:6), rowsM=qm.slice(0,allM?99:6);
+  document.getElementById('app').innerHTML=`
+ <div class="bk"><span>←</span><div><h1>Performance</h1><p>Gabriel · ${A0} × ${A1} · dados de 19/11</p></div></div>
+ <div class="hero"><div class="cap">Volume geral</div>
+@@ -85,16 +82,19 @@ function draw(){
+  <div class="pb"><i style="width:${a/famMax*100}%;background:#d9d5ca"></i><i style="width:${b/famMax*100}%;background:${p>=0?'#0f9d6b':'#d64545'}"></i></div>
+  <div class="d" style="color:${p>=0?'#0f9d6b':'#d64545'}">${p==null?'novo':(p>=0?'+':'')+String(p).replace('.',',')+'%'}</div></div>`}).join('')}
+  <button class="more" onclick="allF=!allF;draw()">${allF?'mostrar menos':'ver todas as '+D.fam.filter(x=>x.kg_2025+x.kg_2026_fech>0).length+' famílias'}</button></div>
+-<div class="card"><div class="ch"><b>Clientes em queda</b><small>atenção da semana</small></div>
+- <div class="seg">${['Volume','Mix','Frequência'].map((s,i)=>`<button class="${i===seg?'on':''}" onclick="seg=${i};allA=false;draw()">${s}<small>${[qv,qm,qf][i].length}</small></button>`).join('')}</div>
+- ${rows.map(c=>`<div class="cr num${seg===1?' tap':''}"${seg===1?` onclick="abItens('${c.cod}')"`:''}><div class="n">${c.nome}<small>${L[1](c)}</small></div><div class="v">${L[2](c)}</div></div>`).join('')||'<div class="note">Nenhum cliente nesta situação.</div>'}
+- ${L[0].length>6?`<button class="more" onclick="allA=!allA;draw()">${allA?'mostrar menos':'ver todos os '+L[0].length}</button>`:''}</div>
++<div class="card"><div class="ch"><b>Clientes</b><small>queda de volume · sem compra · inativos</small></div>
++ <div class="sub">Em queda de volume <small style="font-weight:700;color:#8a8c93">${qv.length}</small></div>
++ ${rows.map(c=>`<div class="cr num"><div class="n">${c.nome}<small>${lv(c)}</small></div><div class="v">${rv(c)}</div></div>`).join('')||'<div class="note">Nenhum cliente em queda.</div>'}
++ ${qv.length>6?`<button class="more" onclick="allA=!allA;draw()">${allA?'mostrar menos':'ver todos os '+qv.length}</button>`:''}
++ <div class="sub">Sem compra</div>
++ <div class="cr num tap" onclick="lista(70)"><div class="n">Sem compra há mais de 70 dias<small>ainda ativos no BI · toque para ver quem são</small></div><div class="v">${S70.length} ›</div></div>
++ <div class="cr num tap" onclick="lista(0)"><div class="n">Inativos no BI<small>situação do cliente = inativo · toque para ver quem são</small></div><div class="v">${D.inat.length} ›</div></div></div>
+ <div class="card"><div class="ch"><b>Mix</b><small>itens por cliente · últimos ${D.mix_txt||'12 meses'}</small></div>
+  <div class="mx num"><div style="background:#ffe1ea;color:#7a1f42"><span class="l">Mix médio</span><b>${String(Math.round(mixmed*10)/10).replace('.',',')}</b><small>Regional ${String(D.mix_reg).replace('.',',')}</small></div>
+  <div style="background:#16181d;color:#fff"><span class="l">Itens abandonados</span><b style="color:#ff8f8f">${f(C.reduce((a,c)=>a+c.ab,0))}</b><small>em ${C.filter(c=>c.ab).length} clientes</small></div></div>
+- <div class="sub">Clientes sem compra</div>
+- <div class="cr num tap" onclick="lista(70)"><div class="n">Sem compra há mais de 70 dias<small>ainda ativos no BI · toque para ver quem são</small></div><div class="v">${S70.length} ›</div></div>
+- <div class="cr num tap" onclick="lista(0)"><div class="n">Inativos no BI<small>situação do cliente = inativo · toque para ver quem são</small></div><div class="v">${D.inat.length} ›</div></div></div>
++ <div class="sub">Clientes que deixaram itens <small style="font-weight:700;color:#8a8c93">${qm.length}</small></div>
++ ${rowsM.map(c=>`<div class="cr num tap" onclick="abItens('${c.cod}')"><div class="n">${c.nome}<small>deixou de comprar: ${c.abl.slice(0,2).map(x=>x[0]).join(', ')}${c.ab>2?'…':''}</small></div><div class="v">${c.ab} itens ›<small>toque para ver</small></div></div>`).join('')||'<div class="note">Nenhum cliente nesta situação.</div>'}
++ ${qm.length>6?`<button class="more" onclick="allM=!allM;draw()">${allM?'mostrar menos':'ver todos os '+qm.length}</button>`:''}</div>
+ <div class="note">Prévia com ${A0} × ${A1}; em 2027 a tela compara ${+A0+1} × ${+A1+1}. Item abandonado = comprado em 2025 e sem compra nos últimos ${D.mix_txt||'12 meses'}, sem contar itens fora de linha (lista informada + itens sem venda na Regional em 12 meses) e trocas de embalagem do mesmo produto (ex.: Origens 11,1 kg promocional → 10,1 kg). Novembro de ${A0} entra com uma extração mensal extra.</div>`;}
+ function abItens(cod){const c=C.find(x=>x.cod===cod);
+  document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button>
 diff --git a/tools/bi2027/gerar_teste.py b/tools/bi2027/gerar_teste.py
 index ab30879..c304756 100644
 --- a/tools/bi2027/gerar_teste.py
