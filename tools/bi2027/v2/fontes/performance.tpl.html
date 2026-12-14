@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f3ee;--fg:#16181d;--mut:#8a8c93;--ok:#0f9d6b;--bad:#d64545}
+*{box-sizing:border-box}body{margin:0;background:#d9d5ca;font:14px/1.35 Inter,system-ui,sans-serif;color:var(--fg)}
+.phone{width:390px;max-width:100%;height:844px;margin:16px auto;background:var(--bg);border-radius:30px;box-shadow:0 24px 60px -24px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}
+.num{font-variant-numeric:tabular-nums}
+.scroll{flex:1;overflow-y:auto;padding:16px 14px 16px}
+.bk{display:flex;align-items:center;gap:10px;margin-bottom:12px}.bk span{flex:none;width:34px;height:34px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 10px -6px rgba(0,0,0,.3)}
+.bk h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}.bk p{margin:0;font-size:11.5px;color:var(--mut)}
+.hero{background:#16181d;color:#fff;border-radius:22px;padding:14px 15px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-50px;top:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,192,0,.25),transparent 70%)}
+.cap{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#9fa1a9}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;position:relative;z-index:1}
+.vs>div{background:rgba(255,255,255,.07);border-radius:14px;padding:9px 10px}
+.vs .t{font-size:10.5px;color:#9fa1a9;font-weight:700}
+.vs .ab{display:flex;align-items:baseline;gap:6px;margin-top:3px}.vs .ab span{font-size:12px;color:#c9cad0}.vs .ab b{font-size:21px;font-weight:900;letter-spacing:-.02em}
+.dl{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px;margin-top:5px}
+.up{background:rgba(61,220,151,.16);color:#3ddc97}.dn{background:rgba(255,120,120,.16);color:#ff8f8f}
+.upl{background:#e3f5ed;color:#0f9d6b}.dnl{background:#fde4e4;color:#d64545}
+.card{background:#fff;border-radius:20px;padding:12px 14px;margin-top:10px;box-shadow:0 10px 22px -16px rgba(0,0,0,.4)}
+.ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}.ch b{font-size:14.5px;font-weight:800}.ch small{font-size:11px;color:var(--mut);text-align:right}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) 92px 52px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f0ede6;font-size:12px}
+.fr:first-of-type{border-top:0}.fr .n{font-weight:700;line-height:1.2}.fr .n small{display:block;font-weight:600;color:var(--mut);font-size:10.5px}
+.pb{display:flex;flex-direction:column;gap:2px}.pb i{display:block;height:5px;border-radius:99px}
+.fr .d{text-align:right;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f3f1ea;border-radius:12px;padding:3px;margin-bottom:6px}
+.seg button{all:unset;cursor:pointer;text-align:center;font-size:12px;font-weight:800;padding:7px 0;border-radius:9px;color:#4a4c55}.seg button.on{background:#16181d;color:#ffc000}
+.seg button small{font-weight:700;opacity:.7;margin-left:3px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #f0ede6;font-size:12px}
+.cr:first-of-type{border-top:0}.cr .n{font-weight:700;line-height:1.2}.cr .n small{display:block;font-weight:600;color:var(--mut);font-size:10.5px;margin-top:1px}
+.cr .v{text-align:right;font-weight:800;white-space:nowrap;color:var(--bad)}.cr .v small{display:block;font-weight:600;color:var(--mut);font-size:10px}
+.mx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mx>div{border-radius:14px;padding:9px 10px}.mx .l{font-size:10.5px;font-weight:700;opacity:.75}.mx b{display:block;font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.1}.mx small{font-size:10.5px;opacity:.75}
+.sub{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--mut);margin:12px 0 2px}
+.more{all:unset;cursor:pointer;display:block;text-align:center;font-size:12px;font-weight:800;padding:8px 0 2px}
+.note{font-size:10.5px;color:var(--mut);margin:10px 2px 0;line-height:1.45}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;padding:9px 6px 16px;border-top:1px solid #ece9e1}
+.nav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#3a3c44}
+.nav button span{width:38px;height:30px;border-radius:12px;display:grid;place-items:center;font-size:16px;background:#f3f1ea}.nav button.on span{background:#16181d}
+.phone{position:relative}
+.cr.tap{cursor:pointer}.cr.tap:active{background:#faf8f3}
+.sheet{position:absolute;inset:0;background:rgba(10,10,12,.5);display:none;z-index:20}.sheet.on{display:block}
+.sh{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:14px 14px 22px}
+.sh .x{position:sticky;top:0;float:right;width:34px;height:34px;border-radius:50%;border:0;background:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 10px -6px rgba(0,0,0,.3)}
+.sh h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.2;padding-right:40px}.shs{font-size:11.5px;color:var(--mut);margin:3px 0 10px}
+.sh .box{background:#fff;border-radius:16px;padding:4px 12px}
+.ai{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:9px;align-items:center;padding:7px 0;border-top:1px solid #f0ede6;font-size:12px}.ai:first-child{border-top:0}
+.ai .i{width:22px;height:22px;border-radius:7px;background:#ffe1ea;color:#b4235a;display:grid;place-items:center;font-size:10.5px;font-weight:900}
+.ai .p{font-weight:600;line-height:1.25}.ai .r{text-align:right;font-weight:800;font-size:12px}.ai .r small{display:block;font-weight:600;color:var(--mut);font-size:9.5px;line-height:1.2}
+.scroll{overflow:hidden;display:flex;flex-direction:column;padding-bottom:12px}
+.tc{cursor:pointer;flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-start;gap:8px}.tc .ch{margin-bottom:0}.tc .st{flex:1}.st>div{display:flex;flex-direction:column;justify-content:center}.tc:active{transform:scale(.99)}
+.go{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#16181d;color:#ffc000;font-weight:900;margin-left:4px;font-size:13px}
+.st{display:grid;gap:8px}.st.two{grid-template-columns:1fr 1fr}.st.three{grid-template-columns:repeat(3,1fr)}.st.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.st.four>div{padding:8px 8px;font-size:10px}
+.st>div{background:#f6f4ee;border-radius:14px;padding:9px 10px;font-size:11px;line-height:1.25;color:#5c5e66}.st b{display:block;font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:#16181d}
+.ln{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--mut);margin-top:8px}.ln b{color:#16181d}.ln em{font-style:normal;font-weight:800}
+@media (max-height:760px){.scroll{padding-top:10px}.bk{margin-bottom:8px}.bk span{width:30px;height:30px}.bk h1{font-size:18px}.hero{padding:10px 12px}.vs{margin-top:6px}.vs>div{padding:7px 9px}.vs .ab b{font-size:18px}.dl{margin-top:3px;font-size:11px}
+ .card{margin-top:8px;padding:10px 12px}.tc{gap:6px}.st>div{padding:6px 9px;font-size:10.5px}.st b{font-size:21px}.ln{margin-top:0;font-size:11px;gap:1px}}
+.bkk{all:unset;cursor:pointer;font-size:12px;font-weight:800;margin-bottom:8px;display:inline-block}
+.sh .box .fr:first-child,.sh .box .cr:first-child{border-top:0}
+</style></head><body>
+<div class="phone"><div class="scroll" id="app"></div>
+<div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
+<div class="nav"><button><span>🛒</span>Mês atual</button><button class="on"><span>📈</span>Performance</button><button><span>🎯</span>Campanhas</button><button><span>🗺️</span>Roteiro</button><button><span>🔎</span>Clientes</button></div></div>
+<script>
+const D=/*DATA*/, A0='2025', A1='2026';
+const f=n=>Math.round(n).toLocaleString('pt-BR'), t=n=>(n/1000).toLocaleString('pt-BR',n>=1e6?{maximumFractionDigits:0}:{minimumFractionDigits:1,maximumFractionDigits:1})+' t';
+const kg=n=>Math.abs(n)>=1000?t(n):f(n)+' kg';
+const pct=(a,b)=>b?Math.round((a/b-1)*1000)/10:null;
+const chip=(p,dark)=>p==null?'':`<span class="dl ${p>=0?(dark?'up':'upl'):(dark?'dn':'dnl')}">${p>=0?'▲ +':'▼ '}${String(p).replace('.',',')}%</span>`;
+let allA=false, allF=false, allM=false;
+const C=D.cl, P=D.plano, T=D.tot;
+const qv=C.filter(c=>c.m25>0&&c.m26<c.m25*.9).sort((a,b)=>(b.m25-b.m26)-(a.m25-a.m26));
+const qm=C.filter(c=>c.ab>=3).sort((a,b)=>b.ab-a.ab);
+const S70=C.filter(c=>c.dias>70).sort((a,b)=>b.m26-a.m26), RM=Math.max(12-P.meses_fechados,1), need=c=>Math.max((c.m25*12-(c.m26*P.meses_fechados+c.mes+c.cart))/RM,0), mixmed=C.filter(c=>c.mix).reduce((a,c,_,r)=>a+c.mix/r.length,0);
+const FF=D.fam.filter(x=>x.kg_2025+x.kg_2026_fech>0).map(x=>{const a=x.kg_2025/12,b=x.kg_2026_fech/P.meses_fechados;return Object.assign({},x,{a,b,p:pct(b,a),dk:b-a})});
+const famMax=Math.max(...FF.map(x=>Math.max(x.a,x.b)));
+const fUp=FF.filter(x=>x.b>=x.a), fDn=FF.filter(x=>x.b<x.a), fTop=[...FF].sort((x,y)=>y.dk-x.dk)[0], fLow=[...FF].sort((x,y)=>x.dk-y.dk)[0];
+const fn=x=>x.familia.replace(/^\d+ - /,''), fp=p=>p==null?'novo':(p>=0?'+':'')+String(p).replace('.',',')+'%';
+const lv=c=>`${kg(c.m25)} → ${kg(c.m26)} /mês · <b style="color:#16181d">${need(c)?'recuperar: '+kg(need(c))+'/mês até dez':'2025 já recuperado no ano'}</b>`, rv=c=>`−${kg(c.m25-c.m26)}<small>${String(pct(c.m26,c.m25)).replace('.',',')}%</small>`;
+const CA=C.filter(c=>c.m25>0||c.m26>0).map(c=>Object.assign(c,{dk:c.m26-c.m25,pv:c.m25?pct(c.m26,c.m25):null})), cUp=CA.filter(c=>c.dk>=0), cDn=CA.filter(c=>c.dk<0);
+let ordC=0;
+function draw(){
+ document.getElementById('app').innerHTML=`
+<div class="bk"><span>←</span><div><h1>Performance</h1><p>Gabriel · ${A0} × ${A1} · dados de 19/11</p></div></div>
+<div class="hero"><div class="cap">Volume geral</div>
+ <div class="vs num">
+  <div><div class="t">Média × média</div><div class="ab"><span>${t(T.media_25)}</span><span>→</span><b>${t(T.media_26)}</b></div>${chip(pct(T.media_26,T.media_25),1)}</div>
+  <div><div class="t">Ano × ano</div><div class="ab"><span>${t(D.ano.k25)}</span><span>→</span><b>${t(D.ano.k26)}</b></div>${chip(pct(D.ano.k26,D.ano.k25),1)}</div>
+ </div></div>
+<div class="card tc" onclick="abreFam()"><div class="ch"><b>Famílias</b><small>média mensal ${A0} × ${A1} <span class="go">›</span></small></div>
+ <div class="st two num"><div><b style="color:#0f9d6b">${fUp.length}</b>famílias crescendo</div><div><b style="color:#d64545">${fDn.length}</b>famílias caindo</div></div>
+ <div class="ln num"><span>Maior alta <b>${fn(fTop)}</b> <em style="color:#0f9d6b">${fp(fTop.p)}</em></span><span>Maior queda <b>${fn(fLow)}</b> <em style="color:#d64545">${fp(fLow.p)}</em></span></div></div>
+<div class="card tc" onclick="abreCli()"><div class="ch"><b>Clientes</b><small>média mensal ${A0} × ${A1} <span class="go">›</span></small></div>
+ <div class="st four num"><div><b style="color:#0f9d6b">${cUp.length}</b>crescendo</div><div><b style="color:#d64545">${cDn.length}</b>em queda</div><div><b>${S70.length}</b>+70 dias sem compra</div><div><b>${D.inat.length}</b>inativos</div></div></div>
+<div class="card tc" onclick="abreMix()"><div class="ch"><b>Mix</b><small>itens por cliente · ${D.mix_txt||'12 meses'} <span class="go">›</span></small></div>
+ <div class="st two num"><div style="background:#ffe1ea;color:#7a1f42"><b>${String(Math.round(mixmed*10)/10).replace('.',',')}</b>mix médio · Regional ${String(D.mix_reg).replace('.',',')}</div><div style="background:#16181d;color:#c9cad0"><b style="color:#ff8f8f">${f(C.reduce((a,c)=>a+c.ab,0))}</b>itens abandonados em ${C.filter(c=>c.ab).length} clientes</div></div></div>`;}
+function abre(html){document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button>`+html; document.getElementById('sheet').classList.add('on'); document.getElementById('sh').scrollTop=0;}
+function abreFam(){abre(`<div class="sub" style="margin:2px 0 2px">Famílias</div><h2>Média mensal ${A0} × ${A1}</h2><div class="shs">${fUp.length} crescendo · ${fDn.length} caindo</div>
+ <div class="box">${FF.map(x=>`<div class="fr num"><div class="n">${fn(x)}<small>${kg(x.a)} → ${kg(x.b)} · ${x.positivacao_2026} clientes</small></div>
+ <div class="pb"><i style="width:${x.a/famMax*100}%;background:#d9d5ca"></i><i style="width:${x.b/famMax*100}%;background:${x.p>=0?'#0f9d6b':'#d64545'}"></i></div>
+ <div class="d" style="color:${x.p>=0?'#0f9d6b':'#d64545'}">${fp(x.p)}</div></div>`).join('')}</div>`);}
+function abreCli(){const O=[['Maior queda',(a,b)=>a.dk-b.dk],['Maior alta',(a,b)=>b.dk-a.dk],['Maior volume',(a,b)=>b.m26-a.m26]], L=[...CA].sort(O[ordC][1]);
+ abre(`<div class="sub" style="margin:2px 0 2px">Clientes</div><h2>Performance de ${CA.length} clientes</h2><div class="shs">média mensal ${A0} → ${A1} · ${cUp.length} crescendo · ${cDn.length} em queda</div>
+ <div class="seg">${O.map((o,i)=>`<button class="${i===ordC?'on':''}" onclick="event.stopPropagation();ordC=${i};abreCli()">${o[0]}</button>`).join('')}</div>
+ <div class="box">${L.map(c=>{const up=c.dk>=0;return `<div class="cr num"><div class="n">${c.nome}<small>${kg(c.m25)} → ${kg(c.m26)} /mês${!up&&need(c)?' · <b style="color:#16181d">recuperar: '+kg(need(c))+'/mês até dez</b>':''}</small></div><div class="v" style="color:${up?'#0f9d6b':'#d64545'}">${up?'+':'−'}${kg(Math.abs(c.dk))}<small>${c.pv==null?'novo':(c.pv>=0?'+':'')+String(c.pv).replace('.',',')+'%'}</small></div></div>`}).join('')}</div>
+ <div class="sub">Sem compra</div><div class="box">
+ <div class="cr num tap" onclick="lista(70)"><div class="n">Sem compra há mais de 70 dias<small>ainda ativos no BI · toque para ver quem são</small></div><div class="v">${S70.length} ›</div></div>
+ <div class="cr num tap" onclick="lista(0)"><div class="n">Inativos no BI<small>situação do cliente = inativo · toque para ver quem são</small></div><div class="v">${D.inat.length} ›</div></div></div>`);}
+function abreMix(){abre(`<div class="sub" style="margin:2px 0 2px">Mix</div><h2>${qm.length} clientes deixaram itens</h2><div class="shs">mix médio ${String(Math.round(mixmed*10)/10).replace('.',',')} · Regional ${String(D.mix_reg).replace('.',',')}</div>
+ <div class="box">${qm.map(c=>`<div class="cr num tap" onclick="abItens('${c.cod}')"><div class="n">${c.nome}<small>deixou de comprar: ${c.abl.slice(0,2).map(x=>x[0]).join(', ')}${c.ab>2?'…':''}</small></div><div class="v">${c.ab} itens ›</div></div>`).join('')||'<div class="ai">Nenhum cliente nesta situação.</div>'}</div>`);}
+function abItens(cod){const c=C.find(x=>x.cod===cod);
+ document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button><button class="bkk" onclick="abreMix()">← voltar</button>
+ <div class="sub" style="margin:2px 0 2px">Itens deixados de comprar</div><h2>${c.nome}</h2>
+ <div class="shs">${c.ab} itens deixados · mix atual ${c.mix}</div>
+ <div class="box">${c.abl.map(([p,n],i)=>`<div class="ai num"><span class="i">${i+1}</span><div class="p">${p}</div><div class="r">${n}<small>clientes da<br>Regional</small></div></div>`).join('')}</div>`;
+ document.getElementById('sheet').classList.add('on'); document.getElementById('sh').scrollTop=0;}
+function lista(k){const L=k?S70.map(c=>[c.nome,'última compra há '+c.dias+' dias',kg(c.m26)+'/mês em '+A1]):D.inat.map(c=>[c.nome,c.dias?'última compra há '+c.dias+' dias':'sem compra recente',kg(c.m25)+'/mês em '+A0]);
+ document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button><button class="bkk" onclick="abreCli()">← voltar</button>
+ <div class="sub" style="margin:2px 0 2px">${k?'Sem compra há mais de 70 dias':'Inativos no BI'}</div><h2>${L.length} clientes</h2>
+ 
+ <div class="box">${L.map(([n,s,v],i)=>`<div class="ai num"><span class="i">${i+1}</span><div class="p">${n}<small style="display:block;color:#8a8c93;font-weight:600;font-size:10.5px">${s}</small></div><div class="r">${v}</div></div>`).join('')||'<div class="ai">Nenhum cliente.</div>'}</div>`;
+ document.getElementById('sheet').classList.add('on'); document.getElementById('sh').scrollTop=0;}
+function fecha(){document.getElementById('sheet').classList.remove('on')}
+document.getElementById('sheet').onclick=e=>{if(e.target.id==='sheet')fecha()};
+draw();
+</script></body></html>

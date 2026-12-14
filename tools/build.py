@@ -344,5 +344,10 @@ for _s in _slugs:
 for _s, _h in SO_GESTOR.items():
     os.makedirs(os.path.join(_dst, _s), exist_ok=True)
     open(os.path.join(_dst, _s, 'index.html'), 'w').write(_h.replace('../assets/', '/assets/'))
+# 14/12/2026: o link da Fabiana (Star Max, só no gestor) passa para o modelo BI 2027 revisado (tools/bi2027/gerar_2027.py + v2/)
+if '191260' in rcs and rcs['191260'].get('slug') in SO_GESTOR and os.path.exists(os.path.join(T, 'bi2027', 'gerar_2027.py')):
+    import subprocess as _sp
+    _fs = gslug + '/rc/' + rcs['191260']['slug']
+    _sp.run([sys.executable, os.path.join(T, 'bi2027', 'gerar_2027.py'), ext, '191260', _fs, _fs], check=True)
 print('gestor: só no link do gestor:', list(SO_GESTOR))
 print('gestor: cópias dos painéis em /' + gslug + '/rc/ (' + str(len(_slugs)) + ')')
