@@ -133,7 +133,7 @@ for c in CL:
     atb = {base_nome(p) for p in atuais}
     ab = sorted(p for p in hist - atuais if p not in fora and base_nome(p) not in atb)
     abr.update(ab)
-    pc.append({'cod': cod, 'nome': c['razao_social'], 'm25': c['med_kg_25'], 'm26': c['med_kg_26'], 'mes': c['kg_mes'], 'cart': c['kg_carteira'], 'dias': c['dias_ult_compra'], 'freq': c['freq_media_dias'], 'mix': len(atuais), 'ab': len(ab), 'abl': [[p, nreg[p]] for p in sorted(ab, key=lambda p: (-nreg[p], p))]})
+    pc.append({'cod': cod, 'nome': c['razao_social'], 'k25': c.get('kg_2025', 0), 'k26': c.get('kg_2026', 0) + c['kg_carteira'], 'm25': c['med_kg_25'], 'm26': c['med_kg_26'], 'mes': c['kg_mes'], 'cart': c['kg_carteira'], 'dias': c['dias_ult_compra'], 'freq': c['freq_media_dias'], 'mix': len(atuais), 'ab': len(ab), 'abl': [[p, nreg[p]] for p in sorted(ab, key=lambda p: (-nreg[p], p))]})
 inat_rc = sorted([{'nome': x[2], 'dias': x[8], 'm25': x[10]} for x in CLIENTS if str(x[0]) == COD and str(x[1]) in INAT], key=lambda x: -x['m25'])
 perf = {'ano': {'k25': sum(x['kg_2025'] for x in d['familias']), 'k26': sum(x['kg_2026'] + x.get('carteira', 0) for x in d['familias'])}, 'fam': d['familias'], 'tot': one('perf_total'), 'plano': P, 'cl': pc, 'mix_reg': mix6_reg, 'mix_txt': mix_txt, 'n': len(CL), 'inat': inat_rc}
 page('performance.tpl.html', perf, 'performance.html',

@@ -60,6 +60,10 @@
  .card{margin-top:8px;padding:10px 12px}.tc{gap:6px}.st>div{padding:6px 9px;font-size:10.5px}.st b{font-size:21px}.ln{margin-top:0;font-size:11px;gap:1px}}
 .bkk{all:unset;cursor:pointer;font-size:12px;font-weight:800;margin-bottom:8px;display:inline-block}
 .sh .box .fr:first-child,.sh .box .cr:first-child{border-top:0}
+.hrow{display:flex;align-items:baseline;gap:10px;margin-top:6px}.hrow b{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1}.hrow span{font-size:17px;font-weight:800;color:#fff}
+.yb{margin-top:12px;display:flex;flex-direction:column;gap:7px}.yb div{position:relative;height:28px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+.yb i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.18);border-radius:9px}.yb i.n{background:#ffc000}.yb span,.yb em{position:relative;font-size:12px;font-weight:800;font-style:normal;color:#fff}.yb div.dk span,.yb div.dk em{color:#16181d}
+.st.three em{display:block;font-style:normal;font-weight:800;font-size:12px;margin-top:2px}.ln span{display:block}
 </style></head><body>
 <div class="phone"><div class="scroll" id="app"></div>
 <div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
@@ -75,42 +79,42 @@ const C=D.cl, P=D.plano, T=D.tot;
 const qv=C.filter(c=>c.m25>0&&c.m26<c.m25*.9).sort((a,b)=>(b.m25-b.m26)-(a.m25-a.m26));
 const qm=C.filter(c=>c.ab>=3).sort((a,b)=>b.ab-a.ab);
 const S70=C.filter(c=>c.dias>70).sort((a,b)=>b.m26-a.m26), RM=Math.max(12-P.meses_fechados,1), need=c=>Math.max((c.m25*12-(c.m26*P.meses_fechados+c.mes+c.cart))/RM,0), mixmed=C.filter(c=>c.mix).reduce((a,c,_,r)=>a+c.mix/r.length,0);
-const FF=D.fam.filter(x=>x.kg_2025+x.kg_2026_fech>0).map(x=>{const a=x.kg_2025/12,b=x.kg_2026_fech/P.meses_fechados;return Object.assign({},x,{a,b,p:pct(b,a),dk:b-a})});
-const famMax=Math.max(...FF.map(x=>Math.max(x.a,x.b)));
-const fUp=FF.filter(x=>x.b>=x.a), fDn=FF.filter(x=>x.b<x.a), fTop=[...FF].sort((x,y)=>y.dk-x.dk)[0], fLow=[...FF].sort((x,y)=>x.dk-y.dk)[0];
-const fn=x=>x.familia.replace(/^\d+ - /,''), fp=p=>p==null?'novo':(p>=0?'+':'')+String(p).replace('.',',')+'%';
-const lv=c=>`${kg(c.m25)} → ${kg(c.m26)} /mês · <b style="color:#16181d">${need(c)?'recuperar: '+kg(need(c))+'/mês até dez':'2025 já recuperado no ano'}</b>`, rv=c=>`−${kg(c.m25-c.m26)}<small>${String(pct(c.m26,c.m25)).replace('.',',')}%</small>`;
-const CA=C.filter(c=>c.m25>0||c.m26>0).map(c=>Object.assign(c,{dk:c.m26-c.m25,pv:c.m25?pct(c.m26,c.m25):null})), cUp=CA.filter(c=>c.dk>=0), cDn=CA.filter(c=>c.dk<0);
-let ordC=0;
-function draw(){
+// ---- 14/12: Performance em 3 perguntas (crescendo? de onde vem? quem visitar?) — tudo em kg do ano: 2026 (faturado + carteira) × 2025
+const FF=D.fam.map(x=>{const k25=x.kg_2025,k26=x.kg_2026+(x.carteira||0);return Object.assign({},x,{k25,k26,dk:k26-k25,p:pct(k26,k25)})}).filter(x=>x.k25||x.k26).sort((a,b)=>b.dk-a.dk);
+const fUp=FF.filter(x=>x.dk>=0), fDn=FF.filter(x=>x.dk<0).reverse(), sUp=fUp.reduce((a,x)=>a+x.dk,0), sDn=fDn.reduce((a,x)=>a+x.dk,0);
+const fn=x=>x.familia.replace(/^\d+ - /,'').replace(/\s*\(.*\)$/,''), fp=p=>p==null?'novo':(p>=0?'+':'')+String(p).replace('.',',')+'%', st=n=>(n>=0?'+':'−')+kg(Math.abs(n));
+const GR=C.map(c=>Object.assign(c,{dk:c.k26-c.k25,g:(c.dias>70||c.k26<=0)?'par':(c.k26>=c.k25?'up':'dn')}));
+const G3={up:GR.filter(c=>c.g==='up').sort((a,b)=>b.dk-a.dk),dn:GR.filter(c=>c.g==='dn').sort((a,b)=>a.dk-b.dk),par:GR.filter(c=>c.g==='par').sort((a,b)=>a.dk-b.dk)};
+const sg=k=>G3[k].reduce((a,c)=>a+c.dk,0);
+const NM={up:'Crescendo',dn:'Em queda',par:'Parados'}, CO={up:'#0f9d6b',dn:'#d64545',par:'#8a8c93'};
+const topM=[...C].filter(c=>c.ab).sort((a,b)=>b.ab-a.ab);
+function draw(){const pa=pct(D.ano.k26,D.ano.k25), dA=D.ano.k26-D.ano.k25;
  document.getElementById('app').innerHTML=`
 <div class="bk"><span>←</span><div><h1>Performance</h1><p>Gabriel · ${A0} × ${A1} · dados de 19/11</p></div></div>
-<div class="hero"><div class="cap">Volume geral</div>
- <div class="vs num">
-  <div><div class="t">Média × média</div><div class="ab"><span>${t(T.media_25)}</span><span>→</span><b>${t(T.media_26)}</b></div>${chip(pct(T.media_26,T.media_25),1)}</div>
-  <div><div class="t">Ano × ano</div><div class="ab"><span>${t(D.ano.k25)}</span><span>→</span><b>${t(D.ano.k26)}</b></div>${chip(pct(D.ano.k26,D.ano.k25),1)}</div>
- </div></div>
-<div class="card tc" onclick="abreFam()"><div class="ch"><b>Famílias</b><small>média mensal ${A0} × ${A1} <span class="go">›</span></small></div>
- <div class="st two num"><div><b style="color:#0f9d6b">${fUp.length}</b>famílias crescendo</div><div><b style="color:#d64545">${fDn.length}</b>famílias caindo</div></div>
- <div class="ln num"><span>Maior alta <b>${fn(fTop)}</b> <em style="color:#0f9d6b">${fp(fTop.p)}</em></span><span>Maior queda <b>${fn(fLow)}</b> <em style="color:#d64545">${fp(fLow.p)}</em></span></div></div>
-<div class="card tc" onclick="abreCli()"><div class="ch"><b>Clientes</b><small>média mensal ${A0} × ${A1} <span class="go">›</span></small></div>
- <div class="st four num"><div><b style="color:#0f9d6b">${cUp.length}</b>crescendo</div><div><b style="color:#d64545">${cDn.length}</b>em queda</div><div><b>${S70.length}</b>+70 dias sem compra</div><div><b>${D.inat.length}</b>inativos</div></div></div>
+<div class="hero"><div class="cap">Volume ${A1} × ${A0}</div>
+ <div class="hrow num"><b style="color:${pa>=0?'#5fe0a8':'#ff8f8f'}">${pa>=0?'+':''}${String(pa).replace('.',',')}%</b><span>${st(dA)}</span></div>
+ <div class="yb num"><div><i style="width:${Math.min(D.ano.k25/Math.max(D.ano.k25,D.ano.k26),1)*100}%"></i><span>${A0}</span><em>${t(D.ano.k25)}</em></div><div class="${D.ano.k26/Math.max(D.ano.k25,D.ano.k26)>.7?'dk':''}"><i class="n" style="width:${Math.min(D.ano.k26/Math.max(D.ano.k25,D.ano.k26),1)*100}%"></i><span>${A1}</span><em>${t(D.ano.k26)}</em></div></div></div>
+<div class="card tc" onclick="abreFam()"><div class="ch"><b>Famílias</b><small><span class="go">›</span></small></div>
+ <div class="st two num"><div><b style="color:#0f9d6b">${st(sUp)}</b>${fUp.length} famílias cresceram</div><div><b style="color:#d64545">${st(sDn)}</b>${fDn.length} famílias caíram</div></div>
+ <div class="ln num">${fUp.slice(0,2).map(x=>`<span><em style="color:#0f9d6b">${st(x.dk)}</em> ${fn(x)}</span>`).join('')}${fDn.slice(0,2).map(x=>`<span><em style="color:#d64545">${st(x.dk)}</em> ${fn(x)}</span>`).join('')}</div></div>
+<div class="card tc" onclick="abreCli()"><div class="ch"><b>Clientes</b><small>${C.length} ativos <span class="go">›</span></small></div>
+ <div class="st three num">${['up','dn','par'].map(k=>`<div><b style="color:${CO[k]}">${G3[k].length}</b>${NM[k].toLowerCase()}<em style="color:${CO[k]}">${st(sg(k))}</em></div>`).join('')}</div></div>
 <div class="card tc" onclick="abreMix()"><div class="ch"><b>Mix</b><small>itens por cliente · ${D.mix_txt||'12 meses'} <span class="go">›</span></small></div>
- <div class="st two num"><div style="background:#ffe1ea;color:#7a1f42"><b>${String(Math.round(mixmed*10)/10).replace('.',',')}</b>mix médio · Regional ${String(D.mix_reg).replace('.',',')}</div><div style="background:#16181d;color:#c9cad0"><b style="color:#ff8f8f">${f(C.reduce((a,c)=>a+c.ab,0))}</b>itens abandonados em ${C.filter(c=>c.ab).length} clientes</div></div></div>`;}
+ <div class="st two num"><div style="background:#ffe1ea;color:#7a1f42"><b>${String(Math.round(mixmed*10)/10).replace('.',',')}</b>itens por cliente</div><div style="background:#16181d;color:#c9cad0"><b style="color:#ff8f8f">${topM.length}</b>clientes deixaram itens</div></div></div>`;}
 function abre(html){document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button>`+html; document.getElementById('sheet').classList.add('on'); document.getElementById('sh').scrollTop=0;}
-function abreFam(){abre(`<div class="sub" style="margin:2px 0 2px">Famílias</div><h2>Média mensal ${A0} × ${A1}</h2><div class="shs">${fUp.length} crescendo · ${fDn.length} caindo</div>
- <div class="box">${FF.map(x=>`<div class="fr num"><div class="n">${fn(x)}<small>${kg(x.a)} → ${kg(x.b)} · ${x.positivacao_2026} clientes</small></div>
- <div class="pb"><i style="width:${x.a/famMax*100}%;background:#d9d5ca"></i><i style="width:${x.b/famMax*100}%;background:${x.p>=0?'#0f9d6b':'#d64545'}"></i></div>
- <div class="d" style="color:${x.p>=0?'#0f9d6b':'#d64545'}">${fp(x.p)}</div></div>`).join('')}</div>`);}
-function abreCli(){const O=[['Maior queda',(a,b)=>a.dk-b.dk],['Maior alta',(a,b)=>b.dk-a.dk],['Maior volume',(a,b)=>b.m26-a.m26]], L=[...CA].sort(O[ordC][1]);
- abre(`<div class="sub" style="margin:2px 0 2px">Clientes</div><h2>Performance de ${CA.length} clientes</h2><div class="shs">média mensal ${A0} → ${A1} · ${cUp.length} crescendo · ${cDn.length} em queda</div>
- <div class="seg">${O.map((o,i)=>`<button class="${i===ordC?'on':''}" onclick="event.stopPropagation();ordC=${i};abreCli()">${o[0]}</button>`).join('')}</div>
- <div class="box">${L.map(c=>{const up=c.dk>=0;return `<div class="cr num"><div class="n">${c.nome}<small>${kg(c.m25)} → ${kg(c.m26)} /mês${!up&&need(c)?' · <b style="color:#16181d">recuperar: '+kg(need(c))+'/mês até dez</b>':''}</small></div><div class="v" style="color:${up?'#0f9d6b':'#d64545'}">${up?'+':'−'}${kg(Math.abs(c.dk))}<small>${c.pv==null?'novo':(c.pv>=0?'+':'')+String(c.pv).replace('.',',')+'%'}</small></div></div>`}).join('')}</div>
- <div class="sub">Sem compra</div><div class="box">
- <div class="cr num tap" onclick="lista(70)"><div class="n">Sem compra há mais de 70 dias<small>ainda ativos no BI · toque para ver quem são</small></div><div class="v">${S70.length} ›</div></div>
- <div class="cr num tap" onclick="lista(0)"><div class="n">Inativos no BI<small>situação do cliente = inativo · toque para ver quem são</small></div><div class="v">${D.inat.length} ›</div></div></div>`);}
-function abreMix(){abre(`<div class="sub" style="margin:2px 0 2px">Mix</div><h2>${qm.length} clientes deixaram itens</h2><div class="shs">mix médio ${String(Math.round(mixmed*10)/10).replace('.',',')} · Regional ${String(D.mix_reg).replace('.',',')}</div>
- <div class="box">${qm.map(c=>`<div class="cr num tap" onclick="abItens('${c.cod}')"><div class="n">${c.nome}<small>deixou de comprar: ${c.abl.slice(0,2).map(x=>x[0]).join(', ')}${c.ab>2?'…':''}</small></div><div class="v">${c.ab} itens ›</div></div>`).join('')||'<div class="ai">Nenhum cliente nesta situação.</div>'}</div>`);}
+function abreFam(){const mx=Math.max(...FF.map(x=>Math.abs(x.dk)));
+ abre(`<div class="sub" style="margin:2px 0 2px">Famílias</div><h2>${st(sUp+sDn)} em ${A1}</h2><div class="shs">${A1} × ${A0} em kg</div>
+ <div class="box">${FF.map(x=>`<div class="fr num"><div class="n">${fn(x)}<small>${t(x.k25)} → ${t(x.k26)}</small></div>
+ <div class="pb"><i style="width:${Math.abs(x.dk)/mx*100}%;background:${x.dk>=0?'#0f9d6b':'#d64545'}"></i></div>
+ <div class="d" style="color:${x.dk>=0?'#0f9d6b':'#d64545'}">${st(x.dk)}<small style="display:block;font-weight:600">${fp(x.p)}</small></div></div>`).join('')}</div>`);}
+let tabC='dn';
+function abreCli(){const L=G3[tabC];
+ abre(`<div class="sub" style="margin:2px 0 2px">Clientes</div><h2>${NM[tabC]} · ${L.length}</h2><div class="shs">${A1} × ${A0} em kg · soma ${st(sg(tabC))}</div>
+ <div class="seg">${['dn','par','up'].map(k=>`<button class="${k===tabC?'on':''}" onclick="event.stopPropagation();tabC='${k}';abreCli()">${NM[k]} ${G3[k].length}</button>`).join('')}</div>
+ <div class="box">${L.map(c=>`<div class="cr num"><div class="n">${c.nome}<small>${kg(c.k25)} → ${kg(c.k26)}${tabC==='par'?' · última compra há '+c.dias+' dias':''}</small></div><div class="v" style="color:${CO[c.g]}">${st(c.dk)}</div></div>`).join('')||'<div class="ai">Nenhum cliente.</div>'}</div>
+ ${D.inat.length?`<div class="box"><div class="cr num tap" onclick="lista(0)"><div class="n">Inativos no BI</div><div class="v">${D.inat.length} ›</div></div></div>`:''}`);}
+function abreMix(){abre(`<div class="sub" style="margin:2px 0 2px">Mix</div><h2>${topM.length} clientes deixaram itens</h2><div class="shs">itens comprados antes e não comprados nos últimos ${D.mix_txt||'12 meses'}</div>
+ <div class="box">${topM.map(c=>`<div class="cr num tap" onclick="abItens('${c.cod}')"><div class="n">${c.nome}<small>mix atual ${c.mix} itens</small></div><div class="v">${c.ab} itens ›</div></div>`).join('')}</div>`);}
 function abItens(cod){const c=C.find(x=>x.cod===cod);
  document.getElementById('sh').innerHTML=`<button class="x" onclick="fecha()">×</button><button class="bkk" onclick="abreMix()">← voltar</button>
  <div class="sub" style="margin:2px 0 2px">Itens deixados de comprar</div><h2>${c.nome}</h2>
