@@ -32,7 +32,7 @@ def page(tpl, data, nome_arq, extra=None):
     s = open(os.path.join(B, 'v2', 'teste', tpl) if os.path.exists(os.path.join(B, 'v2', 'teste', tpl)) else os.path.join(B, 'v2', 'fontes', tpl)).read()
     s = s.replace('/*DATA*/', json.dumps(data, ensure_ascii=False, separators=(',', ':')))
     for a, b in (extra or {}).items(): s = s.replace(a, b)
-    nav = '''<script>(()=>{const M={'Mês atual':'mes.html','Performance':'performance.html','Campanhas':'campanhas.html','Prime':'prime.html','Clientes':'clientes.html'};
+    nav = '''<script>(()=>{const M={'Mês atual':'mes.html','Performance':'performance.html','Campanhas':'campanhas.html','Star Max':'prime.html','Clientes':'clientes.html'};
 const st=document.createElement('style');st.textContent='.nav button.mid span{width:48px;height:40px;font-size:21px;background:#ffc000!important;box-shadow:0 6px 14px -6px rgba(201,138,0,.8);margin-top:-12px}.nav button.mid{color:#16181d;font-weight:800}.nav button.mid.on span{background:#16181d!important}';document.head.appendChild(st);
 document.querySelectorAll('.nav button').forEach(b=>{const k=[...b.childNodes].pop().textContent.trim(); if(M[k]){b.onclick=()=>location.href=M[k]; if(location.pathname.endsWith('/'+M[k])) b.classList.add('on');}});
 document.querySelectorAll('.bk > span:first-child, .bk > button:first-child').forEach(e=>{if(!e.onclick){e.style.cursor='pointer'; e.onclick=()=>location.href='index.html';}});})();</script>'''
@@ -43,7 +43,7 @@ document.querySelectorAll('.bk > span:first-child, .bk > button:first-child').fo
     s = s.replace('</style>', '@media (max-width:500px){.phone{margin:0 !important;border-radius:0 !important;height:100dvh !important;min-height:0 !important;box-shadow:none !important}}\n.nav{flex:none}\n</style>', 1)
     open(os.path.join(OUTD, nome_arq), 'w').write(s)
 
-NAVB = ''.join(f'<button{" class=\"mid\"" if t == "Clientes" else ""}><span>{i}</span>{t}</button>' for i, t in (('🛒', 'Mês atual'), ('📈', 'Performance'), ('🔎', 'Clientes'), ('🎯', 'Campanhas'), ('⭐', 'Prime')))
+NAVB = ''.join(f'<button{" class=\"mid\"" if t == "Clientes" else ""}><span>{i}</span>{t}</button>' for i, t in (('🛒', 'Mês atual'), ('📈', 'Performance'), ('🔎', 'Clientes'), ('🎯', 'Campanhas'), ('⭐', 'Star Max')))
 OUTD = os.path.join(SITE, TE['slug']); os.makedirs(OUTD, exist_ok=True)
 
 # ---------- dias úteis restantes ----------

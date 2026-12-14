@@ -62,7 +62,7 @@ function lista(){ const qq=q.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase
  const L=DD.clientes.filter(c=>!qq||c.nome.includes(qq)||c.cod.includes(qq)).sort((a,b)=>b.med26-a.med26);
  document.getElementById('app').innerHTML=`<div class="bk"><span onclick="location.href='index.html'" style="cursor:pointer">←</span><div><h1>Clientes</h1><p>${DD.clientes.length} clientes ativos · dados de ${DD.data}</p></div></div>
  <input class="srch" id="q" placeholder="Buscar por nome ou código…" value="${q.replace(/"/g,'')}" type="search">
- ${L.map(c=>`<button class="lr" data-c="${c.cod}"><span><b>${c.nome}</b><small>Cód. ${c.cod}${c.reb.length?' · Prime':''}</small></span><span class="k2 num">${kg(c.med26)}<br><small>média/mês</small></span></button>`).join('')}`;
+ ${L.map(c=>`<button class="lr" data-c="${c.cod}"><span><b>${c.nome}</b><small>Cód. ${c.cod}${c.reb.length?' · Star Max':''}</small></span><span class="k2 num">${kg(c.med26)}<br><small>média/mês</small></span></button>`).join('')}`;
  const i=document.getElementById('q'); i.oninput=e=>{q=e.target.value; lista(); const j=document.getElementById('q'); j.focus(); j.setSelectionRange(j.value.length,j.value.length);};
  document.querySelectorAll('.lr').forEach(b=>b.onclick=()=>{location.hash=b.dataset.c;});
  document.querySelector('.scroll').scrollTop=0; }
@@ -72,11 +72,11 @@ function ficha(c,k){ k=k||6;
  const its=showAll?c.itens:c.itens.slice(0,k), pos=showPos?c.posit:c.posit.slice(0,k), mx=c.itens[0]?c.itens[0][1]:1;
  document.getElementById('app').innerHTML=`
 <div class="bk"><span onclick="location.hash=''" style="cursor:pointer">←</span><div><h1>${c.nome}</h1><p>Cód. ${c.cod}${c.rede&&c.rede!=='SEM REDE'?' · '+c.rede:''}</p></div></div>
-<div class="chips"><span class="chip" style="background:${ritmo[1]};color:${ritmo[2]}">última compra há ${c.dias} ${c.dias===1?'dia':'dias'}</span>${tot?'<span class="chip" style="background:#ffc000;color:#16181d">Prime</span>':''}</div>
+<div class="chips"><span class="chip" style="background:${ritmo[1]};color:${ritmo[2]}">última compra há ${c.dias} ${c.dias===1?'dia':'dias'}</span>${tot?'<span class="chip" style="background:#ffc000;color:#16181d">Star Max</span>':''}</div>
 <div class="hero"><div class="cap">Média mensal</div>
  <div class="mm num"><div><small>${DD.ano0}</small><b>${kg(c.med26)}</b></div><div class="ar" style="color:#9fa1a9">→</div><div><small>${DD.ano1}</small><b style="color:#ffc000">${c.med27==null?'—':kg(c.med27)}</b></div></div>
  <div class="hs num"><div>faturado mês<b>${kg(c.mes)}</b></div><div>carteira<b>${kg(c.cart)}</b></div><div>média 3 meses<b>${kg(c.med3)}</b></div></div></div>
-${tot?`<div class="card prime"><div class="ch"><b>Objetivo Prime${c.reb_rede?' · rede':''}</b><small>${c.reb_rede?'todas as lojas':''}</small></div>
+${tot?`<div class="card prime"><div class="ch"><b>Objetivo Star Max${c.reb_rede?' · rede':''}</b><small>${c.reb_rede?'todas as lojas':''}</small></div>
  <div class="pv num"><b style="color:${tone(tot.realizado/tot.objetivo)}">${Math.round(tot.realizado/tot.objetivo*100)}%</b><span>${kg(tot.realizado)} de ${kg(tot.objetivo)}${tot.realizado<tot.objetivo?` · faltam <b style="font-size:13px;color:#d64545">${kg(tot.objetivo-tot.realizado)}</b>`:''}</span></div>
  <div class="trk"><i style="width:${Math.min(tot.realizado/tot.objetivo,1)*100}%;background:${tone(tot.realizado/tot.objetivo)}"></i></div>
  <div class="gr num">${gs.map(g=>`<div><span class="gl">${({G1:'FN Fresh · FN Vet · Pet Care 3%',G2:'FN Life · FN Pro 2%',G3:'Origens 1%'})[g.grupo]||g.grupo}</span><b style="color:${tone(g.realizado/g.objetivo)}">${Math.round(g.realizado/g.objetivo*100)}%</b>${kg(g.realizado)} / ${kg(g.objetivo)}</div>`).join('')}</div></div>`:''}
