@@ -349,5 +349,12 @@ if '191260' in rcs and rcs['191260'].get('slug') in SO_GESTOR and os.path.exists
     import subprocess as _sp
     _fs = gslug + '/rc/' + rcs['191260']['slug']
     _sp.run([sys.executable, os.path.join(T, 'bi2027', 'gerar_2027.py'), ext, '191260', _fs, _fs], check=True)
+    # 15/12/2026: link próprio da Fabiana, fora do gestor (o /gestor-*/ fica atrás do login do Cloudflare Access)
+    _pub = rcs['191260'].get('slug_publico')
+    if _pub:
+        os.makedirs(os.path.join(SITE, _pub), exist_ok=True)
+        open(os.path.join(SITE, _pub, 'index.html'), 'w').write(SO_GESTOR[rcs['191260']['slug']].replace('../assets/', '/assets/'))
+        _sp.run([sys.executable, os.path.join(T, 'bi2027', 'gerar_2027.py'), ext, '191260', _pub, _pub], check=True)
+        print('Fabiana (link sem login): /' + _pub + '/')
 print('gestor: só no link do gestor:', list(SO_GESTOR))
 print('gestor: cópias dos painéis em /' + gslug + '/rc/ (' + str(len(_slugs)) + ')')

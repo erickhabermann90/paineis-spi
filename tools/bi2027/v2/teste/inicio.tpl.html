@@ -113,6 +113,9 @@ body{background:var(--bg)}@media (min-width:500px){body{background:#d9d5ca}}
 @media (min-height:760px){.k .v b{font-size:34px}.k .v small{font-size:11px}.k .trk-w{margin:6px 0}.base{padding:16px 16px}.vt{height:84px !important;width:20px !important}.vb .t b{font-size:30px !important}.vb .t{font-size:12px !important}.grid{gap:12px}}
 .base.b1{grid-template-columns:1fr}
 .cps{grid-template-columns:1fr}.kwide{grid-column:1/-1;padding:16px 18px !important}.kwide .top{height:28px}.kwide .nm{font-size:14px}.kwide .ic{width:28px !important;height:28px !important;font-size:15px !important}.kwide .v b{font-size:54px !important}.kwide .v small{font-size:13px !important}.kwide .trk{height:10px}.kwide .gp{font-size:13px}.pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pst div{background:rgba(255,255,255,.6);border-radius:14px;padding:9px 10px;font-size:11px;line-height:1.25;color:#5b5675}.pst b{display:block;font-size:24px;font-weight:900;color:#3b1d8f;letter-spacing:-.02em}.pst .sc b{color:#d64545}.kpos .v b{color:#5b21b6}
+.pt{display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:11px;padding:2px;margin:4px 0 2px;position:relative;z-index:1}.pt button{flex:1;border:0;background:none;color:#c9cad0;font:inherit;font-size:11.5px;font-weight:700;padding:3px 0;border-radius:9px;cursor:pointer}.pt button.on{background:#ffc000;color:#16181d}
+@media (min-height:721px) and (max-height:900px){.hero{padding-top:11px !important;padding-bottom:10px !important}.big{margin-bottom:4px !important}.big b{font-size:40px !important}.leg3{margin-top:5px !important}.grid{gap:9px !important}.k .trk-w{margin:4px 0 !important}}
+.leg3{flex-wrap:wrap}.leg3 .ex{flex-basis:100%;margin-top:2px;display:block;color:#c9cad0}.leg3 .ex b{color:#5fe0a8}
 </style></head><body>
 <div class="phone" id="app"></div>
 <script>
@@ -128,17 +131,26 @@ function tile(k,o){const x=D.kpis[k]; if(!x) return ''; const [obj,fat,cart]=x, 
  <div class="v num" style="color:${tone(p,o.dk)}"><b data-n="${Math.round(p*100)}">0%</b><small>de ${o.fx(obj)}</small></div>
  <div class="trk-w"><div class="trk"><i class="f" data-w="${W(fat/obj)}"></i><i class="c" data-w="${W(p)-W(fat/obj)}"></i></div>${ticks}</div>
  <div class="gp num"><span>${o.fs(fat)} + ${o.fs(cart)}${un}</span><b style="color:${g?(o.dk?'#ff9a9a':'#d64545'):tone(1,o.dk)}">${g?'−'+o.fs(g)+un:'✓ coberto'}</b></div></div>`;}
+const NM={'10':'Outubro','11':'Novembro','12':'Dezembro'}, PR=D.periodos;
+let SEL=PR?PR.atual:'mes';
+function per(m){ if(!PR||m==='mes') return {obj:P.objetivo,fat:P.faturado,cart:P.carteira,st:'atual'};
+ if(m==='tri'){const fat=PR.meses.reduce((a,x)=>a+x.fat,0), cart=PR.meses.reduce((a,x)=>a+x.cart,0); return {obj:PR.tri,fat,cart,st:'tri'};}
+ const x=PR.meses.find(y=>y.m===m), i=PR.meses.indexOf(x), exc=PR.meses.slice(0,i).reduce((a,y)=>a+y.fat-y.obj,0);
+ return {obj:x.obj,fat:x.fat,cart:x.cart,exc,st:+m<+PR.atual?'fech':+m>+PR.atual?'fut':'atual'};}
+function heroHTML(m){ const v=per(m), vd=v.fat+v.cart, p=vd/v.obj, q=v.fat/v.obj, g=v.obj-vd, fe=v.st==='fech';
+ const tabs=PR?`<div class="pt">${[...PR.meses.map(x=>x.m),'tri'].map(k=>`<button class="${k===m?'on':''}" data-p="${k}">${k==='tri'?'4º tri':NM[k].slice(0,3)}</button>`).join('')}</div>`:'';
+ return `<div class="cap">Volume geral${PR?' · '+(m==='tri'?'4º trimestre':NM[m])+(fe?' (fechado)':''):''}</div>${tabs}
+  <div class="big"><b class="num" data-n="${Math.round(p*100)}">0%</b><span>${fe?'realizado':'vendido'} de ${tn(v.obj)}</span></div>
+  <div class="trk-w"><div class="trk"><i class="f" data-w="${W(q)}"></i><i class="c" data-w="${W(p)-W(q)}"></i></div>${TK.map(t=>`<div class="cp ${p>=t?'ok':''}" style="left:${t/1.1*100}%"></div>`).join('')}</div>
+  <div class="leg3 num"><span>${fe?`realizado <b>${tn(v.fat)}</b>`:`faturado <b>${tn(v.fat)}</b> · carteira <b>${tn(v.cart)}</b>`}</span>${v.st==='atual'&&PR&&v.exc?`<span class="ex">com o excedente do tri <b>${Math.round((vd+v.exc)/v.obj*100)}%</b></span>`:''}</div>
+  <div class="cps num"><span class="${g<=0?'ok':'nx'}">🥇 ${fe?'Objetivo do mês':'Falta para o objetivo'} <b>${g<=0?'✓ batido':'−'+tn(g)}</b></span></div>`;}
+function anim(r){requestAnimationFrame(()=>setTimeout(()=>{r.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');r.querySelectorAll('[data-h]').forEach(e=>e.style.height=e.dataset.h+'%');
+ r.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n,t0=performance.now();const s=t=>{const k=Math.min((t-t0)/1000,1),v=Math.round(n*(1-Math.pow(1-k,3)));e.textContent=v+'%';if(k<1)requestAnimationFrame(s)};requestAnimationFrame(s)});},150));}
 const ts=n=>(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:1});
 const B=D.base, pos=B.fat+B.cart;
 document.getElementById('app').innerHTML=`
  <div class="hd"><div><h1>Olá, ${D.nome}</h1><p>${D.mes} · ${D.dias_uteis} · dados de ${D.data}</p></div><div class="av">${D.nome[0]}</div></div>
- <div class="hero" style="--c:#ffc000">
-  <div class="cap">Volume geral</div>
-  <div class="big"><b class="num" data-n="${Math.round(pv*100)}">0%</b><span>vendido de ${tn(P.objetivo)}</span></div>
-  <div class="trk-w"><div class="trk"><i class="f" data-w="${W(pf)}"></i><i class="c" data-w="${W(pv)-W(pf)}"></i></div>${TK.map(t=>`<div class="cp ${pv>=t?'ok':''}" style="left:${t/1.1*100}%"></div>`).join('')}</div>
-  <div class="leg3 num"><span>faturado <b>${tn(P.faturado)}</b> · carteira <b>${tn(P.carteira)}</b></span></div>
-  <div class="cps num">${[['🥇','Falta para o objetivo',1]].map(([e,l,t])=>{const g=t*P.objetivo-vend;return `<span class="${g<=0?'ok':t===nx?'nx':''}">${e} ${l} <b>${g<=0?'✓ batido':'−'+tn(g)}</b></span>`}).join('')}</div>
- </div>
+ <div class="hero" style="--c:#ffc000" id="hero">${heroHTML(SEL)}</div>
  <div class="grid">
   ${tile('fn',{bg:'linear-gradient(145deg,#f1f8ff,#d9ecff)',c:'#3b8fd9',sh:'59,143,217',top:`<img class="lg" src="${LOGO.fn}" alt="Fórmula Natural">`,fx:tn,fs:ts,un:' t'})}
   ${tile('orig',{bg:'linear-gradient(145deg,#3a63b8,#24448f)',c:'#ffc94d',sh:'36,68,143',dk:1,top:`<img class="lg" src="${LOGO.or}" alt="Origens">`,fx:tn,fs:ts,un:' t'})}
@@ -152,8 +164,8 @@ document.getElementById('app').innerHTML=`
   </div>
  </div>
  <div class="nav"><button><span>🛒</span>Mês atual</button><button><span>📈</span>Performance</button><button><span>🎯</span>Campanhas</button><button><span>🗺️</span>Roteiro</button><button><span>🔎</span>Clientes</button></div>`;
-requestAnimationFrame(()=>setTimeout(()=>{document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');document.querySelectorAll('[data-h]').forEach(e=>e.style.height=e.dataset.h+'%');
- document.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n,t0=performance.now();const s=t=>{const k=Math.min((t-t0)/1000,1),v=Math.round(n*(1-Math.pow(1-k,3)));e.textContent=v+'%';if(k<1)requestAnimationFrame(s)};requestAnimationFrame(s)});},150));
+anim(document);
+document.getElementById('hero').onclick=e=>{const b=e.target.closest('[data-p]'); if(!b) return; SEL=b.dataset.p; const h=document.getElementById('hero'); h.innerHTML=heroHTML(SEL); anim(h);};
 </script>
 /*NAV*/
 </body></html>

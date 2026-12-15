@@ -94,9 +94,19 @@ if M4:
     real4 = M4['out'] + M4['nov'] + M4['dez']; k26t = sum(f['kg_2026'] for f in FAMS); k25t = sum(f['kg_2025'] for f in FAMS)
     pouso = {'obj': M4['objetivo'], 'real': real4, 'proj': (k26t - real4 + max(M4['objetivo'], real4)) / k25t - 1 if k25t else 0}
 pos_fat = sum(1 for c in CL if c['kg_mes'] > 0); pos_cart = sum(1 for c in CL if c['kg_mes'] <= 0 and c['kg_carteira'] > 0)
+# 15/12/2026: abas Out | Nov | Dez | 4º tri na tela inicial (como o acompanhamento do gestor). Objetivo do tri = tools/plano_tri.json;
+# mês vigente = objetivo da página Gerentes e Gestores; meses anteriores = (tri − mês vigente) ÷ 2 (Star Max: 140.000 + 140.000 + 145.000).
+_pt = json.load(open(os.path.join(T, 'plano_tri.json')))['plano'] if os.path.exists(os.path.join(T, 'plano_tri.json')) else {}
+_rn = RCS[COD]['nome'].upper(); _tri = next((v for k, v in _pt.items() if _rn.startswith(k.upper()) or k.upper().startswith(_rn)), None)
+periodos = None
+if M4 and _tri and mm in ('10', '11', '12'):
+    _ms = ['10', '11', '12']; _k = {'10': 'out', '11': 'nov', '12': 'dez'}; _i = _ms.index(mm)
+    _ob = {m: (P['objetivo'] if m == mm else round((_tri - P['objetivo']) / 2)) for m in _ms}
+    periodos = {'atual': mm, 'tri': _tri, 'meses': [{'m': m, 'obj': _ob[m], 'fat': (P['faturado'] if m == mm else M4[_k[m]]) if m <= mm else 0,
+                                                    'cart': P['carteira'] if m == mm else 0} for m in _ms]}
 nota = 'Painel de acompanhamento. A apuração oficial segue o regulamento do Plano Performance.'
 page('inicio.tpl.html', {'nome': nome, 'mes': mes_nome, 'data': data_txt, 'dias_uteis': du_txt, 'plano': P, 'kpis': kpis, 'kpis_est': False, 'pouso': pouso,
-     'base': {'n': len(CL), 'fat': pos_fat, 'cart': pos_cart, 'obj': .7, 'mix': mix6_rc, 'mix_reg': mix6_reg, 'mix_txt': mix_txt}, 'nota': nota},
+     'periodos': periodos, 'base': {'n': len(CL), 'fat': pos_fat, 'cart': pos_cart, 'obj': .7, 'mix': mix6_rc, 'mix_reg': mix6_reg, 'mix_txt': mix_txt}, 'nota': nota},
      'index.html', {'@@FN@@': LOGO['fn'], '@@OR@@': LOGO['or']})
 
 PRIME = {str(r['cod']): {'obj': round(r['objetivo'] * r.get('fator', 1.05)), 'real': round(r['realizado'])} for r in (d.get('rebate') or []) if r['grupo'] == 'Total'}
