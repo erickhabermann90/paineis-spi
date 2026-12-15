@@ -1,0 +1,29 @@
+{
+ "titulo": "Air Fryer ou Cafeteira",
+ "campanha": "Campanha Sell-Out",
+ "regra": "Até R$ 350,00 em produtos bonificados (valor do prêmio), em itens que o cliente nunca comprou",
+ "contrapartida": "O cliente publica a ação nas redes sociais e você, representante, envia a foto da ação ao seu gestor",
+ "sugestao": "A cada R$ 20,00 em compras de produtos Adimax (Fórmula Natural, Origens, Magnus), concorra a uma Air Fryer ou a uma Cafeteira",
+ "img": "airfryer.webp",
+ "n": 20,
+ "_obs": "Card em destaque no painel oficial só para RCs com \"airfryer\": true em tools/rcs.json (ou AIRFRYER=<cód>|todos no ambiente para prévia). Itens de 2026 por cliente em itens2026.json (Curva ABC: CÓD CLIENTE × PRODUTO × KG 26).",
+ "valor": "até R$ 350,00",
+ "premios": [
+  {
+   "nome": "Air Fryer",
+   "img": "airfryer.webp"
+  },
+  {
+   "nome": "Cafeteira",
+   "img": "cafeteira.webp"
+  }
+ ],
+ "filtro": {
+  "familia": "ORIGENS",
+  "embalagens": [
+   "10,1KG",
+   "15KG"
+  ],
+  "texto": "Origens 10,1 e 15 kg"
+ }
+}

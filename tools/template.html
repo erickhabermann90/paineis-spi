@@ -631,6 +631,46 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   [data-page="prime"] .px-g .bar { height: 6px !important; }
   [data-page="prime"] .px-g .s { font-size: 10.5px !important; line-height: 1.3; margin-top: 6px !important; }
 }
+
+/* ===== Air Fryer · Campanha Sell-Out (15/12/2026) ===== */
+.px-home > .px-cards > .af-card { order: -1 !important; flex: 0 0 auto !important; display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; grid-template-areas: "tx img" !important; align-items: center;
+  padding: 14px 10px 14px 16px !important; border-radius: 22px !important; border: 0 !important; color: #fff !important; text-align: left; position: relative; overflow: hidden;
+  background: radial-gradient(120% 120% at 90% 20%, #3a3f4b 0%, #16181d 60%) !important; box-shadow: 0 16px 30px -18px rgba(0,0,0,.7), inset 0 0 0 2px #ffc000 !important; }
+.af-card .af-tx { grid-area: tx; display: flex; flex-direction: column; gap: 4px; z-index: 1; }
+.af-tag { align-self: flex-start; font-size: 10px; font-weight: 900; letter-spacing: .14em; color: #16181d; background: #ffc000; border-radius: 99px; padding: 3px 9px; }
+.px-home > .px-cards > .af-card h3 { font-size: clamp(26px, 8vw, 34px) !important; font-weight: 900; letter-spacing: -.02em; color: #fff !important; margin: 2px 0 0 !important; white-space: normal !important; }
+.af-r { font-size: 12.5px; line-height: 1.3; color: #d9dbe0; }
+.af-v { font-size: clamp(30px, 9vw, 40px); font-weight: 900; letter-spacing: -.02em; color: #ffc000; line-height: 1; margin-top: 2px; font-variant-numeric: tabular-nums; } .af-v small { font-size: .45em; font-weight: 800; }
+.af-top .af-tv { display: block; font-size: 26px; font-weight: 900; color: #ffc000; line-height: 1; margin-bottom: 2px; letter-spacing: -.01em; }
+.af-go { margin-top: 4px; font-size: 12px; font-weight: 800; color: #ffc000; }
+.af-img { grid-area: img; position: relative; display: flex; align-items: flex-end; width: clamp(120px, 36vw, 180px); height: clamp(110px, 32vw, 150px); }
+.af-img img { position: absolute; height: auto; filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); }
+.af-img img:nth-of-type(1) { width: 72%; left: 0; bottom: 4px; transform: rotate(-5deg); z-index: 1; }
+.af-img img:nth-of-type(2) { width: 52%; right: 0; top: 0; transform: rotate(5deg); }
+.af-ou { position: absolute; z-index: 2; left: 58%; top: 42%; font-style: normal; font-size: 11px; font-weight: 900; color: #16181d; background: #ffc000; border-radius: 99px; padding: 3px 7px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.px-home > .px-cards > .af-card h3 { font-size: clamp(22px, 6.6vw, 30px) !important; line-height: 1.05; }
+.af-pics { position: relative; display: grid; gap: 6px; justify-items: center; } .af-pics img { width: 100%; height: auto; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); } .af-pics img:nth-of-type(2) { width: 78%; }
+.af-pics .af-ou { position: static; justify-self: center; }
+.af-on .ac-strip, .af-on .g-new { display: none !important; }
+.af-on .px-home > .px-cards > .g-camp { display: none !important; }
+.af-on .px-home > .px-cards > .g-camp.x { background: #fff !important; border: 1px solid var(--line) !important; box-shadow: 0 8px 22px -12px rgba(30,30,40,.22) !important; }
+.af-on .g-camp .n, .af-on .g-camp .go { color: inherit !important; } .af-on .g-camp .kl { color: var(--mut) !important; }
+.af-on .ac-hero { padding-top: 18px !important; }
+.af-on .px-home > .px-cards > .px-card[data-go="q4"] { order: 0 !important; grid-template-areas: "n t v go" "n l v go" !important; }
+.af-on .px-home > .px-cards > .px-card[data-go="q4"] .hl-extra { display: none !important; }
+.af-on .px-home > .px-cards > .px-card[data-go="q4"] > .kv { display: flex !important; }
+.af-on .px-home > .px-cards > .px-card[data-go="q4"] > .kl { visibility: visible !important; }
+.af-top { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: center; background: #16181d; color: #fff; border-radius: 20px; padding: 14px; box-shadow: inset 0 0 0 2px #ffc000; }
+
+.af-top b { display: block; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #ffc000; margin-top: 8px; } .af-top b:first-child { margin-top: 0; }
+.af-top p { margin: 2px 0 0; font-size: 13px; line-height: 1.35; color: #e6e7ea; } .af-top p em { font-style: normal; color: #ffc000; font-weight: 700; }
+.af-sel { display: grid; gap: 4px; } .af-sel span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
+.af-sel select { font: inherit; font-size: 15px; font-weight: 700; padding: 11px 12px; border-radius: 14px; border: 2px solid #ffc000; background: var(--card); color: inherit; width: 100%; }
+.af-list { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 6px 12px; }
+.af-h { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); padding: 6px 0; }
+.af-it { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.af-it i { font-style: normal; font-weight: 900; color: #b07d00; text-align: right; } .af-it b { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; } .af-it span { font-size: 11.5px; color: var(--mut); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.af-nota { font-size: 11px; color: var(--mut); text-align: center; margin: 0; }
 </style>
 
 <div class="px">
@@ -666,6 +706,16 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       </div>
 
       <div class="px-cards">
+        <button class="px-card px-in af-card" type="button" data-go="af" data-draw="af_card" hidden>
+          <span class="af-tx">
+            <span class="af-tag">CAMPANHA SELL-OUT</span>
+            <h3 data-draw="af_tit">Air Fryer</h3>
+            <span class="af-v"><small>até</small> R$ 350<small>,00</small></span>
+            <span class="af-r">em produtos bonificados que o cliente nunca comprou</span>
+            <span class="af-go">Ver itens por cliente →</span>
+          </span>
+          <span class="af-img" data-draw="af_img"></span>
+        </button>
         <button class="px-card px-in" type="button" data-go="mes">
           <span class="h"><span class="n">02</span><span class="go">→</span></span>
           <h3>Mês atual</h3>
@@ -856,6 +906,13 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="pil-premios" data-draw="pil_premios"></div>
       <div class="pil-nota">Prêmio para o cliente <b>sortear na loja</b>, pago em <b>bonificação de produtos</b> no valor indicado.</div>
       <div class="pil-itens" data-draw="pil_itens"></div>
+    </section>
+
+    <section data-page="af" id="air-fryer" class="px-wrap" style="gap: inherit" hidden>
+      <div class="px-page-head"><button class="px-back" type="button" data-go="home">← Início</button><h2>Campanha Sell-Out</h2></div>
+      <div class="af-top"><span class="af-pics" data-draw="af_img"></span><div data-draw="af_regras"></div></div>
+      <label class="af-sel"><span>Cliente</span><select data-draw="af_sel"></select></label>
+      <div class="af-list" data-draw="af_lista"></div>
     </section>
 
     <section data-page="camp" id="campanhas" class="px-wrap" style="gap: inherit" hidden>
@@ -1185,7 +1242,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   dash.draw('c5_r', (el) => { const r = pxOne('q4'); el.textContent = r ? (r.ritmo >= 1 ? 'do objetivo · no ritmo ✓' : 'do objetivo · abaixo do ritmo') : '—'; el.className = 'kl'; });
   dash.draw('q_ritmo', (el) => { const r = pxOne('q4'); if (!r) { el.textContent = '—'; return; } el.textContent = (r.ritmo >= 1 ? '✓ No ritmo' : '⚠ Abaixo do ritmo') + ' · esperado até hoje: ' + pxKg(r.esperado_kg) + ' kg'; el.className = 'px-rede-status ' + (r.ritmo >= 1 ? 'ok' : 'no'); });
   // Em novembro e dezembro o card do 4º tri vai para o topo, em destaque
-  dash.draw('c5_hl', (el) => { const p = pxOne('plano'); const m = p ? String(p.mes).split(' ')[0].toLowerCase() : ''; el.classList.toggle('hl', m === 'novembro' || m === 'dezembro'); });
+  dash.draw('c5_hl', (el) => { const p = pxOne('plano'); const m = p ? String(p.mes).split(' ')[0].toLowerCase() : ''; el.classList.toggle('hl', (m === 'novembro' || m === 'dezembro') && !pxOne('airfryer')); });
   dash.draw('c5_bar', (el) => { const r = pxOne('q4'); el.style.width = r ? Math.min(r.atingimento, 1) * 100 + '%' : '0'; el.style.background = r ? pxHex(r.ritmo) : ''; el.style.boxShadow = r ? '0 0 14px ' + pxHex(r.ritmo) : ''; });
   dash.draw('c5_esp', (el) => { const r = pxOne('q4'); el.style.left = r ? Math.min(r.esperado_kg / r.objetivo, 1) * 100 + '%' : '0'; });
   val('c5_falta', 'q4', 'falta', pxKg);
@@ -1454,7 +1511,26 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   addEventListener('resize', pxFill); setTimeout(pxFill, 50); setTimeout(pxFill, 600);
   dash.draw('c7', (el) => { const p = pxOne('proposta'); el.textContent = p ? String(Object.values(p).filter((r) => r.falta > 0).length) : '—'; });
 
-  const ids = {home: 'inicio', camp: 'campanhas', cmp: 'campanha', mes: 'mes-atual', prime: 'prime', ano: 'ano-2026', q4: 'objetivo-4tri', pos: 'positivacao', prop: 'proposta', pil: 'piloto'};
+
+  // ===== Air Fryer · Campanha Sell-Out =====
+  dash.draw('af_card', (el) => { const a = pxOne('airfryer'); el.hidden = !a; document.querySelector('.px')?.classList.toggle('af-on', !!a); });
+  dash.draw('af_img', (el) => { const a = pxOne('airfryer'); if (!a) return; el.replaceChildren(); const L = (a.srcs && a.srcs.length) ? a.srcs : [a.src];
+    L.forEach((u, i) => { if (i) el.appendChild(pxEl('i', 'af-ou', 'ou')); const im = document.createElement('img'); im.src = u; im.alt = (a.premios && a.premios[i] ? a.premios[i].nome : 'Prêmio'); el.appendChild(im); }); });
+  dash.draw('af_tit', (el) => { const a = pxOne('airfryer'); if (a) el.textContent = a.titulo; });
+  dash.draw('af_regras', (el) => { el.replaceChildren(); const a = pxOne('airfryer'); if (!a) return;
+    if (a.valor) el.appendChild(pxEl('span', 'af-tv', a.valor)); [['Regra', a.regra], ['Contrapartida', a.contrapartida], ['Sugestão de ação', a.sugestao]].forEach(([t, v]) => { el.appendChild(pxEl('b', '', t)); el.appendChild(pxEl('p', '', v)); }); });
+  const afCli = () => { const a = pxOne('airfryer'); if (!a) return []; const cl = (dash.data('clientes').data || []).filter((c) => a.cli[c.cod]);
+    return cl.sort((x, y) => (y.kg_2026 || 0) - (x.kg_2026 || 0) || String(x.razao_social).localeCompare(y.razao_social)); };
+  dash.draw('af_sel', (el) => { const a = pxOne('airfryer'); if (!a) return; const v = el.value; el.replaceChildren();
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Selecione o cliente'; el.appendChild(o0);
+    afCli().forEach((c) => { const o = document.createElement('option'); o.value = c.cod; o.textContent = c.razao_social + ' · ' + c.cod; el.appendChild(o); });
+    if (v) el.value = v; if (!el.dataset.on) { el.dataset.on = 1; el.addEventListener('change', () => dash.draw('af_lista')); } });
+  dash.draw('af_lista', (el) => { el.replaceChildren(); const a = pxOne('airfryer'); if (!a) return; const cod = document.querySelector('[data-draw="af_sel"]')?.value;
+    if (!cod) { el.appendChild(pxEl('p', 'af-nota', 'Selecione um cliente para ver os itens ' + (a.filtro ? a.filtro.texto + ' ' : '') + 'mais vendidos da Regional que ele não comprou em 2026.')); return; }
+    const h = pxEl('div', 'af-h'); h.append(pxEl('span', '', (a.filtro ? a.filtro.texto + ' · ' : '') + 'não comprou em 2026'), pxEl('span', '', 'clientes da Regional')); el.appendChild(h);
+    (a.cli[cod] || []).forEach((ix, n) => { const p = a.produtos[ix]; const r = pxEl('div', 'af-it'); r.append(pxEl('i', '', String(n + 1)), pxEl('b', '', p[0]), pxEl('span', '', p[1] + ' clientes')); el.appendChild(r); });
+    el.appendChild(pxEl('p', 'af-nota', 'Ordem: itens comprados pelo maior número de clientes da Regional em 2026' + (a.base ? ' · base de ' + a.base.split('-').reverse().slice(0, 2).join('/') : ''))); });
+  const ids = {home: 'inicio', af: 'air-fryer', camp: 'campanhas', cmp: 'campanha', mes: 'mes-atual', prime: 'prime', ano: 'ano-2026', q4: 'objetivo-4tri', pos: 'positivacao', prop: 'proposta', pil: 'piloto'};
   const show = (page) => {
     document.querySelectorAll('[data-page]').forEach((s) => { s.hidden = s.dataset.page !== page; });
     if (page === 'q4') { try { dash.draw('q4_meses'); } catch (e) {} }

@@ -4,7 +4,7 @@ Uso: python3 tools/build.py <extrato_dir> <AAAA-MM-DD atualização> "<Mês AAAA
 O extrato_dir precisa ter clients.json e out.json (formato do extrator).
 Os endereços (slugs) de cada RC ficam fixos em tools/rcs.json.
 """
-import json, os, secrets, sys, re
+import json, os, secrets, sys, re, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 T = os.path.join(ROOT, 'tools')
 SITE = os.path.join(ROOT, 'site')
@@ -100,6 +100,22 @@ for r in itens_rows: _cli_por_item.setdefault(r[2], set()).add(r[1])
 ranking = [{'item': k, 'n': len(v)} for k, v in sorted(_cli_por_item.items(), key=lambda kv: (-len(kv[1]), kv[0]))][:300]
 
 resumo = []
+# Air Fryer: ranking da Regional dos itens por nº de clientes que compraram em 2026 (tools/airfryer/itens2026.json = {data, linhas: [[cli, produto, kg]]})
+AF = None
+_afd = os.path.join(T, 'airfryer')
+if os.path.exists(os.path.join(_afd, 'itens2026.json')):
+    _j = json.load(open(os.path.join(_afd, 'itens2026.json'))); _cli = {}; _n = {}
+    for c_, p_, k_ in _j['linhas']:
+        if k_ > 0 and p_ not in _cli.setdefault(str(c_), set()):
+            _cli[str(c_)].add(p_); _n[p_] = _n.get(p_, 0) + 1
+    AF = {'cfg': json.load(open(os.path.join(_afd, 'airfryer.json'))), 'cli': _cli, 'n': _n, 'data': _j.get('data', ''),
+          'rank': sorted(_n, key=lambda p_: (-_n[p_], p_))}
+    _f = AF['cfg'].get('filtro')
+    if _f:  # teste 15/12: só a família (prefixo do nome) nas embalagens indicadas (fim do nome)
+        AF['rank'] = [p_ for p_ in AF['rank'] if p_.upper().startswith(_f['familia']) and any(p_.upper().replace(' ', '').endswith(e) for e in _f['embalagens'])]
+    os.makedirs(os.path.join(SITE, 'assets', 'campanhas'), exist_ok=True)
+    for _im in [AF['cfg']['img']] + [x['img'] for x in AF['cfg'].get('premios', [])]:
+        shutil.copy(os.path.join(_afd, _im), os.path.join(SITE, 'assets', 'campanhas', _im))
 # RCs pausados (ex.: desligados) não são regerados; a página fica com a última versão
 alvo = [c for c in alvo if not rcs[c].get('pausado')]
 # RCs só do gestor (ex.: Star Max/Fabiana, fora do Plano Performance): sem link próprio; a página fica só dentro do link do gestor.
@@ -276,6 +292,14 @@ for cod in alvo:
             fx['src'] = 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(T, 'piloto', fx['img'] + '.webp'), 'rb').read()).decode()
         pcomp = os.path.join(T, 'piloto', 'compras.json')
         d['piloto'] = [pcfg]; d['piloto_compras'] = [json.load(open(pcomp)) if os.path.exists(pcomp) else {}]
+    # 15/12/2026: card Air Fryer (Campanha Sell-Out) — só RCs com "airfryer": true em rcs.json (ou AIRFRYER=<cód>|todos para prévia)
+    if AF and (rcs[cod].get('airfryer') or os.environ.get('AIRFRYER') in (cod, 'todos')):
+        _ids = {}; _cl = {}
+        for c in cl:
+            _comp = AF['cli'].get(str(c['cod']), set())
+            _l = [p_ for p_ in AF['rank'] if p_ not in _comp][:AF['cfg'].get('n', 20)]
+            _cl[str(c['cod'])] = [_ids.setdefault(p_, len(_ids)) for p_ in _l]
+        d['airfryer'] = [dict(AF['cfg'], src='../assets/campanhas/' + AF['cfg']['img'], srcs=['../assets/campanhas/' + x['img'] for x in AF['cfg'].get('premios', [])], produtos=[[p_, AF['n'][p_]] for p_ in sorted(_ids, key=_ids.get)], cli=_cl, base=AF['data'])]
     html = (HEAD % nome.title()) + styles + '\n</head><body>\n<div id="dash-root">' + markup + '</div>\n<script>window.__DATA = ' + json.dumps(d, ensure_ascii=False) + ';</script>\n' + SHIM + script + '\n<script>dash._runAll(); let __t, __w = innerWidth; addEventListener("resize", () => { if (innerWidth === __w) return; __w = innerWidth; clearTimeout(__t); __t = setTimeout(() => dash._runAll(), 200); });</script>\n</body></html>\n'
     if rcs[cod].get('so_gestor'):
         SO_GESTOR[rcs[cod]['slug']] = html
