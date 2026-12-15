@@ -37,6 +37,7 @@
 .fx-n{font-size:10.5px;color:#b42323;margin:4px 2px 0}
 .selw{position:relative;display:block;margin-top:10px}.selw select{appearance:none;-webkit-appearance:none;width:100%;border:0;border-radius:16px;background:#16181d;color:#fff;font:800 14px/1.2 inherit;font-family:inherit;padding:14px 40px 14px 16px;cursor:pointer;box-shadow:0 10px 22px -16px rgba(0,0,0,.6)}
 .selw i{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#ffc000;font-style:normal;pointer-events:none;font-size:16px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rbv{white-space:nowrap;background:#ffc000;color:#16181d;font-size:10px;font-weight:800;border-radius:8px;padding:2px 7px;margin-right:auto;margin-left:8px;align-self:center}
 @media (max-width:500px){.phone{margin:0 !important;border-radius:0 !important;height:100dvh !important;min-height:0 !important;box-shadow:none !important}}
 .nav{flex:none}
 </style></head><body>
@@ -46,14 +47,14 @@
 const D={"data":"15/12","redes":[{"cod":"3181","rede":"REDE AGRO SNOOP","obj":100000,"real":129600,"g":[{"k":"G1","obj":12900,"real":12964},{"k":"G2","obj":18000,"real":23377},{"k":"G3","obj":35000,"real":36440}],"cart":0},{"cod":"176","rede":"REDE R J COSTA SHOPPING DOS ANIMAIS","obj":76000,"real":80883,"g":[{"k":"G1","obj":19500,"real":14855},{"k":"G2","obj":10300,"real":8934},{"k":"G3","obj":32400,"real":24739}],"cart":0},{"cod":"5013","rede":"AGROPECUARIA SERRANO LTDA","obj":25000,"real":26255,"g":[{"k":"G1","obj":2400,"real":2165},{"k":"G2","obj":3500,"real":5524},{"k":"G3","obj":9000,"real":8887}],"cart":0},{"cod":"757","rede":"REDE AGROPECUARIA DO MANE","obj":80000,"real":83942,"g":[{"k":"G1","obj":20000,"real":13918},{"k":"G2","obj":18000,"real":30493},{"k":"G3","obj":22000,"real":24881}],"cart":0},{"cod":"2667","rede":"REDE CONTATO PET CENTER","obj":55000,"real":59219,"g":[{"k":"G1","obj":10600,"real":10344},{"k":"G2","obj":13300,"real":13529},{"k":"G3","obj":23300,"real":22920}],"cart":1636},{"cod":"309","rede":"REDE AGROPET MINEIRO","obj":76000,"real":63026,"g":[{"k":"G1","obj":13000,"real":9998},{"k":"G2","obj":18000,"real":19630},{"k":"G3","obj":32000,"real":21459}],"cart":0},{"cod":"1406","rede":"REDE CAOCHORRO (ANTIGA PADOVANI)","obj":15000,"real":8193,"g":[{"k":"G1","obj":2100,"real":2607},{"k":"G2","obj":2400,"real":3252},{"k":"G3","obj":2250,"real":1924}],"cart":1179},{"cod":"20604","rede":"J C BETTINARDI BETTINARDI E CIA LTDA","obj":19500,"real":14435,"g":[{"k":"G1","obj":5300,"real":3284},{"k":"G2","obj":5600,"real":2568},{"k":"G3","obj":8600,"real":3972}],"cart":7946}]};
 const f=n=>Math.round(n).toLocaleString('pt-BR');
 const tone=p=>p>=1?'#0f9d6b':p>=.8?'#c98a00':'#d64545';
-const G={G1:'FN Fresh · FN Vet · Pet Care',G2:'FN Life · FN Pro',G3:'Origens'}, PCT={G1:3,G2:2,G3:1};
+const G={G1:'FN Fresh · FN Vet · Pet Care',G2:'FN Life · FN Pro',G3:'Origens'}, PCT={G1:4,G2:3,G3:2}, PCT_VOL=1;
 const L=D.redes.map(r=>Object.assign(r,{p:r.real/r.obj})).sort((a,b)=>a.p-b.p);
 const ok=L.filter(r=>r.p>=1).length, falta=L.reduce((a,r)=>a+Math.max(r.obj-r.real,0),0);
 let sel=0;
 const card=r=>`<div class="card${r.p>=1?' ok':''}"><div class="sub">Cód. ${r.cod}</div>
- <div class="tot num"><b style="color:${tone(r.p)}">${Math.round(r.p*100)}%</b><span>${f(r.real)} de ${f(r.obj)} kg</span></div>
+ <div class="tot num"><b style="color:${tone(r.p)}">${Math.round(r.p*100)}%</b><span class="rbv">rebate ${PCT_VOL}%</span><span>${f(r.real)} de ${f(r.obj)} kg</span></div>
  <div class="trk"><i style="width:${Math.min(r.p,1)*100}%;background:${tone(r.p)}"></i></div>
- ${r.p>=1?`<div class="fx ok">✓ Volume total atingido · rebate liberado ${r.g.filter(g=>g.real>=g.obj).length?'em '+r.g.filter(g=>g.real>=g.obj).map(g=>PCT[g.k]+'%').join(' + '):'nas famílias que baterem'}</div>`:`<div class="fx"><span>Falta vender no total</span><b>${f(r.obj-r.real)} kg</b></div>`}
+ ${r.p>=1?`<div class="fx ok">✓ Volume total atingido · rebate liberado em ${[PCT_VOL+'% volume geral'].concat(r.g.filter(g=>g.real>=g.obj).map(g=>PCT[g.k]+'%')).join(' + ')}</div>`:`<div class="fx"><span>Falta vender no total</span><b>${f(r.obj-r.real)} kg</b></div>`}
  <div class="gr num">${r.g.map(g=>{const p=g.obj?g.real/g.obj:0;const gb=g.real>=g.obj, lib=gb&&r.p>=1;
   return `<div class="${lib?'lib':''}"><span class="rb">rebate ${PCT[g.k]||''}%</span><span class="gl">${G[g.k]||g.k}</span><b style="color:${tone(p)}">${Math.round(p*100)}%</b>${f(g.real)} / ${f(g.obj)}<em class="${gb?'ok':''}">${lib?'✓ '+PCT[g.k]+'% garantido':gb?'✓ atingido':'faltam '+f(g.obj-g.real)+' kg'}</em></div>`}).join('')}</div></div>`;
 function draw(){document.getElementById('app').innerHTML=`<div class="bk"><span>←</span><div><h1>Star Max</h1><p>dados de ${D.data}</p></div></div>

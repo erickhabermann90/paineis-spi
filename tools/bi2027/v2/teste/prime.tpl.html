@@ -37,6 +37,7 @@
 .fx-n{font-size:10.5px;color:#b42323;margin:4px 2px 0}
 .selw{position:relative;display:block;margin-top:10px}.selw select{appearance:none;-webkit-appearance:none;width:100%;border:0;border-radius:16px;background:#16181d;color:#fff;font:800 14px/1.2 inherit;font-family:inherit;padding:14px 40px 14px 16px;cursor:pointer;box-shadow:0 10px 22px -16px rgba(0,0,0,.6)}
 .selw i{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#ffc000;font-style:normal;pointer-events:none;font-size:16px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rbv{white-space:nowrap;background:#ffc000;color:#16181d;font-size:10px;font-weight:800;border-radius:8px;padding:2px 7px;margin-right:auto;margin-left:8px;align-self:center}
 </style></head><body>
 <div class="phone"><div class="scroll" id="app"></div>
 <div class="nav"><button><span>🛒</span>Mês atual</button></div></div>
@@ -44,14 +45,14 @@
 const D=/*DATA*/;
 const f=n=>Math.round(n).toLocaleString('pt-BR');
 const tone=p=>p>=1?'#0f9d6b':p>=.8?'#c98a00':'#d64545';
-const G={G1:'FN Fresh · FN Vet · Pet Care',G2:'FN Life · FN Pro',G3:'Origens'}, PCT={G1:3,G2:2,G3:1};
+const G={G1:'FN Fresh · FN Vet · Pet Care',G2:'FN Life · FN Pro',G3:'Origens'}, PCT={G1:4,G2:3,G3:2}, PCT_VOL=1;
 const L=D.redes.map(r=>Object.assign(r,{p:r.real/r.obj})).sort((a,b)=>a.p-b.p);
 const ok=L.filter(r=>r.p>=1).length, falta=L.reduce((a,r)=>a+Math.max(r.obj-r.real,0),0);
 let sel=0;
 const card=r=>`<div class="card${r.p>=1?' ok':''}"><div class="sub">Cód. ${r.cod}</div>
- <div class="tot num"><b style="color:${tone(r.p)}">${Math.round(r.p*100)}%</b><span>${f(r.real)} de ${f(r.obj)} kg</span></div>
+ <div class="tot num"><b style="color:${tone(r.p)}">${Math.round(r.p*100)}%</b><span class="rbv">rebate ${PCT_VOL}%</span><span>${f(r.real)} de ${f(r.obj)} kg</span></div>
  <div class="trk"><i style="width:${Math.min(r.p,1)*100}%;background:${tone(r.p)}"></i></div>
- ${r.p>=1?`<div class="fx ok">✓ Volume total atingido · rebate liberado ${r.g.filter(g=>g.real>=g.obj).length?'em '+r.g.filter(g=>g.real>=g.obj).map(g=>PCT[g.k]+'%').join(' + '):'nas famílias que baterem'}</div>`:`<div class="fx"><span>Falta vender no total</span><b>${f(r.obj-r.real)} kg</b></div>`}
+ ${r.p>=1?`<div class="fx ok">✓ Volume total atingido · rebate liberado em ${[PCT_VOL+'% volume geral'].concat(r.g.filter(g=>g.real>=g.obj).map(g=>PCT[g.k]+'%')).join(' + ')}</div>`:`<div class="fx"><span>Falta vender no total</span><b>${f(r.obj-r.real)} kg</b></div>`}
  <div class="gr num">${r.g.map(g=>{const p=g.obj?g.real/g.obj:0;const gb=g.real>=g.obj, lib=gb&&r.p>=1;
   return `<div class="${lib?'lib':''}"><span class="rb">rebate ${PCT[g.k]||''}%</span><span class="gl">${G[g.k]||g.k}</span><b style="color:${tone(p)}">${Math.round(p*100)}%</b>${f(g.real)} / ${f(g.obj)}<em class="${gb?'ok':''}">${lib?'✓ '+PCT[g.k]+'% garantido':gb?'✓ atingido':'faltam '+f(g.obj-g.real)+' kg'}</em></div>`}).join('')}</div></div>`;
 function draw(){document.getElementById('app').innerHTML=`<div class="bk"><span>←</span><div><h1>Star Max</h1><p>dados de ${D.data}</p></div></div>

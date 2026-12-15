@@ -79,7 +79,7 @@ function ficha(c,k){ k=k||6;
 ${tot?`<div class="card prime"><div class="ch"><b>Objetivo Star Max${c.reb_rede?' · rede':''}</b><small>${c.reb_rede?'todas as lojas':''}</small></div>
  <div class="pv num"><b style="color:${tone(tot.realizado/tot.objetivo)}">${Math.round(tot.realizado/tot.objetivo*100)}%</b><span>${kg(tot.realizado)} de ${kg(tot.objetivo)}${tot.realizado<tot.objetivo?` · faltam <b style="font-size:13px;color:#d64545">${kg(tot.objetivo-tot.realizado)}</b>`:''}</span></div>
  <div class="trk"><i style="width:${Math.min(tot.realizado/tot.objetivo,1)*100}%;background:${tone(tot.realizado/tot.objetivo)}"></i></div>
- <div class="gr num">${gs.map(g=>`<div><span class="gl">${({G1:'FN Fresh · FN Vet · Pet Care 3%',G2:'FN Life · FN Pro 2%',G3:'Origens 1%'})[g.grupo]||g.grupo}</span><b style="color:${tone(g.realizado/g.objetivo)}">${Math.round(g.realizado/g.objetivo*100)}%</b>${kg(g.realizado)} / ${kg(g.objetivo)}</div>`).join('')}</div></div>`:''}
+ <div class="gr num">${gs.map(g=>`<div><span class="gl">${({G1:'FN Fresh · FN Vet · Pet Care 4%',G2:'FN Life · FN Pro 3%',G3:'Origens 2%'})[g.grupo]||g.grupo}</span><b style="color:${tone(g.realizado/g.objetivo)}">${Math.round(g.realizado/g.objetivo*100)}%</b>${kg(g.realizado)} / ${kg(g.objetivo)}</div>`).join('')}</div></div>`:''}
 <div class="card"><div class="ch"><b>Produtos que compra</b><small>${DD.itens_txt}</small></div>
  ${its.map(([p,v])=>`<div class="row num"><div><div class="p">${PR[p]}</div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div><div class="v">${kg(v)}</div></div>`).join('')||'<div class="note">Sem compras no período.</div>'}
  ${c.itens.length>k?`<button class="more" id="more">${showAll?'mostrar menos':'ver mais · '+c.itens.length+' produtos'}</button>`:''}</div>
