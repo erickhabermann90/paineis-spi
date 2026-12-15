@@ -112,7 +112,9 @@ if os.path.exists(os.path.join(_afd, 'itens2026.json')):
           'rank': sorted(_n, key=lambda p_: (-_n[p_], p_))}
     _f = AF['cfg'].get('filtro')
     if _f:  # teste 15/12: só a família (prefixo do nome) nas embalagens indicadas (fim do nome)
-        AF['rank'] = [p_ for p_ in AF['rank'] if p_.upper().startswith(_f['familia']) and any(p_.upper().replace(' ', '').endswith(e) for e in _f['embalagens'])]
+        _ok = lambda p_: p_.upper().startswith(_f['familia']) and any(p_.upper().replace(' ', '').endswith(e) for e in _f['embalagens'])
+        AF['rank2'] = [p_ for p_ in AF['rank'] if not _ok(p_)]  # demais itens (botão "ver demais itens")
+        AF['rank'] = [p_ for p_ in AF['rank'] if _ok(p_)]
     os.makedirs(os.path.join(SITE, 'assets', 'campanhas'), exist_ok=True)
     for _im in [AF['cfg']['img']] + [x['img'] for x in AF['cfg'].get('premios', [])]:
         shutil.copy(os.path.join(_afd, _im), os.path.join(SITE, 'assets', 'campanhas', _im))
@@ -294,12 +296,14 @@ for cod in alvo:
         d['piloto'] = [pcfg]; d['piloto_compras'] = [json.load(open(pcomp)) if os.path.exists(pcomp) else {}]
     # 15/12/2026: card Air Fryer (Campanha Sell-Out) — só RCs com "airfryer": true em rcs.json (ou AIRFRYER=<cód>|todos para prévia)
     if AF and (rcs[cod].get('airfryer') or os.environ.get('AIRFRYER') in (cod, 'todos')):
-        _ids = {}; _cl = {}
+        _ids = {}; _cl = {}; _cl2 = {}
         for c in cl:
             _comp = AF['cli'].get(str(c['cod']), set())
             _l = [p_ for p_ in AF['rank'] if p_ not in _comp][:AF['cfg'].get('n', 20)]
             _cl[str(c['cod'])] = [_ids.setdefault(p_, len(_ids)) for p_ in _l]
-        d['airfryer'] = [dict(AF['cfg'], src='../assets/campanhas/' + AF['cfg']['img'], srcs=['../assets/campanhas/' + x['img'] for x in AF['cfg'].get('premios', [])], produtos=[[p_, AF['n'][p_]] for p_ in sorted(_ids, key=_ids.get)], cli=_cl, base=AF['data'])]
+            if AF.get('rank2'):
+                _cl2[str(c['cod'])] = [_ids.setdefault(p_, len(_ids)) for p_ in [p_ for p_ in AF['rank2'] if p_ not in _comp][:AF['cfg'].get('n', 20)]]
+        d['airfryer'] = [dict(AF['cfg'], src='../assets/campanhas/' + AF['cfg']['img'], srcs=['../assets/campanhas/' + x['img'] for x in AF['cfg'].get('premios', [])], produtos=[[p_, AF['n'][p_]] for p_ in sorted(_ids, key=_ids.get)], cli=_cl, cli2=_cl2, base=AF['data'])]
     html = (HEAD % nome.title()) + styles + '\n</head><body>\n<div id="dash-root">' + markup + '</div>\n<script>window.__DATA = ' + json.dumps(d, ensure_ascii=False) + ';</script>\n' + SHIM + script + '\n<script>dash._runAll(); let __t, __w = innerWidth; addEventListener("resize", () => { if (innerWidth === __w) return; __w = innerWidth; clearTimeout(__t); __t = setTimeout(() => dash._runAll(), 200); });</script>\n</body></html>\n'
     if rcs[cod].get('so_gestor'):
         SO_GESTOR[rcs[cod]['slug']] = html

@@ -670,6 +670,8 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .af-h { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); padding: 6px 0; }
 .af-it { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .af-it i { font-style: normal; font-weight: 900; color: #b07d00; text-align: right; } .af-it b { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; } .af-it span { font-size: 11.5px; color: var(--mut); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.af-btn { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; text-align: center; margin: 10px 0 4px; padding: 10px; border-radius: 12px; border: 1.5px solid #16181d; font-size: 13px; font-weight: 800; }
+.af-mais { border-top: 2px solid #16181d; margin-top: 4px; } .af-mais .af-it i { color: var(--mut); }
 .af-nota { font-size: 11px; color: var(--mut); text-align: center; margin: 0; }
 </style>
 
@@ -1528,7 +1530,14 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   dash.draw('af_lista', (el) => { el.replaceChildren(); const a = pxOne('airfryer'); if (!a) return; const cod = document.querySelector('[data-draw="af_sel"]')?.value;
     if (!cod) { el.appendChild(pxEl('p', 'af-nota', 'Selecione um cliente para ver os itens ' + (a.filtro ? a.filtro.texto + ' ' : '') + 'mais vendidos da Regional que ele não comprou em 2026.')); return; }
     const h = pxEl('div', 'af-h'); h.append(pxEl('span', '', (a.filtro ? a.filtro.texto + ' · ' : '') + 'não comprou em 2026'), pxEl('span', '', 'clientes da Regional')); el.appendChild(h);
-    (a.cli[cod] || []).forEach((ix, n) => { const p = a.produtos[ix]; const r = pxEl('div', 'af-it'); r.append(pxEl('i', '', String(n + 1)), pxEl('b', '', p[0]), pxEl('span', '', p[1] + ' clientes')); el.appendChild(r); });
+    const lin = (ix, n) => { const p = a.produtos[ix]; const r = pxEl('div', 'af-it'); r.append(pxEl('i', '', String(n + 1)), pxEl('b', '', p[0]), pxEl('span', '', p[1] + ' clientes')); return r; };
+    (a.cli[cod] || []).forEach((ix, n) => el.appendChild(lin(ix, n)));
+    const o2 = (a.cli2 && a.cli2[cod]) || [];
+    if (o2.length) { const bx = pxEl('div', 'af-mais'); bx.hidden = true; const h2 = pxEl('div', 'af-h'); h2.append(pxEl('span', '', 'Demais itens · não comprou em 2026'), pxEl('span', '', 'clientes da Regional')); bx.appendChild(h2);
+      o2.forEach((ix, n) => bx.appendChild(lin(ix, n)));
+      const bt = pxEl('button', 'af-btn', 'Ver demais itens (' + o2.length + ')'); bt.type = 'button';
+      bt.addEventListener('click', () => { bx.hidden = !bx.hidden; bt.textContent = bx.hidden ? 'Ver demais itens (' + o2.length + ')' : 'Ocultar demais itens'; });
+      el.append(bt, bx); }
     el.appendChild(pxEl('p', 'af-nota', 'Ordem: itens comprados pelo maior número de clientes da Regional em 2026' + (a.base ? ' · base de ' + a.base.split('-').reverse().slice(0, 2).join('/') : ''))); });
   const ids = {home: 'inicio', af: 'air-fryer', camp: 'campanhas', cmp: 'campanha', mes: 'mes-atual', prime: 'prime', ano: 'ano-2026', q4: 'objetivo-4tri', pos: 'positivacao', prop: 'proposta', pil: 'piloto'};
   const show = (page) => {
