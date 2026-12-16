@@ -128,3 +128,9 @@ window.__limpaStatus=async()=>{ if(!document.querySelector('button[aria-label*="
  const card=b.closest('filter-visual-card, [class*="filterCard"], .filter-card')||b.parentElement.parentElement;
  const l=[...card.querySelectorAll('button')].find(x=>/Limpar filtro/i.test(x.getAttribute('aria-label')||x.title||'')); if(!l) return 'sem botão';
  l.click(); await new Promise(r=>setTimeout(r,4000)); return card.innerText.replace(/\s+/g,' ').slice(0,60);};
+
+// 16/12/2026: seleção em segundo plano e limpeza de filtro de visual por nome
+window.__sel=(d,m)=>{window.__ok=false;(async()=>{try{window.__selLog=[await __setSel(1,d),await __setSel(2,m)];}catch(e){window.__selLog=String(e)} window.__ok=true})();};
+window.__limpaCard=async(nome)=>{ const vc=[...document.querySelectorAll('visual-container')][0]; vc?.querySelector('.visual')?.dispatchEvent(new MouseEvent('click',{bubbles:true})); await new Promise(r=>setTimeout(r,1500));
+ const c=[...document.querySelectorAll('.filter-card, [class*="filterCard"]')].find(e=>e.innerText.trim().startsWith(nome)&&!/\(Tudo\)/.test(e.innerText)); if(!c) return 'sem '+nome;
+ const l=[...c.querySelectorAll('button')].find(x=>/Limpar filtro/i.test(x.getAttribute('aria-label')||x.title||'')); l?.click(); await new Promise(r=>setTimeout(r,3000)); return l?'limpo '+nome:'sem botão '+nome;};

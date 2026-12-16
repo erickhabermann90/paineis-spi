@@ -10,27 +10,33 @@
   },
   "122174": {
     "nome": "YURI DELLA LIBERA UZZUN",
-    "slug": "yuri-2173aa"
+    "slug": "yuri-2173aa",
+    "airfryer": true
   },
   "127497": {
     "nome": "THIAGO JUNIOR BATISTA DOS SANTOS",
-    "slug": "thiago-44f458"
+    "slug": "thiago-44f458",
+    "airfryer": true
   },
   "130253": {
     "nome": "EDUARDO LEANDRO FERRAZ",
-    "slug": "eduardo-d07b65"
+    "slug": "eduardo-d07b65",
+    "airfryer": true
   },
   "133242": {
     "nome": "GABRIEL REGINALDO DA SILVA",
-    "slug": "gabriel-45eb60"
+    "slug": "gabriel-45eb60",
+    "airfryer": true
   },
   "138467": {
     "nome": "MAURICIO TAMBURO",
-    "slug": "mauricio-5dabb9"
+    "slug": "mauricio-5dabb9",
+    "airfryer": true
   },
   "162141": {
     "nome": "WILIAN LEONES",
-    "slug": "wilian-f02b2c"
+    "slug": "wilian-f02b2c",
+    "airfryer": true
   },
   "186166": {
     "nome": "MARCELO GALDINO DE ALMEIDA",
@@ -40,11 +46,13 @@
   "190423": {
     "nome": "MARIA FERNANDA CATARIN CORREA",
     "slug": "maria-cc285d",
-    "piloto": true
+    "piloto": true,
+    "airfryer": true
   },
   "23304": {
     "nome": "MARCOS FLEITAS XIMENES",
-    "slug": "marcos-fd259f"
+    "slug": "marcos-fd259f",
+    "airfryer": true
   },
   "191260": {
     "nome": "STAR MAX FABIANA CHIARINOTTI ROVERONI",
