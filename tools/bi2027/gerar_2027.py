@@ -69,6 +69,13 @@ ids = [str(c['cod']) for c in CL]
 mix_rc = round(sum(len(m12[c]) for c in ids if c in m12) / max(sum(1 for c in ids if c in m12), 1), 1)
 # 17/12/2026: frequência de compra (intervalo médio entre compras, FREQ MÉD DIAS do Histórico) por faixa, clientes ativos do RC
 _FX = [('até 15', 1, 15), ('16–30', 16, 30), ('31–45', 31, 45), ('46–60', 46, 60), ('60+', 61, 10**6)]
+# 17/12/2026: frequência e mix só mudam na 1ª atualização do mês (média dos últimos 6 meses fechados) → congela o intervalo de cada cliente por mês
+_fz_p = os.path.join(B, 'dados', f'freq_{COD}.json'); _mes_ref = str(P.get('atualizado_em', ''))[:7]
+_fz = json.load(open(_fz_p)) if os.path.exists(_fz_p) else {}
+if _fz.get('mes') != _mes_ref:
+    _fz = {'mes': _mes_ref, 'cli': {str(c['cod']): c.get('freq_media_dias') or 0 for c in CL}}
+    json.dump(_fz, open(_fz_p, 'w'))
+for c in CL: c['freq_media_dias'] = _fz['cli'].get(str(c['cod']), c.get('freq_media_dias') or 0)
 _fv = [c.get('freq_media_dias') or 0 for c in CL]
 _freq = {'fx': [[n, sum(1 for v in _fv if a <= v <= b)] for n, a, b in _FX], 'novo': sum(1 for v in _fv if not v),
          'media': round(sum(v for v in _fv if v) / max(sum(1 for v in _fv if v), 1)),

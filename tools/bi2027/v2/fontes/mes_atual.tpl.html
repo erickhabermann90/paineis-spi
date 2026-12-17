@@ -40,6 +40,8 @@
 .nav button span{width:40px;height:30px;border-radius:12px;display:grid;place-items:center;font-size:16px;background:#f3f1ea}
 .nav button.on span{background:#16181d}.nav button.on{color:#16181d}
 .hrow{justify-content:flex-start;gap:10px;align-items:baseline}.hrow span{text-align:left;font-size:12.5px}
+.d-n{background:#f0ede6;color:#8a8c94}
+.g span.z{color:#c4c2bb!important;font-weight:600}
 </style></head><body>
 <div class="phone">
  <div class="head">
@@ -60,11 +62,12 @@ document.getElementById('hero').innerHTML=`<div class="cap">Clientes no mês</di
  <div class="hrow"><b class="num">${com+ped}</b><span>de ${R.length} clientes com pedido</span></div>
  <div class="stats num"><div>faturado<b>${t(tot[0])}</b></div><div>carteira<b>${t(tot[1])}</b></div><div>sem pedido<b style="color:#ff8f8f">${sem}</b></div></div>`;
 const tone=p=>p>=1?'#0f9d6b':p>=.8?'#e0a800':'#e05252';
-const dclass=r=>r.dias>15?'d-b':'d-ok';  // 17/12: vermelho acima de 15 dias sem compra
+const nunca=r=>!r.dias&&!r.base&&!r.fat&&!r.cart;  // 17/12: cliente sem nenhuma compra registrada (não é "0 dias")
+const dclass=r=>nunca(r)?'d-n':r.dias>15?'d-b':'d-ok';  // 17/12: vermelho acima de 15 dias sem compra
 const F=[['Todos',()=>true],['Sem pedido',r=>!r.vend],['Tempo sem compra',()=>true,(a,b)=>b.dias-a.dias||b.base-a.base]];
-let cur=0;
+let cur=+(new URLSearchParams(location.search).get('f')||0)||0;  // 17/12: atalho da tela inicial (?f=1 sem pedido, ?f=2 tempo sem compra)
 function draw(){document.getElementById('chips').innerHTML=F.map((x,i)=>`<button class="${i===cur?'on':''}" onclick="cur=${i};draw()">${x[0]}<small>${R.filter(x[1]).length}</small></button>`).join('');
  document.getElementById('list').innerHTML=R.filter(F[cur][1]).sort(F[cur][2]||((a,b)=>b.base-a.base)).map(r=>{
-  return `<div class="r"><div class="g num"><div class="nm">${r.nome}</div><span>${f(r.base)}</span><span class="o">${r.fat?f(r.fat):'—'}</span><span class="cart">${r.cart?f(r.cart):'—'}</span><span class="dd ${dclass(r)}">${r.dias}</span></div></div>`}).join('');}
+  return `<div class="r"><div class="g num"><div class="nm">${r.nome}</div><span class="${r.base?'':'z'}">${r.base?f(r.base):'—'}</span><span class="o ${r.fat?'':'z'}">${r.fat?f(r.fat):'—'}</span><span class="cart ${r.cart?'':'z'}">${r.cart?f(r.cart):'—'}</span><span class="dd ${dclass(r)}">${nunca(r)?'—':r.dias}</span></div></div>`}).join('');}
 draw();
 </script></body></html>

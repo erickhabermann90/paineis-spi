@@ -44,17 +44,18 @@
 <script>
 const D=/*DATA*/;
 const f=n=>Math.round(n).toLocaleString('pt-BR');
+const T=n=>Math.abs(n)>=1000?(n/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' t':f(n)+' kg';  // 17/12: toneladas como no resto do BI; abaixo de 1 t fica em kg
 const tone=p=>p>=1?'#0f9d6b':p>=.8?'#c98a00':'#d64545';
 const G={G1:'FN Fresh · FN Vet · Pet Care',G2:'FN Life · FN Pro',G3:'Origens'}, PCT={G1:4,G2:3,G3:2}, PCT_VOL=1;
 const L=D.redes.map(r=>Object.assign(r,{p:r.real/r.obj})).sort((a,b)=>a.p-b.p);
 const ok=L.filter(r=>r.p>=1).length, falta=L.reduce((a,r)=>a+Math.max(r.obj-r.real,0),0);
 let sel=0;
 const card=r=>`<div class="card${r.p>=1?' ok':''}"><div class="sub">Cód. ${r.cod}</div>
- <div class="tot num"><b style="color:${tone(r.p)}">${Math.round(r.p*100)}%</b><span class="rbv">rebate ${PCT_VOL}%</span><span>${f(r.real)} de ${f(r.obj)} kg</span></div>
+ <div class="tot num"><b style="color:${tone(r.p)}">${Math.round(r.p*100)}%</b><span class="rbv">rebate ${PCT_VOL}%</span><span>${T(r.real)} de ${T(r.obj)}</span></div>
  <div class="trk"><i style="width:${Math.min(r.p,1)*100}%;background:${tone(r.p)}"></i></div>
- ${r.p>=1?`<div class="fx ok">✓ Volume total atingido · rebate liberado em ${[PCT_VOL+'% volume geral'].concat(r.g.filter(g=>g.real>=g.obj).map(g=>PCT[g.k]+'%')).join(' + ')}</div>`:`<div class="fx"><span>Falta vender no total</span><b>${f(r.obj-r.real)} kg</b></div>`}
+ ${r.p>=1?`<div class="fx ok">✓ Volume total atingido · rebate liberado em ${[PCT_VOL+'% volume geral'].concat(r.g.filter(g=>g.real>=g.obj).map(g=>PCT[g.k]+'%')).join(' + ')}</div>`:`<div class="fx"><span>Falta vender no total</span><b>${T(r.obj-r.real)}</b></div>`}
  <div class="gr num">${r.g.map(g=>{const p=g.obj?g.real/g.obj:0;const gb=g.real>=g.obj, lib=gb&&r.p>=1;
-  return `<div class="${lib?'lib':''}"><span class="rb">rebate ${PCT[g.k]||''}%</span><span class="gl">${G[g.k]||g.k}</span><b style="color:${tone(p)}">${Math.round(p*100)}%</b>${f(g.real)} / ${f(g.obj)}<em class="${gb?'ok':''}">${lib?'✓ '+PCT[g.k]+'% garantido':gb?'✓ atingido':'faltam '+f(g.obj-g.real)+' kg'}</em></div>`}).join('')}</div></div>`;
+  return `<div class="${lib?'lib':''}"><span class="rb">rebate ${PCT[g.k]||''}%</span><span class="gl">${G[g.k]||g.k}</span><b style="color:${tone(p)}">${Math.round(p*100)}%</b>${T(g.real)} de ${T(g.obj)}<em class="${gb?'ok':''}">${lib?'✓ '+PCT[g.k]+'% garantido':gb?'✓ atingido':'faltam '+T(g.obj-g.real)}</em></div>`}).join('')}</div></div>`;
 function draw(){document.getElementById('app').innerHTML=`<div class="bk"><span>←</span><div><h1>Star Max</h1><p>dados de ${D.data}</p></div></div>
 <div class="hero"><div class="cap">Redes Star Max</div><div class="hs num"><div>redes<b>${L.length}</b></div><div>atingidas<b style="color:#5fe0a8">${ok}</b></div><div>falta vender<b>${(falta/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} t</b></div></div></div>
 <label class="selw"><span class="sr">Rede</span><select id="rede" aria-label="Escolher rede">${L.map((r,i)=>`<option value="${i}"${i===sel?' selected':''}>${r.rede} · ${Math.round(r.p*100)}%</option>`).join('')}</select><i aria-hidden="true">▾</i></label>

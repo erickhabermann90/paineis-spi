@@ -55,7 +55,7 @@ body{background:var(--bg)}@media (min-width:500px){body{background:#d9d5ca}}
 <script>
 const DD=/*DATA*/, PR=DD.produtos;
 const f=n=>Math.round(n).toLocaleString('pt-BR'), t=n=>(n/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' t';
-const kg=n=>n>=1000?t(n):f(n)+' kg';
+const kg=n=>!n?'—':n>=1000?t(n):f(n)+' kg';
 const tone=p=>p>=1?'#0f9d6b':p>=.8?'#c98a00':'#d64545';
 let showAll=false, showPos=false, q='';
 function lista(){ const qq=q.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
@@ -68,13 +68,13 @@ function lista(){ const qq=q.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase
  document.querySelector('.scroll').scrollTop=0; }
 function ficha(c,k){ k=k||6;
  const R5=r=>Object.assign({},r,{objetivo:r.objetivo*(r.fator??1.05),realizado:r.realizado+(r.carteira||0)}), tot=(x=>x&&R5(x))(c.reb.find(r=>r.grupo==='Total')), gs=c.reb.filter(r=>r.grupo!=='Total').map(R5);
- const ritmo=c.dias<45?['','#e3f5ed','#0f9d6b']:c.dias<60?['','#fff4d6','#b07d00']:['','#fde4e4','#d64545'];
+ const ritmo=c.dias>15?['','#fde4e4','#d64545']:['','#e3f5ed','#0f9d6b'];  // 17/12: mesma regra do Mês atual (vermelho acima de 15 dias)
  const its=showAll?c.itens:c.itens.slice(0,k), pos=showPos?c.posit:c.posit.slice(0,k), mx=c.itens[0]?c.itens[0][1]:1;
  document.getElementById('app').innerHTML=`
 <div class="bk"><span onclick="location.hash=''" style="cursor:pointer">←</span><div><h1>${c.nome}</h1><p>Cód. ${c.cod}${c.rede&&c.rede!=='SEM REDE'?' · '+c.rede:''}</p></div></div>
-<div class="chips"><span class="chip" style="background:${ritmo[1]};color:${ritmo[2]}">última compra há ${c.dias} ${c.dias===1?'dia':'dias'}</span>${tot?'<span class="chip" style="background:#ffc000;color:#16181d">Star Max</span>':''}</div>
+<div class="chips">${!c.dias&&!c.med26&&!c.mes?'<span class="chip" style="background:#f0ede6;color:#8a8c94">sem compras registradas</span>':`<span class="chip" style="background:${ritmo[1]};color:${ritmo[2]}">última compra há ${c.dias} ${c.dias===1?'dia':'dias'}</span>`}${tot?'<span class="chip" style="background:#ffc000;color:#16181d">Star Max</span>':''}</div>
 <div class="hero"><div class="cap">Média mensal</div>
- <div class="mm num"><div><small>${DD.ano0}</small><b>${kg(c.med26)}</b></div><div class="ar" style="color:#9fa1a9">→</div><div><small>${DD.ano1}</small><b style="color:#ffc000">${c.med27==null?'—':kg(c.med27)}</b></div></div>
+ <div class="mm num"><div><small>média por mês em ${DD.ano0}</small><b>${kg(c.med26)}</b></div>${c.med27==null?'':`<div class="ar" style="color:#9fa1a9">→</div><div><small>${DD.ano1}</small><b style="color:#ffc000">${kg(c.med27)}</b></div>`}</div>
  <div class="hs num"><div>faturado mês<b>${kg(c.mes)}</b></div><div>carteira<b>${kg(c.cart)}</b></div><div>média 3 meses<b>${kg(c.med3)}</b></div></div></div>
 ${tot?`<div class="card prime"><div class="ch"><b>Objetivo Star Max${c.reb_rede?' · rede':''}</b><small>${c.reb_rede?'todas as lojas':''}</small></div>
  <div class="pv num"><b style="color:${tone(tot.realizado/tot.objetivo)}">${Math.round(tot.realizado/tot.objetivo*100)}%</b><span>${kg(tot.realizado)} de ${kg(tot.objetivo)}${tot.realizado<tot.objetivo?` · faltam <b style="font-size:13px;color:#d64545">${kg(tot.objetivo-tot.realizado)}</b>`:''}</span></div>

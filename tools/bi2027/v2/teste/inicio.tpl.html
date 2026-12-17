@@ -156,6 +156,8 @@ body{background:var(--bg)}@media (min-width:500px){body{background:#d9d5ca}}
 .fqs-r em{font-style:normal;color:#0f9d6b;font-weight:700}.fqs-r em.late{color:#d64545}.fqs-v{color:var(--mut);font-size:12.5px;padding:14px 0}
 .leg3 .cc{margin-left:auto;color:#9fa1a9;white-space:nowrap}.leg3 .cc b{color:#c9cad0;font-weight:700}
 .cps .cx{display:block;font-style:normal;font-size:10.5px;font-weight:500;opacity:.75;margin-top:2px}
+[data-go]{cursor:pointer}.rg.go b::after{content:" ›";color:var(--mut)}.cps [data-go] b::after{content:" ›";opacity:.7}
+.fqs-r em.nd{color:#8a8c94}
 </style></head><body>
 <div class="phone" id="app"></div>
 <script>
@@ -183,14 +185,14 @@ function heroHTML(m){ const v=per(m), vd=v.fat+v.cart, p=vd/v.obj, q=v.fat/v.obj
   <div class="big"><b class="num" data-n="${Math.round(q*100)}">0%</b><span>${fe?'realizado':'faturado'} de ${tn(v.obj)}</span></div>
   <div class="trk-w"><div class="trk"><i class="f" data-w="${W(q)}"></i><i class="c" data-w="${W(p)-W(q)}"></i></div>${TK.map(t=>`<div class="cp ${p>=t?'ok':''}" style="left:${t/1.1*100}%"></div>`).join('')}</div>
   <div class="leg3 num"><span>${fe?`realizado <b>${tn(v.fat)}</b>`:`faturado <b>${tn(v.fat)}</b> · carteira <b>${tn(v.cart)}</b>`}</span>${!fe&&v.cart>0?`<span class="cc">com carteira <b>${Math.round(p*100)}%</b></span>`:''}${v.st==='atual'&&PR&&v.exc?`<span class="ex">com o excedente do tri <b>${Math.round((vd+v.exc)/v.obj*100)}%</b></span>`:''}</div>
-  <div class="cps num"><span class="${g<=0?'ok':'nx'}">${g<=0?`<b>✓ Objetivo batido</b>`:`${fe?'Ficou faltando':'Falta vender'} <b>${tn(g)}</b>${v.cart>0&&!fe?`<em class="cx">a carteira de ${tn(v.cart)} já está descontada</em>`:''}`}</span></div>`;}
+  <div class="cps num"><span class="${g<=0?'ok':'nx'}" ${g>0&&!fe?'data-go="mes.html?f=1"':''}>${g<=0?`<b>✓ Objetivo batido</b>`:`${fe?'Ficou faltando':'Falta vender'} <b>${tn(g)}</b>${v.cart>0&&!fe?`<em class="cx">a carteira de ${tn(v.cart)} já está descontada</em>`:''}`}</span></div>`;}
 function anim(r){requestAnimationFrame(()=>setTimeout(()=>{r.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');r.querySelectorAll('[data-h]').forEach(e=>e.style.height=e.dataset.h+'%');
  r.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n,t0=performance.now();const s=t=>{const k=Math.min((t-t0)/1000,1),v=Math.round(n*(1-Math.pow(1-k,3)));e.textContent=v+'%';if(k<1)requestAnimationFrame(s)};requestAnimationFrame(s)});},150));}
 const ts=n=>(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:1});
 const B=D.base, pos=B.fat+B.cart;
 function ringK(nome,obj,fat,cart,fx,pos){const p=fat/(pos?B.n:obj), q=(fat+cart)/(pos?B.n:obj), at=pos?fat/obj:fat/obj;
  const c=at>=1?'#0f9d6b':at>=.8?'#c98a00':'#d64545', R=29, Lc=2*Math.PI*R, a=Math.min(p,1)*Lc, b=Math.max(Math.min(q,1)*Lc-a,0);
- return `<div class="rg"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="${R}" fill="none" stroke="#efece5" stroke-width="7"/>
+ return `<div class="rg${pos?' go':''}"${pos?' data-go="mes.html?f=1"':''}><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="${R}" fill="none" stroke="#efece5" stroke-width="7"/>
  <circle class="ra" cx="35" cy="35" r="${R}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 ${Lc}" data-d="${a} ${Lc}" transform="rotate(-90 35 35)"/>
  ${b>0?`<circle class="ra" cx="35" cy="35" r="${R}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="7" stroke-dasharray="0 ${Lc}" data-d="0 ${a} ${b} ${Lc}" transform="rotate(-90 35 35)"/>`:''}
  <text x="35" y="36" text-anchor="middle" dominant-baseline="middle">${Math.round(p*100)}%</text></svg>
@@ -209,9 +211,9 @@ function fqSheet(k){ const F=B.freq; if(!F||!F.cl) return; const nov=k==='novo',
  const cor=nov?'#8a8c94':['#0f9d6b','#0f9d6b','#c98a00','#e0782a','#d64545'][+k];
  const ov=document.createElement('div'); ov.className='fqs-ov'; ov.innerHTML=`<div class="fqs"><div class="fqs-h"><i style="background:${cor}"></i><div><b>${t}</b><small>${L.length} ${L.length===1?'cliente':'clientes'}</small></div><button class="fqs-x">✕</button></div>
  <div class="fqs-th"><span>cliente</span><span>a cada</span><span>últ. compra</span></div>
- <div class="fqs-l">${L.length?L.map(c=>`<div class="fqs-r"><span>${c[0]}</span><b>${c[1]?c[1]+' d':'—'}</b><em class="${c[2]>15?'late':''}">${c[2]} d</em></div>`).join(''):'<p class="fqs-v">Nenhum cliente nesta faixa.</p>'}</div></div>`;
+ <div class="fqs-l">${L.length?L.map(c=>`<div class="fqs-r"><span>${c[0]}</span><b>${c[1]?c[1]+' d':'—'}</b><em class="${c[2]>15?'late':c[2]?'':'nd'}">${c[2]?c[2]+' d':'—'}</em></div>`).join(''):'<p class="fqs-v">Nenhum cliente nesta faixa.</p>'}</div></div>`;
  ov.onclick=e=>{ if(e.target===ov||e.target.closest('.fqs-x')) ov.remove(); }; document.getElementById('app').appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fx]'); if(b) fqSheet(b.dataset.fx);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fx]'); if(b) return fqSheet(b.dataset.fx); const g=e.target.closest('[data-go]'); if(g) location.href=g.dataset.go;});
 
 requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.ra').forEach(e=>e.setAttribute('stroke-dasharray',e.dataset.d)),150));
 document.getElementById('hero').onclick=e=>{const b=e.target.closest('[data-p]'); if(!b) return; SEL=b.dataset.p; const h=document.getElementById('hero'); h.innerHTML=heroHTML(SEL); anim(h);};
