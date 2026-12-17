@@ -60,6 +60,11 @@ rank = collections.Counter(p for c in ativos_reg for p in m12.get(c, {}))
 mix_reg = round(sum(len(m12[c]) for c in ativos_reg if c in m12) / max(sum(1 for c in ativos_reg if c in m12), 1), 1)
 ids = [str(c['cod']) for c in CL]
 mix_rc = round(sum(len(m12[c]) for c in ids if c in m12) / max(sum(1 for c in ids if c in m12), 1), 1)
+# 17/12/2026: frequência de compra (intervalo médio entre compras, FREQ MÉD DIAS do Histórico) por faixa, clientes ativos do RC
+_FX = [('até 15', 1, 15), ('16–30', 16, 30), ('31–45', 31, 45), ('46–60', 46, 60), ('60+', 61, 10**6)]
+_fv = [c.get('freq_media_dias') or 0 for c in CL]
+_freq = {'fx': [[n, sum(1 for v in _fv if a <= v <= b)] for n, a, b in _FX], 'novo': sum(1 for v in _fv if not v),
+         'media': round(sum(v for v in _fv if v) / max(sum(1 for v in _fv if v), 1))}
 # Início: itens por cliente dos últimos 6 meses (tools/itens6.json, atualizado 1x por mês)
 m6 = {}; mix_txt = '12 meses'; mix6_rc, mix6_reg = mix_rc, mix_reg
 if os.path.exists(os.path.join(T, 'itens6.json')):
@@ -106,7 +111,7 @@ if M4 and _tri and mm in ('10', '11', '12'):
                                                     'cart': P['carteira'] if m == mm else 0} for m in _ms]}
 nota = 'Painel de acompanhamento. A apuração oficial segue o regulamento do Plano Performance.'
 page('inicio.tpl.html', {'nome': nome, 'mes': mes_nome, 'data': data_txt, 'dias_uteis': du_txt, 'plano': P, 'kpis': kpis, 'kpis_est': False, 'pouso': pouso,
-     'periodos': periodos, 'base': {'n': len(CL), 'fat': pos_fat, 'cart': pos_cart, 'obj': .7, 'mix': mix6_rc, 'mix_reg': mix6_reg, 'mix_txt': mix_txt}, 'nota': nota},
+     'periodos': periodos, 'base': {'n': len(CL), 'fat': pos_fat, 'cart': pos_cart, 'obj': .7, 'mix': mix6_rc, 'mix_reg': mix6_reg, 'mix_txt': mix_txt, 'freq': _freq}, 'nota': nota},
      'index.html', {'@@FN@@': LOGO['fn'], '@@OR@@': LOGO['or']})
 
 PRIME = {str(r['cod']): {'obj': round(r['objetivo'] * r.get('fator', 1.05)), 'real': round(r['realizado'])} for r in (d.get('rebate') or []) if r['grupo'] == 'Total'}
