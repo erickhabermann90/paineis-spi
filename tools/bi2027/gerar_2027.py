@@ -118,7 +118,7 @@ if M4 and _tri and mm in ('10', '11', '12'):
                                                     'cart': P['carteira'] if m == mm else 0} for m in _ms]}
 nota = 'Painel de acompanhamento. A apuração oficial segue o regulamento do Plano Performance.'
 page('inicio.tpl.html', {'nome': nome, 'mes': mes_nome, 'data': data_txt, 'dias_uteis': du_txt, 'plano': P, 'kpis': kpis, 'kpis_est': False, 'pouso': pouso,
-     'periodos': periodos, 'base': {'n': len(CL), 'fat': pos_fat, 'cart': pos_cart, 'obj': .7, 'mix': mix6_rc, 'mix_reg': mix6_reg, 'mix_txt': mix_txt, 'freq': _freq}, 'nota': nota},
+     'periodos': None, 'base': {'n': len(CL), 'fat': pos_fat, 'cart': pos_cart, 'obj': .7, 'mix': mix6_rc, 'mix_reg': mix6_reg, 'mix_txt': mix_txt, 'freq': _freq}, 'nota': nota},
      'index.html', {'@@FN@@': LOGO['fn'], '@@OR@@': LOGO['or']})
 
 PRIME = {str(r['cod']): {'obj': round(r['objetivo'] * r.get('fator', 1.05)), 'real': round(r['realizado'])} for r in (d.get('rebate') or []) if r['grupo'] == 'Total'}
