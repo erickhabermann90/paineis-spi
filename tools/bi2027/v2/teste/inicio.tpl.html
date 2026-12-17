@@ -180,7 +180,7 @@ function ringK(nome,obj,fat,cart,fx,pos){const p=fat/(pos?B.n:obj), q=(fat+cart)
  <circle class="ra" cx="35" cy="35" r="${R}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 ${Lc}" data-d="${a} ${Lc}" transform="rotate(-90 35 35)"/>
  ${b>0?`<circle class="ra" cx="35" cy="35" r="${R}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="7" stroke-dasharray="0 ${Lc}" data-d="0 ${a} ${b} ${Lc}" transform="rotate(-90 35 35)"/>`:''}
  <text x="35" y="36" text-anchor="middle" dominant-baseline="middle">${Math.round(p*100)}%</text></svg>
- <b>${nome}</b><dl><dt>fat.</dt><dd>${fx(fat)}</dd><dt>cart.</dt><dd>${fx(cart)}</dd><dt>obj.</dt><dd>${fx(obj)}</dd></dl></div>`;}
+ <b>${nome}</b><dl><dt>obj.</dt><dd>${fx(obj)}</dd><dt>fat.</dt><dd>${fx(fat)}</dd><dt>cart.</dt><dd>${fx(cart)}</dd></dl></div>`;}
 
 document.getElementById('app').innerHTML=`
  <div class="hd"><div><h1>Olá, ${D.nome}</h1><p>${D.mes} · ${D.dias_uteis} · dados de ${D.data}</p></div><div class="av">${D.nome[0]}</div></div>
