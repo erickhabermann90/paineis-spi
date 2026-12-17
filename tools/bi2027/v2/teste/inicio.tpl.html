@@ -155,6 +155,7 @@ body{background:var(--bg)}@media (min-width:500px){body{background:#d9d5ca}}
 .fqs-l{overflow-y:auto}.fqs-r{padding:9px 0;border-bottom:1px solid #f4f2ec;font-size:12.5px}.fqs-r span{font-weight:600;line-height:1.25}.fqs-r b,.fqs-r em{text-align:right;font-variant-numeric:tabular-nums}
 .fqs-r em{font-style:normal;color:#0f9d6b;font-weight:700}.fqs-r em.late{color:#d64545}.fqs-v{color:var(--mut);font-size:12.5px;padding:14px 0}
 .leg3 .cc{margin-left:auto;color:#9fa1a9;white-space:nowrap}.leg3 .cc b{color:#c9cad0;font-weight:700}
+.cps .cx{display:block;font-style:normal;font-size:10.5px;font-weight:500;opacity:.75;margin-top:2px}
 </style></head><body>
 <div class="phone" id="app"></div>
 <script>
@@ -182,7 +183,7 @@ function heroHTML(m){ const v=per(m), vd=v.fat+v.cart, p=vd/v.obj, q=v.fat/v.obj
   <div class="big"><b class="num" data-n="${Math.round(q*100)}">0%</b><span>${fe?'realizado':'faturado'} de ${tn(v.obj)}</span></div>
   <div class="trk-w"><div class="trk"><i class="f" data-w="${W(q)}"></i><i class="c" data-w="${W(p)-W(q)}"></i></div>${TK.map(t=>`<div class="cp ${p>=t?'ok':''}" style="left:${t/1.1*100}%"></div>`).join('')}</div>
   <div class="leg3 num"><span>${fe?`realizado <b>${tn(v.fat)}</b>`:`faturado <b>${tn(v.fat)}</b> · carteira <b>${tn(v.cart)}</b>`}</span>${!fe&&v.cart>0?`<span class="cc">com carteira <b>${Math.round(p*100)}%</b></span>`:''}${v.st==='atual'&&PR&&v.exc?`<span class="ex">com o excedente do tri <b>${Math.round((vd+v.exc)/v.obj*100)}%</b></span>`:''}</div>
-  <div class="cps num"><span class="${g<=0?'ok':'nx'}">🥇 ${fe?'Objetivo do mês':'Falta para o objetivo'} <b>${g<=0?'✓ batido':'−'+tn(g)}</b></span></div>`;}
+  <div class="cps num"><span class="${g<=0?'ok':'nx'}">${g<=0?`<b>✓ Objetivo batido</b>`:`${fe?'Ficou faltando':'Falta vender'} <b>${tn(g)}</b>${v.cart>0&&!fe?`<em class="cx">a carteira de ${tn(v.cart)} já está descontada</em>`:''}`}</span></div>`;}
 function anim(r){requestAnimationFrame(()=>setTimeout(()=>{r.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');r.querySelectorAll('[data-h]').forEach(e=>e.style.height=e.dataset.h+'%');
  r.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n,t0=performance.now();const s=t=>{const k=Math.min((t-t0)/1000,1),v=Math.round(n*(1-Math.pow(1-k,3)));e.textContent=v+'%';if(k<1)requestAnimationFrame(s)};requestAnimationFrame(s)});},150));}
 const ts=n=>(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:1});
