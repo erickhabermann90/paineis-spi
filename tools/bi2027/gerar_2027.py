@@ -32,9 +32,9 @@ def page(tpl, data, nome_arq, extra=None):
     s = open(os.path.join(B, 'v2', 'teste', tpl) if os.path.exists(os.path.join(B, 'v2', 'teste', tpl)) else os.path.join(B, 'v2', 'fontes', tpl)).read()
     s = s.replace('/*DATA*/', json.dumps(data, ensure_ascii=False, separators=(',', ':')))
     for a, b in (extra or {}).items(): s = s.replace(a, b)
-    nav = '''<script>(()=>{const M={'Mês atual':'mes.html','Performance':'performance.html','Campanhas':'campanhas.html','Star Max':'prime.html','Clientes':'clientes.html'};
+    nav = '''<script>(()=>{const M={'Início':'index.html','Mês atual':'mes.html','Campanhas':'campanhas.html','Star Max':'prime.html','Clientes':'clientes.html'};
 const st=document.createElement('style');st.textContent='.nav button.mid span{width:48px;height:40px;font-size:21px;background:#ffc000!important;box-shadow:0 6px 14px -6px rgba(201,138,0,.8);margin-top:-12px}.nav button.mid{color:#16181d;font-weight:800}.nav button.mid.on span{background:#16181d!important}';document.head.appendChild(st);
-document.querySelectorAll('.nav button').forEach(b=>{const k=[...b.childNodes].pop().textContent.trim(); if(M[k]){b.onclick=()=>location.href=M[k]; if(location.pathname.endsWith('/'+M[k])) b.classList.add('on');}});
+document.querySelectorAll('.nav button').forEach(b=>{const k=[...b.childNodes].pop().textContent.trim(); if(M[k]){b.onclick=()=>location.href=M[k]; if(location.pathname.endsWith('/'+M[k])||(M[k]==='index.html'&&location.pathname.endsWith('/'))) b.classList.add('on');}});
 document.querySelectorAll('.bk > span:first-child, .bk > button:first-child').forEach(e=>{if(!e.onclick){e.style.cursor='pointer'; e.onclick=()=>location.href='index.html';}});})();</script>'''
     s = s.replace('/*NAV*/', nav) if '/*NAV*/' in s else s.replace('</body>', nav + '\n</body>')
     s = re.sub(r'<div class="nav"([^>]*)>(?:<button[^>]*>.*?</button>)+</div>', lambda m: '<div class="nav"' + m.group(1) + '>' + NAVB + '</div>', s, flags=re.S)
@@ -43,7 +43,7 @@ document.querySelectorAll('.bk > span:first-child, .bk > button:first-child').fo
     s = s.replace('</style>', '@media (max-width:500px){.phone{margin:0 !important;border-radius:0 !important;height:100dvh !important;min-height:0 !important;box-shadow:none !important}}\n.nav{flex:none}\n</style>', 1)
     open(os.path.join(OUTD, nome_arq), 'w').write(s)
 
-NAVB = ''.join(f'<button{" class=\"mid\"" if t == "Clientes" else ""}><span>{i}</span>{t}</button>' for i, t in (('🛒', 'Mês atual'), ('📈', 'Performance'), ('🔎', 'Clientes'), ('🎯', 'Campanhas'), ('⭐', 'Star Max')))
+NAVB = ''.join(f'<button{" class=\"mid\"" if t == "Clientes" else ""}><span>{i}</span>{t}</button>' for i, t in (('🏠', 'Início'), ('🛒', 'Mês atual'), ('🔎', 'Clientes'), ('🎯', 'Campanhas'), ('⭐', 'Star Max')))
 OUTD = os.path.join(SITE, TE['slug']); os.makedirs(OUTD, exist_ok=True)
 
 # ---------- dias úteis restantes ----------
@@ -146,9 +146,13 @@ for c in CL:
     pc.append({'cod': cod, 'nome': c['razao_social'], 'k25': c.get('kg_2025', 0), 'k26': c.get('kg_2026', 0) + c['kg_carteira'], 'm25': c['med_kg_25'], 'm26': c['med_kg_26'], 'mes': c['kg_mes'], 'cart': c['kg_carteira'], 'dias': c['dias_ult_compra'], 'freq': c['freq_media_dias'], 'mix': len(atuais), 'ab': len(ab), 'abl': [[p, nreg[p]] for p in sorted(ab, key=lambda p: (-nreg[p], p))]})
 inat_rc = sorted([{'nome': x[2], 'dias': x[8], 'm25': x[10]} for x in CLIENTS if str(x[0]) == COD and str(x[1]) in INAT], key=lambda x: -x['m25'])
 perf = {'ano': {'k25': sum(x['kg_2025'] for x in d['familias']), 'k26': sum(x['kg_2026'] + x.get('carteira', 0) for x in d['familias'])}, 'fam': d['familias'], 'tot': one('perf_total'), 'plano': P, 'cl': pc, 'mix_reg': mix6_reg, 'mix_txt': mix_txt, 'n': len(CL), 'inat': inat_rc}
-page('performance.tpl.html', perf, 'performance.html',
-     {'Gabriel · ${A0} × ${A1} · dados de 19/11': nome + ' · ${A0} × ${A1} · dados de ' + data_txt, "A0='2025', A1='2026'": f"A0='{ano0}', A1='{ano1}'",
-      'Novembro × novembro': mes_nome + ' × ' + mes_nome.lower(), 'nov/${A0.slice(2)} a incluir': mes_nome[:3].lower() + '/${A0.slice(2)} a incluir'})
+if False:  # 17/12/2026: aba Performance retirada por enquanto (Erick)
+  pass
+if os.path.exists(os.path.join(OUTD, 'performance.html')): os.remove(os.path.join(OUTD, 'performance.html'))
+if False:
+  page('performance.tpl.html', perf, 'performance.html',
+       {'Gabriel · ${A0} × ${A1} · dados de 19/11': nome + ' · ${A0} × ${A1} · dados de ' + data_txt, "A0='2025', A1='2026'": f"A0='{ano0}', A1='{ano1}'",
+        'Novembro × novembro': mes_nome + ' × ' + mes_nome.lower(), 'nov/${A0.slice(2)} a incluir': mes_nome[:3].lower() + '/${A0.slice(2)} a incluir'})
 
 # ---------- Campanhas ----------
 C = json.load(open(os.path.join(T, 'campanhas', 'campanhas.json')))
