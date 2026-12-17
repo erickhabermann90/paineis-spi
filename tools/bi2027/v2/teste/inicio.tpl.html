@@ -142,6 +142,18 @@ body{background:var(--bg)}@media (min-width:500px){body{background:#d9d5ca}}
 #app{display:flex;flex-direction:column}
 .mf-r{margin-bottom:10px}
 @media (min-height:760px){.rg svg{width:80px;height:80px}.rg svg text{font-size:14.5px}.rg>b{font-size:12px;margin:8px 0 6px}.rg dl{font-size:11.5px;row-gap:3px}.rgs{padding:18px 6px 16px}.mf{padding:16px 16px 14px}.mf-r b{font-size:30px}}
+.fq-c{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;-webkit-tap-highlight-color:transparent}
+.fq-c:active i{filter:brightness(.9)}.mf-n{all:unset;cursor:pointer;font-size:10.5px;color:var(--mut);margin-top:6px}
+.fqs-ov{position:absolute;inset:0;background:rgba(22,24,29,0);z-index:50;display:flex;align-items:flex-end;transition:background .25s}.fqs-ov.on{background:rgba(22,24,29,.45)}
+#app{position:relative}
+.fqs{width:100%;max-height:78%;background:#fff;border-radius:22px 22px 0 0;padding:14px 16px 18px;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.fqs-ov.on .fqs{transform:none}
+.fqs-h{display:flex;align-items:center;gap:10px}.fqs-h>i{width:10px;height:28px;border-radius:4px;flex:none}.fqs-h div{flex:1}.fqs-h b{display:block;font-size:16px;font-weight:800}.fqs-h small{font-size:11.5px;color:var(--mut)}
+.fqs-x{all:unset;cursor:pointer;width:32px;height:32px;border-radius:10px;background:#f3f1ea;display:grid;place-items:center;font-size:14px}
+.fqs-th,.fqs-r{display:grid;grid-template-columns:1fr 54px 84px;gap:8px;align-items:center}
+.fqs-th{font-size:10px;font-weight:800;letter-spacing:.06em;white-space:nowrap;text-transform:uppercase;color:var(--mut);padding:12px 0 6px;border-bottom:1px solid #efece5}.fqs-th span+span{text-align:right}
+.fqs-l{overflow-y:auto}.fqs-r{padding:9px 0;border-bottom:1px solid #f4f2ec;font-size:12.5px}.fqs-r span{font-weight:600;line-height:1.25}.fqs-r b,.fqs-r em{text-align:right;font-variant-numeric:tabular-nums}
+.fqs-r em{font-style:normal;color:#0f9d6b;font-weight:700}.fqs-r em.late{color:#d64545}.fqs-v{color:var(--mut);font-size:12.5px;padding:14px 0}
 </style></head><body>
 <div class="phone" id="app"></div>
 <script>
@@ -187,9 +199,18 @@ document.getElementById('app').innerHTML=`
  <div class="hero" style="--c:#ffc000" id="hero">${heroHTML(SEL)}</div>
  <div class="rgs num">${[['fn','Fórmula Natural'],['orig','Origens'],['pet','Pet Care']].map(([k,n])=>D.kpis[k]?ringK(n,...D.kpis[k],tn):'').join('')}${ringK('Positivação',Math.round(B.n*B.obj),B.fat,B.cart,v=>v+' cli.',1)}</div>
  <div class="mf num"><div class="mf-r"><div><b>${String(B.mix).replace('.',',')}</b><span>itens por cliente<br>média dos últimos ${B.mix_txt}</span></div>${B.freq?`<div class="r"><b>${B.freq.media}</b><span>dias entre compras<br>média dos últimos 6 meses</span></div>`:''}</div>
-  ${B.freq?`<div class="mf-b">${(()=>{const mx=Math.max(...B.freq.fx.map(x=>x[1]),1);return B.freq.fx.map((x,i)=>`<div class="fq-c"><small>${x[1]}</small><i class="${['g','g','y','o','r'][i]}" data-h="${x[1]/mx*100}"></i><span>${x[0]} dias</span></div>`).join('')})()}</div>${B.freq.novo?`<div class="mf-n">${B.freq.novo} sem histórico de frequência</div>`:''}`:''}</div>
+  ${B.freq?`<div class="mf-b">${(()=>{const mx=Math.max(...B.freq.fx.map(x=>x[1]),1);return B.freq.fx.map((x,i)=>`<button class="fq-c" data-fx="${i}"><small>${x[1]}</small><i class="${['g','g','y','o','r'][i]}" data-h="${x[1]/mx*100}"></i><span>${x[0]} dias</span></button>`).join('')})()}</div>${B.freq.novo?`<button class="mf-n" data-fx="novo">${B.freq.novo} sem histórico de frequência ›</button>`:''}`:''}</div>
  <div class="nav"><button><span>🛒</span>Mês atual</button><button><span>📈</span>Performance</button><button><span>🎯</span>Campanhas</button><button><span>🗺️</span>Roteiro</button><button><span>🔎</span>Clientes</button></div>`;
 anim(document);
+// 17/12/2026: tocar numa barra da frequência abre a lista de clientes da faixa
+function fqSheet(k){ const F=B.freq; if(!F||!F.cl) return; const nov=k==='novo', L=nov?F.cl_novo:F.cl[+k], t=nov?'Sem histórico de frequência':`Compram a cada ${F.fx[+k][0]} dias`;
+ const cor=nov?'#8a8c94':['#0f9d6b','#0f9d6b','#c98a00','#e0782a','#d64545'][+k];
+ const ov=document.createElement('div'); ov.className='fqs-ov'; ov.innerHTML=`<div class="fqs"><div class="fqs-h"><i style="background:${cor}"></i><div><b>${t}</b><small>${L.length} ${L.length===1?'cliente':'clientes'}</small></div><button class="fqs-x">✕</button></div>
+ <div class="fqs-th"><span>cliente</span><span>a cada</span><span>últ. compra</span></div>
+ <div class="fqs-l">${L.length?L.map(c=>`<div class="fqs-r"><span>${c[0]}</span><b>${c[1]?c[1]+' d':'—'}</b><em class="${c[2]>15?'late':''}">${c[2]} d</em></div>`).join(''):'<p class="fqs-v">Nenhum cliente nesta faixa.</p>'}</div></div>`;
+ ov.onclick=e=>{ if(e.target===ov||e.target.closest('.fqs-x')) ov.remove(); }; document.getElementById('app').appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fx]'); if(b) fqSheet(b.dataset.fx);});
+
 requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.ra').forEach(e=>e.setAttribute('stroke-dasharray',e.dataset.d)),150));
 document.getElementById('hero').onclick=e=>{const b=e.target.closest('[data-p]'); if(!b) return; SEL=b.dataset.p; const h=document.getElementById('hero'); h.innerHTML=heroHTML(SEL); anim(h);};
 </script>

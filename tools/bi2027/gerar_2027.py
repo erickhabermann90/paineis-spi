@@ -71,7 +71,10 @@ mix_rc = round(sum(len(m12[c]) for c in ids if c in m12) / max(sum(1 for c in id
 _FX = [('até 15', 1, 15), ('16–30', 16, 30), ('31–45', 31, 45), ('46–60', 46, 60), ('60+', 61, 10**6)]
 _fv = [c.get('freq_media_dias') or 0 for c in CL]
 _freq = {'fx': [[n, sum(1 for v in _fv if a <= v <= b)] for n, a, b in _FX], 'novo': sum(1 for v in _fv if not v),
-         'media': round(sum(v for v in _fv if v) / max(sum(1 for v in _fv if v), 1))}
+         'media': round(sum(v for v in _fv if v) / max(sum(1 for v in _fv if v), 1)),
+         # 17/12/2026: clientes de cada faixa (abre ao tocar na barra): [nome, intervalo médio, dias desde a última compra]
+         'cl': [sorted([[c['razao_social'], c.get('freq_media_dias') or 0, c.get('dias_ult_compra') or 0] for c in CL if a <= (c.get('freq_media_dias') or 0) <= b], key=lambda x: (-x[1], x[0])) for n, a, b in _FX],
+         'cl_novo': sorted([[c['razao_social'], 0, c.get('dias_ult_compra') or 0] for c in CL if not c.get('freq_media_dias')], key=lambda x: x[0])}
 # Início: itens por cliente dos últimos 6 meses (tools/itens6.json, atualizado 1x por mês)
 m6 = {}; mix_txt = '12 meses'; mix6_rc, mix6_reg = mix_rc, mix_reg
 if os.path.exists(os.path.join(T, 'itens6.json')):
