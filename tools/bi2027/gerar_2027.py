@@ -211,6 +211,6 @@ for c in CL:
                'dias': c['dias_ult_compra'], 'med3': med3(c['cod']), 'reb': reb.get(cod) or reb_rede.get(c.get('rede'), []), 'reb_rede': not reb.get(cod) and c.get('rede') in reb_rede,
                'itens': sorted([[pix[p], round(k / 12)] for p, k in mine.items()], key=lambda t: -t[1]),
                'posit': [pix[p] for p in topreg if p not in mine][:30]})
-page('clientes.tpl.html', {'produtos': prods, 'rank': [rank.get(p, 0) for p in prods], 'clientes': fc, 'data': data_txt, 'ano0': ano1, 'ano1': ano1 + 1,
+page('clientes.tpl.html', {'itens_data': '/'.join(ITJ.get('data', '')[5:10].split('-')[::-1]), 'produtos': prods, 'rank': [rank.get(p, 0) for p in prods], 'clientes': fc, 'data': data_txt, 'ano0': ano1, 'ano1': ano1 + 1,
      'itens_txt': 'média/mês · últimos 12 meses', 'posit_txt': 'sem compra em 12 meses'}, 'clientes.html')
 print('teste BI 2027:', '/' + TE['slug'] + '/', '| páginas:', sorted(os.listdir(OUTD)), '| KPIs por linha:', 'sim' if kpis else 'aguardando kpi_rc.json')

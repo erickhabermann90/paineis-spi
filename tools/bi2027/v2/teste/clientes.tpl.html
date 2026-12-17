@@ -83,7 +83,7 @@ ${tot?`<div class="card prime"><div class="ch"><b>Objetivo Star Max${c.reb_rede?
 <div class="card"><div class="ch"><b>Produtos que compra</b><small>${DD.itens_txt}</small></div>
  ${its.map(([p,v])=>`<div class="row num"><div><div class="p">${PR[p]}</div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div><div class="v">${kg(v)}</div></div>`).join('')||'<div class="note">Sem compras no período.</div>'}
  ${c.itens.length>k?`<button class="more" id="more">${showAll?'mostrar menos':'ver mais · '+c.itens.length+' produtos'}</button>`:''}</div>
-<div class="card"><div class="ch"><b>Produtos a positivar</b><small>${c.posit.length} itens · top da Regional</small></div>
+<div class="card"><div class="ch"><b>Produtos a positivar</b><small>${c.posit.length} itens · top da Regional${DD.itens_data?` · atualizado em ${DD.itens_data}`:''}</small></div>
  ${pos.map((p,i)=>`<div class="ps num"><span class="n">${i+1}</span><div class="p">${PR[p]}</div><div class="v">${DD.rank[p]}<small style="display:block;color:#8a8c93;font-weight:600">clientes Regional</small></div></div>`).join('')}
  ${c.posit.length>k?`<button class="more" id="morep">${showPos?'mostrar menos':'ver mais · '+c.posit.length+' itens'}</button>`:''}</div>`;
  const m=document.getElementById('more'); if(m) m.onclick=()=>{showAll=!showAll; ficha(c,k);};
