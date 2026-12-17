@@ -121,6 +121,15 @@ body{background:var(--bg)}@media (min-width:500px){body{background:#d9d5ca}}
 .fq-c i{display:block;width:100%;max-width:22px;height:0;border-radius:5px 5px 2px 2px;transition:height 1.1s cubic-bezier(.2,.8,.2,1);min-height:2px}.fq-c i.g{background:#0f9d6b}.fq-c i.y{background:#e0a800}.fq-c i.o{background:#f08a24}.fq-c i.r{background:#e05252}
 .fq-c small{font-size:10px;font-weight:800;color:var(--fg);line-height:1;margin-bottom:2px}.fq-c span{font-size:8.5px;color:var(--mut);white-space:nowrap;margin-top:3px;letter-spacing:-.02em}.fq-n{font-size:9.5px;color:var(--mut)}
 @media (max-height:720px){.fq-b{height:44px}.fq-t b{font-size:17px}}
+.k.dk{overflow:hidden;box-shadow:0 14px 26px -14px rgba(0,0,0,.6) !important}
+.k.dk:after{content:"";position:absolute;right:-46px;top:-46px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,var(--gl),transparent 70%);pointer-events:none}
+.k.dk>*{position:relative;z-index:1}.k.dk .nm{color:#fff}.k.dk .lg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.base{background:#16181d !important;color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 26px -14px rgba(0,0,0,.6) !important}
+.base:after{content:"";position:absolute;right:-50px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.3),transparent 70%);pointer-events:none}
+.base>*{position:relative;z-index:1}.base .sep{background:rgba(255,255,255,.14)}
+.base .vt{background:rgba(255,255,255,.12)}.base .vt .mk{background:#fff}.base .vb .t{color:#9fa1a9}.base .vb .t b,.base .vb .t em{color:#fff}
+.base .fq-t{color:#9fa1a9}.base .fq-t b{color:#fff}.base .fq-c small{color:#fff}.base .fq-c span,.base .fq-n{color:#9fa1a9}
+.kpos.dk .v b{color:#c4b5fd !important}
 @media (max-width:500px){.phone{margin:0 !important;border-radius:0 !important;height:100dvh !important;min-height:0 !important;box-shadow:none !important}}
 .nav{flex:none}
 </style></head><body>
@@ -134,7 +143,7 @@ const tone=(a,dk)=>a>=1?(dk?'#5fe0a8':'#0b7a52'):a>=.8?(dk?'#ffd24d':'#b07d00'):
 const W=v=>Math.min(v/1.1,1)*100, TK=[1], ticks=TK.map(t=>`<div class="cp" style="left:${t/1.1*100}%"></div>`).join('');
 const P=D.plano, vend=P.faturado+P.carteira, pv=vend/P.objetivo, pf=P.faturado/P.objetivo, nx=TK.find(t=>pv<t);
 function tile(k,o){const x=D.kpis[k]; if(!x) return ''; const [obj,fat,cart]=x, p=(fat+cart)/obj, g=Math.max(obj-fat-cart,0), un=o.un;
- return `<div class="k${o.dk?' dk':''}" style="background:${o.bg};--c:${o.c};--sh:${o.sh}"><div class="top">${o.top}</div>
+ return `<div class="k${o.dk?' dk':''}" style="background:${o.bg};--c:${o.c};--sh:${o.sh};--gl:${o.gl||'transparent'}"><div class="top">${o.top}</div>
  <div class="v num" style="color:${tone(p,o.dk)}"><b data-n="${Math.round(p*100)}">0%</b><small>de ${o.fx(obj)}</small></div>
  <div class="trk-w"><div class="trk"><i class="f" data-w="${W(fat/obj)}"></i><i class="c" data-w="${W(p)-W(fat/obj)}"></i></div>${ticks}</div>
  <div class="gp num"><span>${o.fs(fat)} + ${o.fs(cart)}${un}</span><b style="color:${g?(o.dk?'#ff9a9a':'#d64545'):tone(1,o.dk)}">${g?'−'+o.fs(g)+un:'✓ coberto'}</b></div></div>`;}
@@ -159,13 +168,13 @@ document.getElementById('app').innerHTML=`
  <div class="hd"><div><h1>Olá, ${D.nome}</h1><p>${D.mes} · ${D.dias_uteis} · dados de ${D.data}</p></div><div class="av">${D.nome[0]}</div></div>
  <div class="hero" style="--c:#ffc000" id="hero">${heroHTML(SEL)}</div>
  <div class="grid">
-  ${tile('fn',{bg:'linear-gradient(145deg,#f1f8ff,#d9ecff)',c:'#3b8fd9',sh:'59,143,217',top:`<img class="lg" src="${LOGO.fn}" alt="Fórmula Natural">`,fx:tn,fs:ts,un:' t'})}
-  ${tile('orig',{bg:'linear-gradient(145deg,#3a63b8,#24448f)',c:'#ffc94d',sh:'36,68,143',dk:1,top:`<img class="lg" src="${LOGO.or}" alt="Origens">`,fx:tn,fs:ts,un:' t'})}
-  ${tile('pet',{bg:'linear-gradient(145deg,#fff1f5,#fcd9e5)',c:'#e0457b',sh:'224,69,123',top:'<span class="ic" style="background:#e0457b">🐾</span><span class="nm">Pet Care</span>',fx:tn,fs:ts,un:' t'})}
-  <div class="k kpos" style="background:linear-gradient(145deg,#f4efff,#e2d6ff);--c:#7c3aed;--sh:124,58,237"><div class="top"><span class="ic" style="background:#7c3aed">👥</span><span class="nm">Positivação</span></div>
-   <div class="v num" style="color:#5b21b6"><b data-n="${Math.round(pos/B.n*100)}">0%</b><small>de ${B.n} clientes</small></div>
+  ${tile('fn',{bg:'#16181d',c:'#4aa3ff',gl:'rgba(74,163,255,.38)',sh:'0,0,0',dk:1,top:`<img class="lg" src="${LOGO.fn}" alt="Fórmula Natural">`,fx:tn,fs:ts,un:' t'})}
+  ${tile('orig',{bg:'#16181d',c:'#ffc94d',gl:'rgba(255,201,77,.32)',sh:'0,0,0',dk:1,top:`<img class="lg" src="${LOGO.or}" alt="Origens">`,fx:tn,fs:ts,un:' t'})}
+  ${tile('pet',{bg:'#16181d',c:'#ff5f97',gl:'rgba(255,95,151,.36)',sh:'0,0,0',dk:1,top:'<span class="ic" style="background:#e0457b">🦴</span><span class="nm">Pet Care</span>',fx:tn,fs:ts,un:' t'})}
+  <div class="k kpos dk" style="background:#16181d;--c:#a78bfa;--gl:rgba(167,139,250,.38);--sh:0,0,0"><div class="top"><span class="ic" style="background:#7c3aed">👥</span><span class="nm">Positivação</span></div>
+   <div class="v num" style="color:#c4b5fd"><b data-n="${Math.round(pos/B.n*100)}">0%</b><small>de ${B.n} clientes</small></div>
    <div class="trk-w"><div class="trk"><i class="f" data-w="${B.fat/B.n*100}"></i><i class="c" data-w="${B.cart/B.n*100}"></i></div></div>
-   <div class="gp num"><span>${B.fat} + ${B.cart}</span><b style="color:#d64545">−${B.n-pos} sem compra</b></div></div>
+   <div class="gp num"><span>${B.fat} + ${B.cart}</span><b style="color:#ff9a9a">−${B.n-pos} sem compra</b></div></div>
   <div class="base${B.freq?'':' b1'}">
    <div class="vb" style="--c:#e0457b"><div class="vt"><i class="f" data-h="${Math.min(B.mix/(Math.max(B.mix,B.mix_reg)*1.25),1)*100}"></i><div class="mk" style="bottom:${B.mix_reg/(Math.max(B.mix,B.mix_reg)*1.25)*100}%"></div></div><div class="t"><b class="num">${String(B.mix).replace('.',',')}</b>itens por cliente<br><em>Regional ${String(B.mix_reg).replace('.',',')}</em> · ${B.mix_txt}</div></div>
    ${B.freq?`<div class="sep"></div><div class="fq"><div class="fq-t"><b class="num">${B.freq.media}</b> dias entre compras</div><div class="fq-b">${(()=>{const mx=Math.max(...B.freq.fx.map(x=>x[1]),1);return B.freq.fx.map((x,i)=>`<div class="fq-c"><small class="num">${x[1]}</small><i class="${['g','g','y','o','r'][i]}" data-h="${x[1]/mx*100}"></i><span>${x[0]}</span></div>`).join('')})()}</div>${B.freq.novo?`<div class="fq-n">${B.freq.novo} sem histórico</div>`:''}</div>`:''}
