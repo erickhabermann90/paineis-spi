@@ -353,7 +353,10 @@ for r in resumo: print('%-34s fat %7d obj %7d %6.1f%% | 4T meta %7d real %7d %5.
 # link de teste no modelo BI 2027 (várias páginas), gerado a partir do painel oficial do RC já pronto
 if TESTE and TESTE.get('modelo') == 'bi2027' and os.path.exists(os.path.join(T, 'bi2027', 'gerar_teste.py')):
     import subprocess as _sp
-    _sp.run([sys.executable, os.path.join(T, 'bi2027', 'gerar_teste.py'), ext], check=True)
+    # 17/12/2026: o teste do Gabriel passa para o modelo BI 2027 revisado (mesmo da Fabiana; Prime com rebate padrão)
+    _sp.run([sys.executable, os.path.join(T, 'bi2027', 'gerar_2027.py'), ext, str(TESTE['cod']), TESTE['slug'], rcs[str(TESTE['cod'])]['slug']], check=True)
+    for _f in ('performance.html', 'roteiro.html'):
+        if os.path.exists(os.path.join(SITE, TESTE['slug'], _f)): os.remove(os.path.join(SITE, TESTE['slug'], _f))
 
 # Desde 27/11 os links têm login (Cloudflare Access, um aplicativo por RC). O espelho do gestor não consegue abrir
 # ../<slug>/ dentro do iframe (outro aplicativo = outro login). Solução: cópia de cada painel dentro da pasta do gestor

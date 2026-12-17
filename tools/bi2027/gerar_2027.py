@@ -11,7 +11,7 @@ ext = sys.argv[1]
 TE = json.load(open(os.path.join(T, 'teste.json')))
 # uso opcional: gerar_teste.py <extrato> <cód RC> <pasta de saída em site/> <pasta do painel oficial em site/>  (ex.: Star Max, dentro do link do gestor)
 if len(sys.argv) > 4: TE = {'cod': sys.argv[2], 'slug': sys.argv[3], 'oficial': sys.argv[4]}
-COD = str(TE['cod'])
+COD = str(TE['cod']); SM = COD == '191260'
 RCS = json.load(open(os.path.join(T, 'rcs.json'))); OFF = TE.get('oficial') or RCS[COD]['slug']
 d = json.loads(re.search(r'window.__DATA = (.*?);</script>', open(os.path.join(SITE, OFF, 'index.html')).read()).group(1))
 one = lambda k: (d.get(k) or [None])[0]
@@ -41,9 +41,16 @@ document.querySelectorAll('.bk > span:first-child, .bk > button:first-child').fo
     s = s.replace('<head>', '<head><meta name="robots" content="noindex, nofollow">', 1)
     # menu sempre visível no rodapé: no celular a moldura ocupa exatamente a tela (o conteúdo rola dentro)
     s = s.replace('</style>', '@media (max-width:500px){.phone{margin:0 !important;border-radius:0 !important;height:100dvh !important;min-height:0 !important;box-shadow:none !important}}\n.nav{flex:none}\n</style>', 1)
+    if not SM:  # 17/12/2026: RCs que não são Star Max (ex.: Gabriel) → "Prime" e rebate padrão (3/2/1%, sem % de volume geral)
+        for a, b in (('Redes Star Max', 'Redes Prime'), ('color:#16181d">Star Max</span>', 'color:#16181d">Prime</span>'), ('Objetivo Star Max', 'Objetivo Prime'), ("' · Star Max'", "' · Prime'"), ('<title>Star Max</title>', '<title>Prime</title>'),
+                     ('<h1>Star Max</h1>', '<h1>Prime</h1>'), ("'Star Max':'prime.html'", "'Prime':'prime.html'"), ('PCT={G1:4,G2:3,G3:2}, PCT_VOL=1', 'PCT={G1:3,G2:2,G3:1}, PCT_VOL=0'),
+                     ("G1:'FN Fresh · FN Vet · Pet Care 4%',G2:'FN Life · FN Pro 3%',G3:'Origens 2%'", "G1:'FN Fresh · FN Vet · Pet Care 3%',G2:'FN Life · FN Pro 2%',G3:'Origens 1%'"),
+                     ('<span class="rbv">rebate ${PCT_VOL}%</span>', '${PCT_VOL?`<span class="rbv">rebate ${PCT_VOL}%</span>`:\'\'}'),
+                     ("[PCT_VOL+'% volume geral'].concat(", "(PCT_VOL?[PCT_VOL+'% volume geral']:[]).concat(")):
+            s = s.replace(a, b)
     open(os.path.join(OUTD, nome_arq), 'w').write(s)
 
-NAVB = ''.join(f'<button{" class=\"mid\"" if t == "Clientes" else ""}><span>{i}</span>{t}</button>' for i, t in (('🏠', 'Início'), ('🛒', 'Mês atual'), ('🔎', 'Clientes'), ('🎯', 'Campanhas'), ('⭐', 'Star Max')))
+NAVB = ''.join(f'<button{" class=\"mid\"" if t == "Clientes" else ""}><span>{i}</span>{t}</button>' for i, t in (('🏠', 'Início'), ('🛒', 'Mês atual'), ('🔎', 'Clientes'), ('🎯', 'Campanhas'), ('⭐', 'Star Max' if SM else 'Prime')))
 OUTD = os.path.join(SITE, TE['slug']); os.makedirs(OUTD, exist_ok=True)
 
 # ---------- dias úteis restantes ----------

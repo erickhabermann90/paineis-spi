@@ -2,6 +2,6 @@
  "cod": "133242",
  "nome": "GABRIEL REGINALDO DA SILVA",
  "slug": "gabriel-teste-23342c",
- "obs": "Link paralelo do Gabriel no modelo BI 2027 (tools/bi2027/gerar_teste.py, várias páginas). O link oficial segue no padrão.",
+ "obs": "Link paralelo do Gabriel no modelo BI 2027 revisado (tools/bi2027/gerar_2027.py + v2/, o mesmo da Fabiana, com Prime e rebate padrão). O link oficial segue no padrão.",
  "modelo": "bi2027"
 }
